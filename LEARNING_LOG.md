@@ -102,3 +102,29 @@
 ### Mistakes
 - Asked for a review before the file was saved. Check the editor tab first.
 - A running API locks its build files, so stop it before running the tests.
+
+## 2026-12-19 - First LLM call
+
+### Concepts
+- **Tokens:** the chunks of text a model reads and writes. Limits and prices are
+  counted in tokens.
+- **Context window:** the most tokens one request can hold. The model remembers
+  nothing between calls.
+- **Temperature:** controls randomness. Current Gemini models ignore it.
+- **System and user messages:** my rules and the input. Unlike SQL parameters,
+  they don't fully separate instructions from data, so prompt injection is
+  possible.
+- **IChatClient:** the interface my code uses, so the model behind it can change.
+- **Answers vary:** the same prompt said a change "will" break clients in one run
+  and "could" in another. One good answer doesn't prove a prompt is good.
+- **Read the error body:** the exception only said 400; the body said the API key
+  was invalid.
+- **Silent retries:** the OpenAI library retries by default, so a slow service
+  looked like a hang. I now use a 90-second timeout and no retries in the sample.
+
+### Mistakes
+- Copying the command replaced the API key on the clipboard, so the command was
+  saved as the key.
+
+### Quiz
+- Not answered yet.

@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/GeminiHello/GeminiHello.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/ReviewPilot.Api/ReviewPilot.Api.csproj" />
   </Folder>
