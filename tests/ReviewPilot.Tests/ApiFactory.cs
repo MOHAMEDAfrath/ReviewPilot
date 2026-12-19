@@ -20,6 +20,7 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("GitHub:WebhookSecret", WebhookSecret);
         builder.UseSetting("GitHub:ClientId", "test-client-id");
         builder.UseSetting("GitHub:PrivateKey", "not-a-real-key");
+        builder.UseSetting("Gemini:ApiKey", "not-a-real-key");
 
         builder.ConfigureTestServices(services =>
             services.Remove(services.Single(s => s.ImplementationType == typeof(ReviewWorker))));

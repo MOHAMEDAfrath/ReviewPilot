@@ -11,23 +11,28 @@ public sealed record PullRequestPayload(
     PullRequestPayload.RepositoryInfo? Repository)
 {
     public sealed record InstallationInfo(long Id);
-    public sealed record RepositoryInfo(string? Name, OwnerInfo? Owner);
+    public sealed record RepositoryInfo(string? Name, OwnerInfo? Owner, bool? Private);
     public sealed record OwnerInfo(string? Login);
 
-    /// <summary>Returns null if the body isn't valid JSON or a field we need is missing.</summary>
-    public static PullRequestJob? ToJob(byte[] body)
+    /// <summary>False unless GitHub says the repository is public.</summary>
+    public bool IsPublic => Repository?.Private is false;
+
+    /// <summary>Returns null if the body isn't valid JSON.</summary>
+    public static PullRequestPayload? Parse(byte[] body)
     {
-        PullRequestPayload? payload;
         try
         {
-            payload = JsonSerializer.Deserialize<PullRequestPayload>(body, JsonSerializerOptions.Web);
+            return JsonSerializer.Deserialize<PullRequestPayload>(body, JsonSerializerOptions.Web);
         }
         catch (JsonException)
         {
             return null;
         }
+    }
 
-        return payload is
+    /// <summary>Returns null if a field we need is missing.</summary>
+    public PullRequestJob? ToJob() =>
+        this is
         {
             Action: { } action,
             Number: > 0 and var number,
@@ -36,5 +41,4 @@ public sealed record PullRequestPayload(
         }
             ? new PullRequestJob(installationId, owner, repo, number, action)
             : null;
-    }
 }

@@ -1,10 +1,16 @@
+using System.ClientModel;
+using System.ClientModel.Primitives;
+using Microsoft.Extensions.AI;
+using Microsoft.Extensions.Options;
+using OpenAI;
+using OpenAI.Chat;
 using ReviewPilot.Api.GitHub;
 using ReviewPilot.Api.Reviews;
 using ReviewPilot.Api.Webhooks;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ValidateOnStart: refuse to start if a GitHub secret is missing.
+// ValidateOnStart: refuse to start if a secret or setting is missing.
 builder.Services.AddOptions<WebhookOptions>()
     .BindConfiguration("GitHub")
     .ValidateDataAnnotations()
@@ -13,9 +19,30 @@ builder.Services.AddOptions<GitHubAppOptions>()
     .BindConfiguration("GitHub")
     .ValidateDataAnnotations()
     .ValidateOnStart();
+builder.Services.AddOptions<GeminiOptions>()
+    .BindConfiguration("Gemini")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+// The OpenAI library, pointed at Gemini's OpenAI-compatible endpoint.
+builder.Services.AddSingleton<IChatClient>(services =>
+{
+    var gemini = services.GetRequiredService<IOptions<GeminiOptions>>().Value;
+    return new ChatClient(
+        gemini.Model,
+        new ApiKeyCredential(gemini.ApiKey),
+        new OpenAIClientOptions
+        {
+            Endpoint = new Uri(gemini.Endpoint),
+            NetworkTimeout = TimeSpan.FromSeconds(90),
+            RetryPolicy = new ClientRetryPolicy(maxRetries: 0) // Polly retries instead, and logs it
+        }).AsIChatClient();
+});
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<GitHubAppAuth>();
+builder.Services.AddSingleton<IPullRequestDiffs, OctokitPullRequestDiffs>();
+builder.Services.AddSingleton<IPullRequestSummarizer, GeminiSummarizer>();
 builder.Services.AddSingleton<IPullRequestComments, OctokitPullRequestComments>();
 builder.Services.AddSingleton<IPullRequestHandler, PullRequestHandler>();
 builder.Services.AddSingleton<ReviewQueue>();

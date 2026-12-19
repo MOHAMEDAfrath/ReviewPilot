@@ -128,3 +128,22 @@
 
 ### Quiz
 - Not answered yet.
+
+## 2026-12-19 - Week 1 checkpoint: an LLM summary on a real PR
+
+### Concepts
+- **The full flow:** webhook, signature check, queue, worker, diff, Gemini,
+  comment.
+- **Polly:** retries 429 and 503, where waiting can help. A 400 is not retried,
+  because it would fail again. A timeout is retried only once, because each one
+  holds up the queue for 90 seconds.
+- **Choosing a model is a trade-off:** gemini-3.5-flash-lite answered in about 1
+  second and gemini-3.8-flash in 27, but the lite model made more mistakes.
+- **LLMs can be confidently wrong:** the summary found the real bug (dividing by
+  zero for an empty list), but said a null list throws NullReferenceException.
+  `Sum()` on null throws ArgumentNullException.
+- **Configuration:** changing the model was one setting, with no code change.
+
+### Mistakes
+- Got the diff and called Gemini before checking the action, so every label or
+  edit would have used up quota. Check first, then do the expensive work.

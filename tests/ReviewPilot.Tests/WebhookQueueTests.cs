@@ -13,7 +13,7 @@ public class WebhookQueueTests
           "action": "opened",
           "number": 42,
           "installation": { "id": 987 },
-          "repository": { "name": "test-repo", "owner": { "login": "octocat" } }
+          "repository": { "name": "test-repo", "private": false, "owner": { "login": "octocat" } }
         }
         """;
 
@@ -31,6 +31,19 @@ public class WebhookQueueTests
             Assert.Equal(new PullRequestJob(987, "octocat", "test-repo", 42, "opened"), job);
             break;
         }
+    }
+
+    [Theory]
+    [InlineData("\"private\": true, ")]
+    [InlineData("")] // not stated: treat as private
+    public async Task Private_repository_is_not_queued(string privateField)
+    {
+        using var factory = new ApiFactory();
+        var body = OpenedEvent.Replace("\"private\": false, ", privateField);
+
+        Assert.Equal(HttpStatusCode.Accepted, await PostAsync(factory, "pull_request", body));
+
+        Assert.Equal(0, factory.Services.GetRequiredService<ReviewQueue>().Count);
     }
 
     [Theory]

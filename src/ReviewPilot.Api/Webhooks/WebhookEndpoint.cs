@@ -26,18 +26,26 @@ public static class WebhookEndpoint
         if (!WebhookSignature.IsValid(body, signature, options.Value.WebhookSecret))
             return Results.Unauthorized();
 
+        var logger = loggerFactory.CreateLogger("ReviewPilot.Webhooks");
         var eventName = request.Headers["X-GitHub-Event"].ToString();
         if (eventName == "pull_request")
         {
-            if (PullRequestPayload.ToJob(body) is not { } job)
+            if (PullRequestPayload.Parse(body) is not { } payload || payload.ToJob() is not { } job)
                 return Results.BadRequest();
+
+            // Free-tier prompts may be used by Google, so private code must never get that far.
+            if (!payload.IsPublic)
+            {
+                logger.LogWarning("Skipped a pull request from a private repository");
+                return Results.Accepted();
+            }
 
             // A 503 shows as failed in GitHub's Recent Deliveries, so it can be redelivered.
             if (!queue.TryAdd(job))
                 return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
         }
 
-        loggerFactory.CreateLogger("ReviewPilot.Webhooks").LogInformation(
+        logger.LogInformation(
             "Accepted GitHub event {Event}, delivery {DeliveryId}",
             eventName,
             request.Headers["X-GitHub-Delivery"].ToString());

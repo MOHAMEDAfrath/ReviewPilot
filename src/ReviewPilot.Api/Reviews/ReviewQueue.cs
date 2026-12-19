@@ -12,6 +12,8 @@ public sealed class ReviewQueue
     private readonly Channel<PullRequestJob> _channel =
         Channel.CreateBounded<PullRequestJob>(100);
 
+    public int Count => _channel.Reader.Count;
+
     /// <summary>Returns false if the queue is full.</summary>
     public bool TryAdd(PullRequestJob job) => _channel.Writer.TryWrite(job);
 
