@@ -51,3 +51,54 @@
    - Correction: correct for ordinary duplicates. But the signature covers only
      the body, so an attacker could change that header. Against deliberate
      replays, use signed data too, such as the PR number and head commit SHA.
+
+## 2026-12-19 - Connecting to GitHub
+
+### Concepts
+- **Tunnel:** gives my laptop a public HTTPS address and forwards requests to
+  localhost:5224, so GitHub can reach the API. Anyone can call that address, so
+  the signature check matters.
+- **GitHub App:** registered on my account and installed only on a test repo. It
+  has permissions (pull requests read/write) and subscribes to events (pull
+  request).
+- **ping:** the test event GitHub sends when the app is registered.
+- **Recent Deliveries:** shows each webhook, its response, and a Redeliver
+  button. First place to look when a webhook seems to be missing.
+- Result: opening a pull request logged `Accepted GitHub event pull_request`.
+
+### Mistakes
+- TLS error (`SEC_E_INVALID_TOKEN`) from curl. The likely cause was using
+  `https://` with localhost:5224, which only speaks HTTP. The tunnel address
+  worked.
+
+### Quiz
+1. **What stops a stranger from triggering a fake PR review?**
+   - My answer: the private key.
+   - Correction: the webhook secret. It proves requests come from GitHub to me;
+     the private key proves my app's identity to GitHub.
+2. **What do the pull request permission and event each do?**
+   - My answer: ReviewPilot reads the changes in the pull request and writes
+     comments or changes.
+   - Correction: that's the permission (what the app may do). The event is how
+     it finds out that a PR was opened. Pushing code changes would also need
+     the Contents write permission, which the app doesn't have.
+
+## 2026-12-19 - Hello from ReviewPilot
+
+### Concepts
+- **App JWT:** I create it and sign it with the private key (RS256). GitHub checks
+  it with the public key, so the private key is never sent.
+- **Installation token:** GitHub swaps the JWT for a 1-hour token limited to one
+  installation. That token posts the comment.
+- **Queue and BackgroundService:** the webhook returns 202 straight away and the
+  worker does the job afterwards. So a 202 doesn't prove the comment was posted.
+  The queue is in memory, so a restart loses waiting jobs.
+- **Action:** one `pull_request` event covers many actions (opened, edited,
+  labeled, closed). I wrote the handler that only comments on `opened`.
+- **Vulnerable transitive package:** a package can bring in a vulnerable one.
+  NuGet warned about it (NU1903), and pinning the patched version fixed it.
+- Result: ReviewPilot posted its first comment on a real PR.
+
+### Mistakes
+- Asked for a review before the file was saved. Check the editor tab first.
+- A running API locks its build files, so stop it before running the tests.
