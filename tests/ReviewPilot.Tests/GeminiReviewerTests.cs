@@ -121,6 +121,37 @@ public class GeminiReviewerTests
     }
 
     [Fact]
+    public async Task Retries_once_after_a_timeout()
+    {
+        _replies.Enqueue(() => throw new TaskCanceledException());
+        _replies.Enqueue(() => Reply(ValidReply));
+
+        await _reviewer.ReviewAsync("the diff", [Rethrow]);
+
+        Assert.Equal(2, _calls.Count);
+    }
+
+    [Fact]
+    public async Task Gives_up_after_a_second_timeout()
+    {
+        _replies.Enqueue(() => throw new TaskCanceledException());
+        _replies.Enqueue(() => throw new GeminiError(503));
+        _replies.Enqueue(() => throw new TaskCanceledException());
+
+        await Assert.ThrowsAsync<TaskCanceledException>(() => _reviewer.ReviewAsync("the diff", [Rethrow]));
+        Assert.Equal(3, _calls.Count);
+    }
+
+    [Fact]
+    public async Task Does_not_retry_a_bad_request()
+    {
+        _replies.Enqueue(() => throw new GeminiError(400));
+
+        await Assert.ThrowsAsync<GeminiError>(() => _reviewer.ReviewAsync("the diff", [Rethrow]));
+        Assert.Single(_calls);
+    }
+
+    [Fact]
     public async Task Review_text_cannot_notify_GitHub_users_but_code_is_untouched()
     {
         _replies.Enqueue(() => Reply(ValidReply

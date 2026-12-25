@@ -1,4 +1,5 @@
 using Moq;
+using ReviewPilot.Api.Analysis;
 using ReviewPilot.Api.GitHub;
 using ReviewPilot.Api.Reviews;
 
@@ -6,41 +7,66 @@ namespace ReviewPilot.Tests;
 
 public class PullRequestHandlerTests
 {
+    private readonly Mock<IPullRequestSourceFiles> _sourceFiles = new();
+    private readonly Mock<IRoslynReviewer> _roslyn = new();
     private readonly Mock<IPullRequestDiffs> _diffs = new();
-    private readonly Mock<IPullRequestSummarizer> _summarizer = new();
-    private readonly Mock<IPullRequestComments> _comments = new();
+    private readonly Mock<IPullRequestReviewer> _reviewer = new();
+    private readonly Mock<IPullRequestReviews> _reviews = new();
     private readonly PullRequestHandler _handler;
+
+    private static readonly SourceFile File = new("src/Order.cs", "class Order { }", new HashSet<int> { 1 });
+    private static readonly Finding Finding = new("src/Order.cs", 1, "CA2200", "Re-throwing");
+    private static readonly ReviewResult Review = new("A summary", []);
 
     public PullRequestHandlerTests()
     {
-        _handler = new PullRequestHandler(_diffs.Object, _summarizer.Object, _comments.Object);
+        _handler = new PullRequestHandler(
+            _sourceFiles.Object, _roslyn.Object, _diffs.Object, _reviewer.Object, _reviews.Object);
     }
 
     [Fact]
-    public async Task Posts_the_summary_when_a_pull_request_is_opened()
+    public async Task Reviews_an_opened_pull_request_from_files_to_posted_review()
     {
         var job = Job("opened");
+        _sourceFiles.Setup(s => s.GetAsync(job)).ReturnsAsync([File]);
+        _roslyn.Setup(r => r.AnalyzeAsync(new[] { File }, default)).ReturnsAsync([Finding]);
         _diffs.Setup(d => d.GetAsync(job)).ReturnsAsync("the diff");
-        _summarizer.Setup(s => s.SummarizeAsync("the diff")).ReturnsAsync("the summary");
+        _reviewer.Setup(r => r.ReviewAsync("the diff", new[] { Finding })).ReturnsAsync(Review);
 
         await _handler.HandleAsync(job);
 
-        _comments.Verify(c => c.PostAsync(job, "the summary"), Times.Once);
-        _comments.VerifyNoOtherCalls();
+        _reviews.Verify(r => r.PostAsync(job, Review), Times.Once);
+        _reviews.VerifyNoOtherCalls();
     }
 
     [Fact]
-    public async Task Posts_nothing_when_the_summary_fails()
+    public async Task Calls_Gemini_once_per_pull_request()
     {
         var job = Job("opened");
+        _sourceFiles.Setup(s => s.GetAsync(job)).ReturnsAsync([File]);
+        _roslyn.Setup(r => r.AnalyzeAsync(It.IsAny<IReadOnlyList<SourceFile>>(), default)).ReturnsAsync([Finding]);
         _diffs.Setup(d => d.GetAsync(job)).ReturnsAsync("the diff");
-        _summarizer.Setup(s => s.SummarizeAsync("the diff"))
+        _reviewer.Setup(r => r.ReviewAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Finding>>())).ReturnsAsync(Review);
+
+        await _handler.HandleAsync(job);
+
+        _reviewer.Verify(r => r.ReviewAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Finding>>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Posts_nothing_when_Gemini_fails()
+    {
+        var job = Job("opened");
+        _sourceFiles.Setup(s => s.GetAsync(job)).ReturnsAsync([File]);
+        _roslyn.Setup(r => r.AnalyzeAsync(It.IsAny<IReadOnlyList<SourceFile>>(), default)).ReturnsAsync([Finding]);
+        _diffs.Setup(d => d.GetAsync(job)).ReturnsAsync("the diff");
+        _reviewer.Setup(r => r.ReviewAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Finding>>()))
             .ThrowsAsync(new InvalidOperationException("Gemini is down"));
 
         // The worker catches and logs this, so the handler should let it through.
         await Assert.ThrowsAsync<InvalidOperationException>(() => _handler.HandleAsync(job));
 
-        _comments.VerifyNoOtherCalls();
+        _reviews.VerifyNoOtherCalls();
     }
 
     [Theory]
@@ -51,9 +77,11 @@ public class PullRequestHandlerTests
     {
         await _handler.HandleAsync(Job(action));
 
+        _sourceFiles.VerifyNoOtherCalls();
+        _roslyn.VerifyNoOtherCalls();
         _diffs.VerifyNoOtherCalls();
-        _summarizer.VerifyNoOtherCalls();
-        _comments.VerifyNoOtherCalls();
+        _reviewer.VerifyNoOtherCalls();
+        _reviews.VerifyNoOtherCalls();
     }
 
     private static PullRequestJob Job(string action) =>

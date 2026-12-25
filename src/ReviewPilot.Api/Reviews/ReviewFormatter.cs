@@ -1,0 +1,46 @@
+using Octokit;
+
+namespace ReviewPilot.Api.Reviews;
+
+/// <summary>Turns a review into the Markdown GitHub shows. Lines are separated by "\n".</summary>
+public static class ReviewFormatter
+{
+    /// <summary>
+    /// The text of one inline comment:
+    /// <code>
+    /// {Body}
+    ///
+    /// ```suggestion
+    /// {Suggestion}
+    /// ```
+    ///
+    /// &lt;sub&gt;{RuleId} · ReviewPilot&lt;/sub&gt;
+    /// </code>
+    /// The suggestion block is left out when there is no suggestion (null or blank), or when the
+    /// suggestion contains ``` (it would close the block early). The suggestion is never trimmed:
+    /// GitHub replaces the whole line with it, indentation included.
+    /// </summary>
+    public static string CommentBody(ReviewComment comment)
+    {
+        var footer = $"<sub>{comment.RuleId} · ReviewPilot</sub>";
+        bool hasSuggestions = !string.IsNullOrWhiteSpace(comment.Suggestion) && !comment.Suggestion.Contains("```");
+        if (hasSuggestions) 
+        {
+            return comment.Body + "\n\n"+ "```suggestion\n"+ comment.Suggestion+ "\n```"+ "\n\n"+footer;
+               
+        }
+        return comment.Body + "\n\n" + footer;
+    }
+
+    /// <summary>
+    /// The text of the review itself: the summary, a blank line, then
+    /// "ReviewPilot found no issues on the changed lines." /
+    /// "ReviewPilot found 1 issue on the changed lines." /
+    /// "ReviewPilot found {n} issues on the changed lines."
+    /// </summary>
+    public static string ReviewBody(ReviewResult review)
+    {
+        var countLine = $"ReviewPilot found {((review.Comments.Count == 0) ? "no": review.Comments.Count)} {((review.Comments.Count == 1) ? "issue" : "issues")} on the changed lines.";
+        return review.Summary + "\n\n" + countLine;
+    }
+}

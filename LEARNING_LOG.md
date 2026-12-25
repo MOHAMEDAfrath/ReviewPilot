@@ -299,4 +299,40 @@
   "masked".
 
 ### Quiz
+- Skipped.
+
+## 2026-12-25 - Week 2 checkpoint: a Roslyn + Gemini review on a real PR
+
+### Concepts
+- **Issue comment vs review:** Week 1 posted on the PR conversation (issues
+  API). A review is one bundle for one commit: a body plus comments pinned to
+  file lines, posted at once.
+- **Suggestion blocks:** a ```suggestion fence in a review comment becomes a
+  "Commit suggestion" button; its content replaces the whole line, so never
+  trim it. A suggestion containing ``` would close the fence, so leave it out.
+- **When a library lags the API:** Octokit only supports the old diff
+  `position`; GitHub recommends `line` + `side` ("RIGHT" = new file). We post
+  through Octokit's `Connection` with a small request record, and a test checks
+  the snake_case JSON with Octokit's own serializer.
+- **"\n" not Environment.NewLine, and not raw """ strings** for exact output:
+  raw strings take the source file's line endings (\r\n on Windows).
+- **switch expressions** for 3+ cases ("no issues" / "1 issue" / "n issues").
+- **The full flow:** webhook -> queue -> changed .cs files at head SHA -> Roslyn
+  (RP0001 + 9 CA rules, changed lines only) -> one Gemini call (structured
+  output) -> validator -> PR review with inline suggestions.
+- **Dev tunnels:** the address only works while `devtunnel host` runs. The
+  Week 1 tunnel was temporary and got deleted, so I made a persistent one
+  (`devtunnel create <name> --allow-anonymous`, `port create -p 5224`,
+  `host <name>`). `curl /health` locally vs through the tunnel shows which half
+  is broken. Redeliver in Recent Deliveries replays an event without a new PR.
+- **GitHub App permissions:** downloading files needs Contents: Read.
+- **Device code login** (`devtunnel user login -g -d`) when the browser won't open.
+
+### Mistakes
+- Formatter: footer missing `</sub>`; wrapped both conditions in one `!( )`;
+  raw strings without the blank lines and fences. Reading Expected vs Actual
+  in the test output shows exactly what's missing.
+- A second build while the API runs fails on locked files (again).
+
+### Quiz
 - Not answered yet.

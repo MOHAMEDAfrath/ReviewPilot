@@ -1,3 +1,4 @@
+using ReviewPilot.Api.Analysis;
 using ReviewPilot.Api.GitHub;
 
 namespace ReviewPilot.Api.Reviews;
@@ -8,21 +9,27 @@ public interface IPullRequestHandler
 }
 
 public sealed class PullRequestHandler(
+    IPullRequestSourceFiles sourceFiles,
+    IRoslynReviewer roslyn,
     IPullRequestDiffs diffs,
-    IPullRequestSummarizer summarizer,
-    IPullRequestComments comments) : IPullRequestHandler
+    IPullRequestReviewer reviewer,
+    IPullRequestReviews reviews) : IPullRequestHandler
 {
     /// <summary>
-    /// Posts an LLM-written summary when a pull request is opened.
-    /// Does nothing for actions that don't need a comment.
+    /// Reviews a pull request when it is opened: Roslyn finds the issues on changed lines,
+    /// one Gemini call explains them, and the result is posted as a GitHub review.
+    /// Does nothing for other actions.
     /// </summary>
     public async Task HandleAsync(PullRequestJob job)
     {
-        if (job.Action == "opened")
-        {
-            var diff = await diffs.GetAsync(job);
-            var summary = await summarizer.SummarizeAsync(diff);
-            await comments.PostAsync(job, summary);
-        }
+        // Check first, then do the expensive work.
+        if (job.Action != "opened")
+            return;
+
+        var files = await sourceFiles.GetAsync(job);
+        var findings = await roslyn.AnalyzeAsync(files);
+        var diff = await diffs.GetAsync(job);
+        var review = await reviewer.ReviewAsync(diff, findings);
+        await reviews.PostAsync(job, review);
     }
 }

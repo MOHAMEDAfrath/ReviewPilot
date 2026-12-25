@@ -53,15 +53,15 @@ Week 1 (GitHub App, webhook, first LLM summary on a PR) is done.
 Concepts: Roslyn syntax trees and the semantic model; analyzers and
 diagnostics; diff hunks and line numbers; LLM structured output (JSON schema);
 GitHub review comments on specific lines.
-- [ ] Parse each patch's hunk headers to find the changed lines
+- [x] Parse each patch's hunk headers to find the changed lines
       (I write the parser; Claude gives the tests)
-- [ ] Fetch the full .cs files at the PR's head commit (job carries head SHA)
-- [ ] Run Roslyn on them: syntax checks first (my first analyzer: empty catch),
+- [x] Fetch the full .cs files at the PR's head commit (job carries head SHA)
+- [x] Run Roslyn on them: syntax checks first (my first analyzer: empty catch),
       then .NET's built-in analyzers; keep only findings on changed lines
-- [ ] One Gemini call per PR: findings + diff in, JSON out (one comment per
+- [x] One Gemini call per PR: findings + diff in, JSON out (one comment per
       finding, with a suggested fix); drop comments on lines outside the diff
-- [ ] Post a PR review with inline comments and ```suggestion blocks
-- [ ] Checkpoint: a PR with planted bugs on the test repo gets inline comments
+- [x] Post a PR review with inline comments and ```suggestion blocks
+- [x] Checkpoint: a PR with planted bugs on the test repo gets inline comments
       with fixes
 
 Design decision: analyse the changed files alone against .NET reference
