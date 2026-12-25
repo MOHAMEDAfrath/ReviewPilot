@@ -17,8 +17,12 @@ public interface IRoslynReviewer
         IReadOnlyList<SourceFile> files, CancellationToken cancellationToken = default);
 }
 
+/// <param name="ruleIds">Rules to turn on and report; every other diagnostic is dropped.
+/// Null reports whatever the analyzers report by default.</param>
 public sealed class RoslynReviewer(
-    IEnumerable<DiagnosticAnalyzer> analyzers, ILogger<RoslynReviewer> logger) : IRoslynReviewer
+    IEnumerable<DiagnosticAnalyzer> analyzers,
+    ILogger<RoslynReviewer> logger,
+    IReadOnlySet<string>? ruleIds = null) : IRoslynReviewer
 {
     // The assemblies of the .NET runtime this app runs on, so Roslyn knows types
     // like string and Task. Loaded once, on first use, because there are hundreds.
@@ -32,9 +36,19 @@ public sealed class RoslynReviewer(
 
     private readonly ImmutableArray<DiagnosticAnalyzer> _analyzers = [.. analyzers];
 
-    /// <summary>The analyzers ReviewPilot runs on every pull request.</summary>
+    // Like "dotnet_diagnostic.CA2200.severity = warning" in .editorconfig: many CA rules
+    // are off by default, so switch on exactly the ones we want.
+    private readonly CSharpCompilationOptions _options =
+        new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+            .WithSpecificDiagnosticOptions(
+                ruleIds?.ToDictionary(id => id, _ => ReportDiagnostic.Warn) ?? []);
+
+    /// <summary>The analyzers and rules ReviewPilot runs on every pull request.</summary>
     public static RoslynReviewer CreateDefault(ILogger<RoslynReviewer> logger) =>
-        new([new EmptyCatchAnalyzer()], logger);
+        new(
+            [new EmptyCatchAnalyzer(), .. NetAnalyzerRules.Load()],
+            logger,
+            new HashSet<string>(NetAnalyzerRules.RuleIds) { EmptyCatchAnalyzer.RuleId });
 
     public async Task<IReadOnlyList<Finding>> AnalyzeAsync(
         IReadOnlyList<SourceFile> files, CancellationToken cancellationToken = default)
@@ -50,7 +64,7 @@ public sealed class RoslynReviewer(
             "ReviewPilotAnalysis",
             trees,
             References.Value,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            _options);
 
         // Analyzer diagnostics only: compiler errors like "type not found" are expected,
         // because we only have the changed files, not the whole project.
@@ -69,6 +83,9 @@ public sealed class RoslynReviewer(
                     diagnostic.GetMessage(CultureInfo.InvariantCulture));
                 continue;
             }
+
+            if (ruleIds is not null && !ruleIds.Contains(diagnostic.Id))
+                continue;
 
             if (!diagnostic.Location.IsInSource)
                 continue;

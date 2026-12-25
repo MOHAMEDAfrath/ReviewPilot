@@ -51,6 +51,16 @@ public class RoslynReviewerTests
     }
 
     [Fact]
+    public async Task Rules_outside_the_allowlist_are_dropped()
+    {
+        var reviewer = new RoslynReviewer(
+            [new EveryClassAnalyzer()], NullLogger<RoslynReviewer>.Instance, ruleIds: new HashSet<string>());
+        var file = new SourceFile("Demo.cs", "class Demo { }", new HashSet<int> { 1 });
+
+        Assert.Empty(await reviewer.AnalyzeAsync([file]));
+    }
+
+    [Fact]
     public async Task No_files_gives_no_findings()
     {
         Assert.Empty(await _reviewer.AnalyzeAsync([]));

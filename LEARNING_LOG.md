@@ -230,4 +230,34 @@
   `hasStatements`).
 
 ### Quiz
+- Skipped.
+
+## 2026-12-25 - Built-in CA analyzers in the pipeline
+
+### Concepts
+- **Analyzer packages are just DLLs:** normally the compiler loads them during
+  my own build (that's where CA warnings come from). ReviewPilot loads
+  Microsoft.CodeAnalysis.NetAnalyzers itself and runs it on PR code.
+  `IncludeAssets="none"` downloads the package without applying it to my build.
+- **Severity config in code:** `WithSpecificDiagnosticOptions` is the code
+  version of `.editorconfig`'s `dotnet_diagnostic.CA2201.severity = warning`.
+  CA2201 and CA1849 are off by default.
+- **Allowlist:** only 9 hand-picked rules (CA2200, CA2016, CA1806, CA2201,
+  CA2208, CA1849, CA1854, CA2017, CA2254) plus RP0001 are reported.
+- **Partial compilation limits:** CA2016 works for `Task.Delay` (a .NET type we
+  reference) but misses `_repository.SaveAsync()` when the repository's file
+  isn't in the PR. A test documents the gap.
+- **ReflectionTypeLoadException:** the DLLs also hold code fixes that need
+  Microsoft.CodeAnalysis.Workspaces. `ex.Types` still gives every type that
+  loaded, so the analyzers work without that package.
+- **Syntax still matters:** compiler errors are ignored, but a `try` directly
+  inside a class isn't a try/catch at all, so analyzers find nothing.
+
+### Mistakes
+- Wrote the CA2200 snippet with `catch` (then `try`) directly inside the class.
+  Statements must be inside a method.
+- Counted the expected line before the snippet was final; recount after every
+  change.
+
+### Quiz
 - Not answered yet.
