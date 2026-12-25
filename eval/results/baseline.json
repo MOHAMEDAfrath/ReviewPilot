@@ -1,0 +1,416 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "promptVersion": "3c54ba4b",
+  "cases": [
+    {
+      "name": "ca1806-ignored-result",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 765,
+      "outputTokens": 163,
+      "seconds": 1.1536822,
+      "review": {
+        "summary": "This change adds a NameCleaner class with a method that trims and uppercase-transforms a given string. A static analysis finding was reported because the result of the string Trim method is ignored.",
+        "comments": [
+          {
+            "path": "src/ca1806-ignored-result/Input.cs",
+            "line": 7,
+            "ruleId": "CA1806",
+            "body": "The Trim method returns a new string instance rather than modifying the original string in place. Because the return value is ignored, the call has no effect and leading or trailing whitespace will not be removed.",
+            "suggestion": "        name = name.Trim();"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca1849-blocking-call",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 807,
+      "outputTokens": 154,
+      "seconds": 1.9265482,
+      "review": {
+        "summary": "This code change adds a new ReportLoader class that reads a file synchronously inside an asynchronous method. This blocking call can hurt throughput and scalability under high load.",
+        "comments": [
+          {
+            "path": "src/ca1849-blocking-call/Input.cs",
+            "line": 11,
+            "ruleId": "CA1849",
+            "body": "Using synchronous file reading inside an asynchronous method blocks the calling thread, which reduces application scalability. At runtime, this could cause thread starvation under heavy load.",
+            "suggestion": "        var text = await File.ReadAllTextAsync(path);"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca1854-containskey",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 806,
+      "outputTokens": 179,
+      "seconds": 1.5301016,
+      "review": {
+        "summary": "This change adds a PriceList class with a GetPrice method that looks up items in a dictionary using ContainsKey and an indexer. Static analysis caught an efficiency issue where TryGetValue should be preferred over double lookup.",
+        "comments": [
+          {
+            "path": "src/ca1854-containskey/Input.cs",
+            "line": 9,
+            "ruleId": "CA1854",
+            "body": "Checking for a key with ContainsKey and then accessing the dictionary with an indexer performs two separate lookups for the same key. Using TryGetValue performs the lookup and retrieval in a single operation, which is more efficient.",
+            "suggestion": "        if (prices.TryGetValue(sku, out var price))"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2016-cancellation-token",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 816,
+      "outputTokens": 181,
+      "seconds": 4.4712418,
+      "review": {
+        "summary": "The code change introduces a new EmailSender class with an asynchronous SendAsync method that delays execution and yields the thread. One static-analysis finding was reported regarding a missing cancellation token forward in Task.Delay.",
+        "comments": [
+          {
+            "path": "src/ca2016-cancellation-token/Input.cs",
+            "line": 10,
+            "ruleId": "CA2016",
+            "body": "The Task.Delay call does not forward the cancellationToken parameter, which means the delay cannot be cancelled when the caller requests it. At runtime, this could cause the application to continue waiting unnecessarily even after a cancellation has been triggered.",
+            "suggestion": "        await Task.Delay(500, cancellationToken);"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2017-log-arguments",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 770,
+      "outputTokens": 178,
+      "seconds": 2.9914307,
+      "review": {
+        "summary": "This change adds a new ShippingService class that logs order shipment details using the Microsoft.Extensions.Logger extension method. However, a static-analysis finding was reported because the logging message template placeholders do not match the provided arguments.",
+        "comments": [
+          {
+            "path": "src/ca2017-log-arguments/Input.cs",
+            "line": 9,
+            "ruleId": "CA2017",
+            "body": "The message template contains two placeholders, but only one argument is supplied. At runtime, this mismatch could cause formatting errors or fail to log the missing value properly.",
+            "suggestion": "        logger.LogInformation(\u0022Order {OrderId} shipped to {City}\u0022, orderId, city);"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2200-rethrow",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 793,
+      "outputTokens": 160,
+      "seconds": 3.876064,
+      "review": {
+        "summary": "The code change introduces a new OrderService class with a Save method that catches and re-throws exceptions. However, re-throwing the exception variable directly resets the stack trace, which can hinder debugging.",
+        "comments": [
+          {
+            "path": "src/ca2200-rethrow/Input.cs",
+            "line": 16,
+            "ruleId": "CA2200",
+            "body": "Re-throwing the caught exception directly resets the original stack trace, making it harder to determine where the error actually occurred. At runtime, this obscures the root cause of failures in logs.",
+            "suggestion": "            throw;"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2201-reserved-exception",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 755,
+      "outputTokens": 184,
+      "seconds": 3.6383377,
+      "review": {
+        "summary": "This code change adds a PaymentGateway class that validates charge amounts and throws a generic exception for non-positive values. However, throwing a generic exception makes it difficult for callers to handle specific error conditions cleanly.",
+        "comments": [
+          {
+            "path": "src/ca2201-reserved-exception/Input.cs",
+            "line": 11,
+            "ruleId": "CA2201",
+            "body": "Throwing a generic System.Exception makes it difficult for calling code to catch and handle this specific error condition separately from other unexpected failures. Callers could end up catching unrelated exceptions or failing to handle the validation error appropriately.",
+            "suggestion": "            throw new ArgumentOutOfRangeException(nameof(amount), \u0022Amount must be positive\u0022);"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2208-parameter-name",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 801,
+      "outputTokens": 178,
+      "seconds": 4.9815833,
+      "review": {
+        "summary": "This code change adds a new Customer class with a constructor that validates the email parameter. It passes an incorrect parameter name to the ArgumentNullException constructor, which could cause confusion during debugging.",
+        "comments": [
+          {
+            "path": "src/ca2208-parameter-name/Input.cs",
+            "line": 9,
+            "ruleId": "CA2208",
+            "body": "The constructor passes \u0022mail\u0022 as the parameter name to ArgumentNullException, but the actual parameter is named \u0022email\u0022. At runtime, this mismatch can lead to confusion in logs or error messages because it points to a non-existent parameter name.",
+            "suggestion": "        Email = email ?? throw new ArgumentNullException(nameof(email));"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2254-log-template",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 783,
+      "outputTokens": 172,
+      "seconds": 0.9293598,
+      "review": {
+        "summary": "This change adds a CheckoutService class with a logging statement that records completed orders using string interpolation. However, using interpolated strings for logging prevents efficient message template caching and structured logging analysis.",
+        "comments": [
+          {
+            "path": "src/ca2254-log-template/Input.cs",
+            "line": 9,
+            "ruleId": "CA2254",
+            "body": "Using an interpolated string for the log message prevents the logging framework from properly caching the message template and extracting parameters for structured logging. At runtime, this could reduce logging performance and complicate log aggregation in monitoring tools.",
+            "suggestion": "        logger.LogInformation(\u0022Order {OrderId} completed\u0022, orderId);"
+          }
+        ]
+      }
+    },
+    {
+      "name": "clean-no-findings",
+      "found": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "covered": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "concise": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "inputTokens": 737,
+      "outputTokens": 50,
+      "seconds": 0.6281871,
+      "review": {
+        "summary": "This change adds a new InventoryService class with an asynchronous CountAsync method that validates its string input and simulates a delay. No static-analysis findings were reported for this code.",
+        "comments": []
+      }
+    },
+    {
+      "name": "rp0001-empty-catch",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 771,
+      "outputTokens": 156,
+      "seconds": 0.8342064,
+      "review": {
+        "summary": "This change introduces a new CacheWarmer class with a Warm method that attempts to load prices inside a try-catch block. The exception handling is currently empty, which suppresses any errors that occur during the cache warming process.",
+        "comments": [
+          {
+            "path": "src/rp0001-empty-catch/Input.cs",
+            "line": 13,
+            "ruleId": "RP0001",
+            "body": "This catch block is empty, which means any exception thrown during price loading will be silently ignored. At runtime, this could hide critical failures and make troubleshooting difficult.",
+            "suggestion": null
+          }
+        ]
+      }
+    }
+  ]
+}

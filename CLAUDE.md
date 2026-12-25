@@ -34,6 +34,8 @@ suggested fixes. Portfolio project, built to learn while job hunting in Ireland.
 - Later: PostgreSQL + EF Core (week 3), React + TypeScript with Vite (week 3),
   hosting on Azure App Service and Azure Static Web Apps (free tiers),
   CI with GitHub Actions.
+- PostgreSQL: installed locally (winget) for development; Neon free tier for
+  the deployed app. Connection strings come from user-secrets / app settings.
 
 ## Project rules
 - Never commit secrets. Use dotnet user-secrets locally (Gemini key, GitHub App
@@ -47,26 +49,38 @@ suggested fixes. Portfolio project, built to learn while job hunting in Ireland.
 - Every feature gets at least one test.
 - Small commits with clear messages.
 
-## Current plan: Week 2 (28 Dec - 3 Jan) - Roslyn + AI review
-Week 1 (GitHub App, webhook, first LLM summary on a PR) is done.
+## Current plan: Week 3 (4-10 Jan) - evaluation, PostgreSQL, dashboard, deploy
+Weeks 1-2 are done: a PR on the test repo gets a Roslyn + Gemini review with
+inline suggestions (RP0001 + 9 CA rules, one Gemini call, structured output).
 
-Concepts: Roslyn syntax trees and the semantic model; analyzers and
-diagnostics; diff hunks and line numbers; LLM structured output (JSON schema);
-GitHub review comments on specific lines.
-- [x] Parse each patch's hunk headers to find the changed lines
-      (I write the parser; Claude gives the tests)
-- [x] Fetch the full .cs files at the PR's head commit (job carries head SHA)
-- [x] Run Roslyn on them: syntax checks first (my first analyzer: empty catch),
-      then .NET's built-in analyzers; keep only findings on changed lines
-- [x] One Gemini call per PR: findings + diff in, JSON out (one comment per
-      finding, with a suggested fix); drop comments on lines outside the diff
-- [x] Post a PR review with inline comments and ```suggestion blocks
-- [x] Checkpoint: a PR with planted bugs on the test repo gets inline comments
-      with fixes
+Concepts: LLM evaluation (test sets, deterministic checks vs LLM-as-judge,
+regressions); PostgreSQL with EF Core (Npgsql, jsonb, differences from SQL
+Server); React vs Angular (components, props, state, effects); Azure
+deployment; CI with GitHub Actions.
+- [ ] Evaluation set: ~10 small C# cases with planted bugs and expected
+      findings; a console runner sends each through Roslyn + one Gemini call
+      and scores it (findings found, one comment per finding with exact ids,
+      suggestion really fixes the bug when re-run through Roslyn, wording).
+      Prints a scorecard to compare prompts and models.
+      (I write a couple of cases and one scorer check.)
+- [ ] PostgreSQL + EF Core: store each review (repo, PR, SHA, findings,
+      comments, model, tokens, timing). (I write the entity and DbContext config.)
+- [ ] Read API for the dashboard: GET /api/reviews, GET /api/reviews/{id}
+- [ ] React + TypeScript (Vite) dashboard: review list and detail page
+      (I write the components.)
+- [ ] Deploy: API to Azure App Service (F1), dashboard to Azure Static Web
+      Apps, database on Neon; GitHub Actions builds, tests and deploys
+- [ ] Checkpoint: a PR on the test repo is reviewed by the deployed app (no
+      tunnel), appears in the dashboard, and the eval scorecard runs
 
-Design decision: analyse the changed files alone against .NET reference
-assemblies and ignore "type not found" errors. Never build or run PR code:
-it is untrusted.
+Items that don't fit move to Week 4.
 
-Later weeks: Week 3 evaluation, PostgreSQL, first React dashboard, deploy;
-Week 4 polish, README, demo video.
+Design decisions so far:
+- Analyse the changed files alone against .NET reference assemblies and ignore
+  "type not found" errors. Never build or run PR code: it is untrusted.
+- Comments are grounded: only comments matching a Roslyn finding (path, line,
+  rule) are posted. ReviewPilot only comments; it never approves or blocks.
+- F1 has no Always On: the app sleeps when idle, and a webhook wakes it, so
+  the first review after a quiet period is slower.
+
+Later weeks: Week 4 polish, README, demo video.

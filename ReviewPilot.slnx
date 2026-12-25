@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/eval/">
+    <Project Path="eval/ReviewPilot.Eval/ReviewPilot.Eval.csproj" />
+  </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/GeminiHello/GeminiHello.csproj" />
   </Folder>

@@ -335,4 +335,37 @@
 - A second build while the API runs fails on locked files (again).
 
 ### Quiz
+- Skipped.
+
+## 2026-12-25 - Week 3 starts: an evaluation set for the review pipeline
+
+### Concepts
+- **Evaluation vs unit tests:** LLM output varies and has no single right
+  answer, so run many cases and measure properties, then compare scorecards
+  across prompts and models. A drop is a regression.
+- **Deterministic checks first:** found (Roslyn finds what the case expects),
+  covered (a comment per finding, ids exact), fixes (Roslyn grades Gemini:
+  swap the suggestion in, re-run analysis, finding gone and no new syntax
+  errors), concise (<= 3 sentences, doesn't repeat the rule message).
+- **Test the test data:** a test runs every case through Roslyn without
+  Gemini, so a wrong line number can't skew the scores.
+- **DelegatingChatClient:** a decorator around IChatClient that counts tokens
+  and time (like DelegatingHandler for HttpClient).
+- **.NET 10 top-level statements** generate a *public* Program class; two of
+  them clash in a test project, so the eval runner uses an explicit Main.
+- **StringSplitOptions:** TrimEntries turns " " into ""; RemoveEmptyEntries
+  drops "". Combine with `|`. Commas don't end sentences.
+- **Goodhart's law:** first run scored 100%, but CA1854's suggestion only
+  changed line 9 - the double lookup on line 11 is still there. "Finding
+  disappeared" is not "bug fixed". Next: a stricter check or LLM-as-judge.
+- Baseline (flash-lite, prompt 3c54ba4b): 10/10 found, covered and concise;
+  9/9 suggestions "fix" (one false pass); ~950 tokens and ~2.5 s per case.
+
+### Mistakes
+- Split sentences on commas too; my tests had no commas, so they passed.
+  Added the missing test case.
+- TrimEntries alone keeps the empty piece after the last full stop.
+- Left the API running, which locked the build again.
+
+### Quiz
 - Not answered yet.

@@ -484,3 +484,7 @@ $RECYCLE.BIN/
 # ReviewPilot secrets
 *.pem
 .env
+
+# Eval runs (baseline.json is kept)
+eval/results/*
+!eval/results/baseline.json

@@ -1,0 +1,1 @@
+{ "description": "A CancellationToken that is not passed on to Task.Delay.", "expected": [ { "ruleId": "CA2016", "line": 10 } ] }
