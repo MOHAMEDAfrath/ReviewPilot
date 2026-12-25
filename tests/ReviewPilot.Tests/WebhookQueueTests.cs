@@ -13,7 +13,8 @@ public class WebhookQueueTests
           "action": "opened",
           "number": 42,
           "installation": { "id": 987 },
-          "repository": { "name": "test-repo", "private": false, "owner": { "login": "octocat" } }
+          "repository": { "name": "test-repo", "private": false, "owner": { "login": "octocat" } },
+          "pull_request": { "head": { "sha": "abc123" } }
         }
         """;
 
@@ -28,7 +29,7 @@ public class WebhookQueueTests
         var queue = factory.Services.GetRequiredService<ReviewQueue>();
         await foreach (var job in queue.ReadAllAsync(timeout.Token))
         {
-            Assert.Equal(new PullRequestJob(987, "octocat", "test-repo", 42, "opened"), job);
+            Assert.Equal(new PullRequestJob(987, "octocat", "test-repo", 42, "opened", "abc123"), job);
             break;
         }
     }
@@ -52,6 +53,15 @@ public class WebhookQueueTests
     public async Task Unusable_pull_request_event_returns_400(string body)
     {
         using var factory = new ApiFactory();
+
+        Assert.Equal(HttpStatusCode.BadRequest, await PostAsync(factory, "pull_request", body));
+    }
+
+    [Fact]
+    public async Task Pull_request_event_without_a_head_commit_returns_400()
+    {
+        using var factory = new ApiFactory();
+        var body = OpenedEvent.Replace("\"sha\": \"abc123\"", "\"sha\": null");
 
         Assert.Equal(HttpStatusCode.BadRequest, await PostAsync(factory, "pull_request", body));
     }

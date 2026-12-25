@@ -57,5 +57,5 @@ public class PullRequestHandlerTests
     }
 
     private static PullRequestJob Job(string action) =>
-        new(987, "octocat", "test-repo", 42, action);
+        new(987, "octocat", "test-repo", 42, action, "abc123");
 }

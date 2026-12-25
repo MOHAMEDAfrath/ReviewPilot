@@ -9,7 +9,7 @@ public class ReviewWorkerTests
     [Fact]
     public async Task Keeps_working_after_a_job_fails()
     {
-        var bad = new PullRequestJob(987, "octocat", "test-repo", 1, "opened");
+        var bad = new PullRequestJob(987, "octocat", "test-repo", 1, "opened", "abc123");
         var good = bad with { Number = 2 };
         var goodJobHandled = new TaskCompletionSource();
 

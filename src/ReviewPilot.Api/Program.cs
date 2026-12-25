@@ -42,6 +42,7 @@ builder.Services.AddSingleton<IChatClient>(services =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<GitHubAppAuth>();
 builder.Services.AddSingleton<IPullRequestDiffs, OctokitPullRequestDiffs>();
+builder.Services.AddSingleton<IPullRequestSourceFiles, OctokitPullRequestSourceFiles>();
 builder.Services.AddSingleton<IPullRequestSummarizer, GeminiSummarizer>();
 builder.Services.AddSingleton<IPullRequestComments, OctokitPullRequestComments>();
 builder.Services.AddSingleton<IPullRequestHandler, PullRequestHandler>();

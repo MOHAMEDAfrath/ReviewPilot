@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using ReviewPilot.Api.Reviews;
 
 namespace ReviewPilot.Api.Webhooks;
@@ -8,11 +9,15 @@ public sealed record PullRequestPayload(
     string? Action,
     int Number,
     PullRequestPayload.InstallationInfo? Installation,
-    PullRequestPayload.RepositoryInfo? Repository)
+    PullRequestPayload.RepositoryInfo? Repository,
+    // GitHub uses snake_case here; the Web options only map camelCase names.
+    [property: JsonPropertyName("pull_request")] PullRequestPayload.PullRequestInfo? PullRequest)
 {
     public sealed record InstallationInfo(long Id);
     public sealed record RepositoryInfo(string? Name, OwnerInfo? Owner, bool? Private);
     public sealed record OwnerInfo(string? Login);
+    public sealed record PullRequestInfo(HeadInfo? Head);
+    public sealed record HeadInfo(string? Sha);
 
     /// <summary>False unless GitHub says the repository is public.</summary>
     public bool IsPublic => Repository?.Private is false;
@@ -37,8 +42,9 @@ public sealed record PullRequestPayload(
             Action: { } action,
             Number: > 0 and var number,
             Installation.Id: var installationId,
-            Repository: { Name: { } repo, Owner.Login: { } owner }
+            Repository: { Name: { } repo, Owner.Login: { } owner },
+            PullRequest.Head.Sha: { } headSha
         }
-            ? new PullRequestJob(installationId, owner, repo, number, action)
+            ? new PullRequestJob(installationId, owner, repo, number, action, headSha)
             : null;
 }

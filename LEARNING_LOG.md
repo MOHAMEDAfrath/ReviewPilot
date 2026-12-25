@@ -179,3 +179,26 @@
 
 ### Quiz
 - Skipped.
+
+## 2026-12-25 - Fetching the changed files at the head commit
+
+### Concepts
+- **SHA vs branch name:** a branch is a pointer that moves when someone pushes;
+  a commit SHA is one fixed snapshot. Fetching by the PR's head SHA means the
+  files match the patch, like an EF Core row version.
+- **snake_case JSON:** `JsonSerializerOptions.Web` maps camelCase names, so
+  GitHub's `pull_request` needs `[JsonPropertyName("pull_request")]`.
+- **LINQ order matters:** `Where` then `Take(n)` gives the first n *matching*
+  files; `Take` first would count files we then throw away.
+- **`StringComparison.OrdinalIgnoreCase`:** the right comparison for file
+  names, so `OLD.CS` counts as C#. `EndsWith(".cs")`, not `"cs"`, so
+  `Index.cshtml` doesn't.
+- **Byte order mark:** Visual Studio often starts files with an invisible
+  `\uFEFF`; strip it after decoding the bytes.
+
+### Mistakes
+- Said "done" with only one of four rules written. Run the tests before asking
+  for a review.
+
+### Quiz
+- Skipped.
