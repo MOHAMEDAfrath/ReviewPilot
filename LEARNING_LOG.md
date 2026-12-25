@@ -260,4 +260,43 @@
   change.
 
 ### Quiz
+- Skipped.
+
+## 2026-12-25 - Structured output: Gemini turns findings into review comments
+
+### Concepts
+- **Structured output:** `GetResponseAsync<ReviewResult>()` turns the C# record
+  into a JSON schema, sends it, and deserialises the reply, like
+  `GetFromJsonAsync<T>()`. But a model only *usually* follows the contract, so
+  check `TryGetResult` and validate.
+- **[Description] attributes** go into the schema, so they are instructions too.
+  One source of truth: don't copy the JSON shape into the prompt as well.
+- **Grounding:** Roslyn decides what is wrong; Gemini only explains it.
+  `ReviewValidator.Keep` keeps a comment only if a finding has the same
+  (Path, Line, RuleId) - a tuple key in a HashSet; `Remove` returning true
+  means "matches and is the first one". Check the blank body before `Remove`.
+- **`with` on records:** records are immutable; `result with { Comments = kept }`
+  makes a copy with one property changed.
+- **Prompt vs validator:** the prompt makes good output likely; the validator
+  makes bad output harmless. Both are needed.
+- **Evaluating a prompt with the real model:** the first real call showed the
+  suggestion lost its indentation (GitHub replaces the whole line). After
+  revising the prompt: indentation kept, input tokens 948 -> 739. One sample
+  shows direction, not proof (Week 3: an evaluation set).
+- **Mentions:** defuse "@" in summary and bodies, but not in code suggestions
+  (`@"..."` is a C# verbatim string).
+- **Package detail:** `GetResponseAsync<T>` is in Microsoft.Extensions.AI, not
+  in .Abstractions.
+
+### Mistakes
+- Returned the original `result` instead of the filtered copy.
+- `IsNullOrEmpty("   ")` is false: use `IsNullOrWhiteSpace` for "blank".
+- Renamed `public const string Text` to `private const string text`: private
+  hides it from other classes, and names are case-sensitive.
+- Asked for a review before saving (again). Turn on auto-save.
+- Claude's mistake: listing user-secrets with a line-based mask printed the
+  multi-line GitHub App private key. Key rotated. Never print secrets, even
+  "masked".
+
+### Quiz
 - Not answered yet.

@@ -15,8 +15,8 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
     <!-- Download only: IncludeAssets="none" stops these analyzers running on ReviewPilot's
          own build. We load the DLLs ourselves to review pull requests (see below). -->
-    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.101"
-                      IncludeAssets="none" PrivateAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.101" IncludeAssets="none" PrivateAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.Extensions.AI" Version="11.1.0" />
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.1.0" />
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
     <PackageReference Include="Octokit" Version="14.0.0" />
@@ -26,11 +26,7 @@
   <!-- Copy the C# analyzer DLLs to "analyzers/" in the build and publish output,
        so NetAnalyzerRules can load them on servers without the .NET SDK. -->
   <ItemGroup>
-    <None Include="$(PkgMicrosoft_CodeAnalysis_NetAnalyzers)\analyzers\dotnet\cs\*.dll"
-          Link="analyzers\%(Filename)%(Extension)"
-          CopyToOutputDirectory="PreserveNewest"
-          CopyToPublishDirectory="PreserveNewest"
-          Visible="false" />
+    <None Include="$(PkgMicrosoft_CodeAnalysis_NetAnalyzers)\analyzers\dotnet\cs\*.dll" Link="analyzers\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
 </Project>

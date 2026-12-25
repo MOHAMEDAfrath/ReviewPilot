@@ -47,6 +47,7 @@ builder.Services.AddSingleton<IPullRequestSourceFiles, OctokitPullRequestSourceF
 builder.Services.AddSingleton<IRoslynReviewer>(services =>
     RoslynReviewer.CreateDefault(services.GetRequiredService<ILogger<RoslynReviewer>>()));
 builder.Services.AddSingleton<IPullRequestSummarizer, GeminiSummarizer>();
+builder.Services.AddSingleton<IPullRequestReviewer, GeminiReviewer>();
 builder.Services.AddSingleton<IPullRequestComments, OctokitPullRequestComments>();
 builder.Services.AddSingleton<IPullRequestHandler, PullRequestHandler>();
 builder.Services.AddSingleton<ReviewQueue>();
