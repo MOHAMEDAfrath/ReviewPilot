@@ -202,3 +202,32 @@
 
 ### Quiz
 - Skipped.
+
+## 2026-12-25 - Roslyn pipeline and my first analyzer (RP0001 empty catch)
+
+### Concepts
+- **DiagnosticAnalyzer:** register a callback for a node kind
+  (`RegisterSyntaxNodeAction(..., SyntaxKind.CatchClause)`) and Roslyn calls it
+  for every match, like `app.MapGet` calls a handler per request.
+- **Diagnostic:** a rule (`DiagnosticDescriptor`, id `RP0001`) plus a location.
+  `context.ReportDiagnostic(Diagnostic.Create(Rule, token.GetLocation()))`.
+- **Trivia:** comments and whitespace aren't nodes; they're attached to the
+  nearest token. A same-line comment is trailing trivia of `{`; a comment on its
+  own line is leading trivia of `}`. `Block.DescendantTrivia()` sees both, and
+  also a comment right after the closing `}`.
+- **CompilationWithAnalyzers:** builds a compilation from the changed files
+  against the runtime's assemblies and asks only for analyzer diagnostics, so
+  "type not found" compiler errors are ignored. Nothing from the PR is run.
+- **0-based vs 1-based lines:** Roslyn counts from 0, GitHub from 1.
+- **AD0001:** Roslyn swallows analyzer exceptions; a crashing analyzer just
+  reports nothing, so the pipeline logs AD0001.
+- **RS warnings:** rules for analyzers shipped into the compiler. Ours run
+  inside the app, so RS1036/RS1041/RS2008 are suppressed with a comment.
+
+### Mistakes
+- None in the tests: all 7 passed first time. Review notes: do the cheap check
+  (statement count) before scanning trivia; clearer names (`block`,
+  `hasStatements`).
+
+### Quiz
+- Not answered yet.

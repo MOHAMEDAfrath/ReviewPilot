@@ -4,6 +4,7 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using OpenAI;
 using OpenAI.Chat;
+using ReviewPilot.Api.Analysis;
 using ReviewPilot.Api.GitHub;
 using ReviewPilot.Api.Reviews;
 using ReviewPilot.Api.Webhooks;
@@ -43,6 +44,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<GitHubAppAuth>();
 builder.Services.AddSingleton<IPullRequestDiffs, OctokitPullRequestDiffs>();
 builder.Services.AddSingleton<IPullRequestSourceFiles, OctokitPullRequestSourceFiles>();
+builder.Services.AddSingleton<IRoslynReviewer>(services =>
+    RoslynReviewer.CreateDefault(services.GetRequiredService<ILogger<RoslynReviewer>>()));
 builder.Services.AddSingleton<IPullRequestSummarizer, GeminiSummarizer>();
 builder.Services.AddSingleton<IPullRequestComments, OctokitPullRequestComments>();
 builder.Services.AddSingleton<IPullRequestHandler, PullRequestHandler>();
