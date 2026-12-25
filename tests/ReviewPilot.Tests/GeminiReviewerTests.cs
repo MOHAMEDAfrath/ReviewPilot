@@ -81,7 +81,7 @@ public class GeminiReviewerTests
     {
         _replies.Enqueue(() => Reply(ValidReply));
 
-        var review = await _reviewer.ReviewAsync("the diff", [Rethrow]);
+        var review = (await _reviewer.ReviewAsync("the diff", [Rethrow])).Result;
 
         Assert.Equal("Adds order saving. Low risk apart from one rethrow.", review.Summary);
         var comment = Assert.Single(review.Comments);
@@ -94,7 +94,7 @@ public class GeminiReviewerTests
         // A comment on line 99, which Roslyn never reported: invented by the model.
         _replies.Enqueue(() => Reply(ValidReply.Replace("\"line\": 12", "\"line\": 99")));
 
-        var review = await _reviewer.ReviewAsync("the diff", [Rethrow]);
+        var review = (await _reviewer.ReviewAsync("the diff", [Rethrow])).Result;
 
         Assert.Empty(review.Comments);
     }
@@ -158,11 +158,26 @@ public class GeminiReviewerTests
             .Replace("Adds order saving.", "Thanks @octocat.")
             .Replace("\"throw;\"", "\"var path = @\\\"C:\\\\temp\\\";\"")));
 
-        var review = await _reviewer.ReviewAsync("the diff", [Rethrow]);
+        var review = (await _reviewer.ReviewAsync("the diff", [Rethrow])).Result;
 
         // Ordinal: the default comparison ignores the invisible character.
         Assert.DoesNotContain("@octocat", review.Summary, StringComparison.Ordinal);
         Assert.Equal("var path = @\"C:\\temp\";", review.Comments[0].Suggestion);
+    }
+
+    [Fact]
+    public async Task Reports_the_model_tokens_and_time_used()
+    {
+        _replies.Enqueue(() => new ChatResponse(new ChatMessage(ChatRole.Assistant, ValidReply))
+        {
+            ModelId = "gemini-test",
+            Usage = new UsageDetails { InputTokenCount = 700, OutputTokenCount = 150 },
+        });
+
+        var run = await _reviewer.ReviewAsync("the diff", [Rethrow]);
+
+        Assert.Equal(("gemini-test", 700L, 150L), (run.Model, run.InputTokens, run.OutputTokens));
+        Assert.True(run.Duration >= TimeSpan.Zero);
     }
 
     private static ChatResponse Reply(string text) => new(new ChatMessage(ChatRole.Assistant, text));

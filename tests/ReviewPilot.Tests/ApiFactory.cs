@@ -21,6 +21,7 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("GitHub:ClientId", "test-client-id");
         builder.UseSetting("GitHub:PrivateKey", "not-a-real-key");
         builder.UseSetting("Gemini:ApiKey", "not-a-real-key");
+        builder.UseSetting("ConnectionStrings:ReviewPilot", "Host=unused"); // never connected to
 
         builder.ConfigureTestServices(services =>
             services.Remove(services.Single(s => s.ImplementationType == typeof(ReviewWorker))));

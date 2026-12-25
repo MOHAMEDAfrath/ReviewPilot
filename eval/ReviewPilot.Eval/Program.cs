@@ -3,8 +3,6 @@
 // Cases are made-up public code: free-tier prompts may be used by Google.
 
 using System.ClientModel;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
@@ -53,8 +51,8 @@ public static class EvalRunner
             .Where(c => config["Eval:Case"] is not { } only || c.Name == only)
             .ToList();
 
-        // Which prompt produced these numbers: a short fingerprint of ReviewPrompt.Text.
-        var promptVersion = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(ReviewPrompt.Text)))[..8];
+        // Which prompt produced these numbers.
+        var promptVersion = ReviewPrompt.Version;
         Console.WriteLine($"Model {gemini.Model} · prompt {promptVersion} · {cases.Count} cases\n");
         Console.WriteLine($"{"case",-28} {"found",6} {"covered",8} {"fixes",6} {"concise",8} {"tokens",8} {"s",5}");
 
@@ -73,7 +71,7 @@ public static class EvalRunner
             ReviewResult review;
             try
             {
-                review = await reviewer.ReviewAsync(evalCase.Diff, findings);
+                review = (await reviewer.ReviewAsync(evalCase.Diff, findings)).Result;
             }
             catch (Exception ex)
             {

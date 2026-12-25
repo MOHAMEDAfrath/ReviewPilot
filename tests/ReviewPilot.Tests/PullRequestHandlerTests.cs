@@ -1,5 +1,6 @@
 using Moq;
 using ReviewPilot.Api.Analysis;
+using ReviewPilot.Api.Data;
 using ReviewPilot.Api.GitHub;
 using ReviewPilot.Api.Reviews;
 
@@ -12,16 +13,18 @@ public class PullRequestHandlerTests
     private readonly Mock<IPullRequestDiffs> _diffs = new();
     private readonly Mock<IPullRequestReviewer> _reviewer = new();
     private readonly Mock<IPullRequestReviews> _reviews = new();
+    private readonly Mock<IReviewStore> _store = new();
     private readonly PullRequestHandler _handler;
 
     private static readonly SourceFile File = new("src/Order.cs", "class Order { }", new HashSet<int> { 1 });
     private static readonly Finding Finding = new("src/Order.cs", 1, "CA2200", "Re-throwing");
     private static readonly ReviewResult Review = new("A summary", []);
+    private static readonly ReviewRun Run = new(Review, "gemini-test", 700, 150, TimeSpan.FromSeconds(2));
 
     public PullRequestHandlerTests()
     {
         _handler = new PullRequestHandler(
-            _sourceFiles.Object, _roslyn.Object, _diffs.Object, _reviewer.Object, _reviews.Object);
+            _sourceFiles.Object, _roslyn.Object, _diffs.Object, _reviewer.Object, _reviews.Object, _store.Object);
     }
 
     [Fact]
@@ -31,12 +34,46 @@ public class PullRequestHandlerTests
         _sourceFiles.Setup(s => s.GetAsync(job)).ReturnsAsync([File]);
         _roslyn.Setup(r => r.AnalyzeAsync(new[] { File }, default)).ReturnsAsync([Finding]);
         _diffs.Setup(d => d.GetAsync(job)).ReturnsAsync("the diff");
-        _reviewer.Setup(r => r.ReviewAsync("the diff", new[] { Finding })).ReturnsAsync(Review);
+        _reviewer.Setup(r => r.ReviewAsync("the diff", new[] { Finding })).ReturnsAsync(Run);
 
         await _handler.HandleAsync(job);
 
         _reviews.Verify(r => r.PostAsync(job, Review), Times.Once);
         _reviews.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task Stores_the_review_after_posting_it()
+    {
+        var job = Job("opened");
+        SetUpAnOpenedPullRequest(job);
+        var steps = new List<string>();
+        _reviews.Setup(r => r.PostAsync(job, Review)).Callback(() => steps.Add("post")).Returns(Task.CompletedTask);
+        _store.Setup(s => s.SaveAsync(job, new[] { Finding }, Run)).Callback(() => steps.Add("save")).Returns(Task.CompletedTask);
+
+        await _handler.HandleAsync(job);
+
+        Assert.Equal(["post", "save"], steps);
+    }
+
+    [Fact]
+    public async Task Stores_nothing_when_posting_fails()
+    {
+        var job = Job("opened");
+        SetUpAnOpenedPullRequest(job);
+        _reviews.Setup(r => r.PostAsync(job, Review)).ThrowsAsync(new InvalidOperationException("GitHub is down"));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _handler.HandleAsync(job));
+
+        _store.VerifyNoOtherCalls();
+    }
+
+    private void SetUpAnOpenedPullRequest(PullRequestJob job)
+    {
+        _sourceFiles.Setup(s => s.GetAsync(job)).ReturnsAsync([File]);
+        _roslyn.Setup(r => r.AnalyzeAsync(It.IsAny<IReadOnlyList<SourceFile>>(), default)).ReturnsAsync([Finding]);
+        _diffs.Setup(d => d.GetAsync(job)).ReturnsAsync("the diff");
+        _reviewer.Setup(r => r.ReviewAsync("the diff", It.IsAny<IReadOnlyList<Finding>>())).ReturnsAsync(Run);
     }
 
     [Fact]
@@ -46,7 +83,7 @@ public class PullRequestHandlerTests
         _sourceFiles.Setup(s => s.GetAsync(job)).ReturnsAsync([File]);
         _roslyn.Setup(r => r.AnalyzeAsync(It.IsAny<IReadOnlyList<SourceFile>>(), default)).ReturnsAsync([Finding]);
         _diffs.Setup(d => d.GetAsync(job)).ReturnsAsync("the diff");
-        _reviewer.Setup(r => r.ReviewAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Finding>>())).ReturnsAsync(Review);
+        _reviewer.Setup(r => r.ReviewAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Finding>>())).ReturnsAsync(Run);
 
         await _handler.HandleAsync(job);
 

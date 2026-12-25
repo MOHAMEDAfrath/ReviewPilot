@@ -1,4 +1,5 @@
 using System.ClientModel;
+using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
@@ -11,9 +12,9 @@ public interface IPullRequestReviewer
 {
     /// <summary>
     /// One Gemini call: explains the findings as review comments and summarises the diff.
-    /// Only comments that match a finding are returned.
+    /// Only comments that match a finding are returned, with the model, tokens and time used.
     /// </summary>
-    Task<ReviewResult> ReviewAsync(string diff, IReadOnlyList<Finding> findings);
+    Task<ReviewRun> ReviewAsync(string diff, IReadOnlyList<Finding> findings);
 }
 
 public sealed class GeminiReviewer(
@@ -36,7 +37,7 @@ public sealed class GeminiReviewer(
         </diff>
         """;
 
-    public async Task<ReviewResult> ReviewAsync(string diff, IReadOnlyList<Finding> findings)
+    public async Task<ReviewRun> ReviewAsync(string diff, IReadOnlyList<Finding> findings)
     {
         List<ChatMessage> messages =
         [
@@ -44,6 +45,7 @@ public sealed class GeminiReviewer(
             new(ChatRole.User, BuildUserMessage(diff, findings))
         ];
 
+        var stopwatch = Stopwatch.StartNew(); // includes any 429 retries
         ChatResponse<ReviewResult> response;
         try
         {
@@ -66,14 +68,23 @@ public sealed class GeminiReviewer(
             throw new InvalidOperationException("Gemini returned a reply that is not a valid review.");
         }
 
+        stopwatch.Stop();
+
         var kept = ReviewValidator.Keep(result with { Comments = result.Comments ?? [] }, findings);
 
-        return kept with
+        var review = kept with
         {
             Summary = GeminiRetry.DefuseMentions(kept.Summary),
             // Suggestions stay as they are: they're code (an "@" could be a verbatim string),
             // and GitHub doesn't notify for mentions inside code blocks.
             Comments = [.. kept.Comments.Select(c => c with { Body = GeminiRetry.DefuseMentions(c.Body) })]
         };
+
+        return new ReviewRun(
+            review,
+            response.ModelId ?? options.Value.Model,
+            response.Usage?.InputTokenCount ?? 0,
+            response.Usage?.OutputTokenCount ?? 0,
+            stopwatch.Elapsed);
     }
 }

@@ -1,10 +1,12 @@
 using System.ClientModel;
 using System.ClientModel.Primitives;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using OpenAI;
 using OpenAI.Chat;
 using ReviewPilot.Api.Analysis;
+using ReviewPilot.Api.Data;
 using ReviewPilot.Api.GitHub;
 using ReviewPilot.Api.Reviews;
 using ReviewPilot.Api.Webhooks;
@@ -24,6 +26,16 @@ builder.Services.AddOptions<GeminiOptions>()
     .BindConfiguration("Gemini")
     .ValidateDataAnnotations()
     .ValidateOnStart();
+
+builder.Services.AddOptions<DatabaseOptions>()
+    .BindConfiguration("ConnectionStrings")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+// A factory, not a scoped DbContext: the worker is a singleton, so it creates a short-lived
+// context per review.
+builder.Services.AddDbContextFactory<ReviewPilotDb>((services, options) =>
+    ReviewPilotDb.Configure(options, services.GetRequiredService<IOptions<DatabaseOptions>>().Value.ReviewPilot));
 
 // The OpenAI library, pointed at Gemini's OpenAI-compatible endpoint.
 builder.Services.AddSingleton<IChatClient>(services =>
@@ -48,6 +60,7 @@ builder.Services.AddSingleton<IRoslynReviewer>(services =>
     RoslynReviewer.CreateDefault(services.GetRequiredService<ILogger<RoslynReviewer>>()));
 builder.Services.AddSingleton<IPullRequestReviewer, GeminiReviewer>();
 builder.Services.AddSingleton<IPullRequestReviews, OctokitPullRequestReviews>();
+builder.Services.AddSingleton<IReviewStore, ReviewStore>();
 builder.Services.AddSingleton<IPullRequestHandler, PullRequestHandler>();
 builder.Services.AddSingleton<ReviewQueue>();
 builder.Services.AddHostedService<ReviewWorker>();

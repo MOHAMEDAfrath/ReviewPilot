@@ -58,4 +58,11 @@ Before responding, check that:
 - No unsupported comments or invented issues are included.
 - The summary accurately reflects the diff.
 """;
+
+    /// <summary>
+    /// A short fingerprint of <see cref="Text"/>: stored with every review and printed by
+    /// the eval, so results can be compared per prompt version.
+    /// </summary>
+    public static string Version { get; } = Convert.ToHexStringLower(
+        System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Text)))[..8];
 }

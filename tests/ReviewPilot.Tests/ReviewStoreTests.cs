@@ -1,0 +1,105 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Npgsql;
+using ReviewPilot.Api.Analysis;
+using ReviewPilot.Api.Data;
+using ReviewPilot.Api.Reviews;
+
+namespace ReviewPilot.Tests;
+
+public class ReviewStoreTests
+{
+    private static readonly PullRequestJob Job = new(1, "octo", "shop", 7, "opened", "0123456789abcdef0123456789abcdef01234567");
+    private static readonly Finding Rethrow = new("src/Order.cs", 16, "CA2200", "Re-throwing changes stack information");
+    private static readonly ReviewRun Run = new(
+        new ReviewResult("A summary.", [new ReviewComment("src/Order.cs", 16, "CA2200", "Use throw;.", null)]),
+        "gemini-test", 700, 150, TimeSpan.FromMilliseconds(2345));
+    private static readonly DateTimeOffset Now = new(2026, 12, 25, 10, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public void Maps_a_review_run_to_a_row()
+    {
+        var row = ReviewStore.ToStoredReview(Job, [Rethrow], Run, "3c54ba4b", Now);
+
+        Assert.Equal(("octo", "shop", 7, Job.HeadSha), (row.Owner, row.Repo, row.PullRequestNumber, row.HeadSha));
+        Assert.Equal(("gemini-test", "3c54ba4b", "A summary."), (row.Model, row.PromptVersion, row.Summary));
+        Assert.Equal((700L, 150L, 2345L, Now), (row.InputTokens, row.OutputTokens, row.DurationMs, row.CreatedAt));
+        var finding = Assert.Single(row.Findings);
+        Assert.Equal(("CA2200", 16, Rethrow.Message), (finding.RuleId, finding.Line, finding.Message));
+        var comment = Assert.Single(row.Comments);
+        Assert.Equal(("Use throw;.", null), (comment.Body, comment.Suggestion));
+    }
+
+    [PostgresFact]
+    public async Task Saves_a_review_and_reads_it_back_from_postgres()
+    {
+        var dbFactory = await TestDatabase.CreateAsync();
+        var store = new ReviewStore(dbFactory, new FixedTime(Now));
+
+        await store.SaveAsync(Job, [Rethrow], Run);
+
+        await using var db = await dbFactory.CreateDbContextAsync();
+        var row = await db.Set<StoredReview>().SingleAsync();
+        Assert.Equal(("octo", 7, Now), (row.Owner, row.PullRequestNumber, row.CreatedAt));
+        Assert.Equal("CA2200", Assert.Single(row.Findings).RuleId);   // read back from jsonb
+        Assert.Null(Assert.Single(row.Comments).Suggestion);
+    }
+
+    private sealed class FixedTime(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+}
+
+/// <summary>
+/// A test that needs a real PostgreSQL. It is skipped, not failed, when no connection
+/// string is configured, so `dotnet test` still passes on a machine without Postgres.
+/// </summary>
+public sealed class PostgresFactAttribute : FactAttribute
+{
+    public PostgresFactAttribute()
+    {
+        if (TestDatabase.ConnectionString is null)
+            Skip = "No ConnectionStrings:ReviewPilot in user-secrets or environment variables.";
+    }
+}
+
+/// <summary>
+/// A separate "_test" database next to the app's one, rebuilt from the migrations for each
+/// test, so tests never touch real reviews and the migrations themselves get tested.
+/// </summary>
+public static class TestDatabase
+{
+    public static string? ConnectionString { get; } = Build();
+
+    private static string? Build()
+    {
+        var config = new ConfigurationBuilder()
+            .AddUserSecrets(typeof(ReviewStore).Assembly, optional: true)   // the API's secrets
+            .AddEnvironmentVariables()                                       // CI
+            .Build();
+        if (config.GetConnectionString("ReviewPilot") is not { Length: > 0 } app)
+            return null;
+
+        var builder = new NpgsqlConnectionStringBuilder(app);
+        builder.Database += "_test";
+        return builder.ConnectionString;
+    }
+
+    public static async Task<IDbContextFactory<ReviewPilotDb>> CreateAsync()
+    {
+        var options = new DbContextOptionsBuilder<ReviewPilotDb>();
+        ReviewPilotDb.Configure(options, ConnectionString!);
+        var factory = new Factory(options.Options);
+
+        await using var db = factory.CreateDbContext();
+        await db.Database.EnsureDeletedAsync();
+        await db.Database.MigrateAsync();
+        return factory;
+    }
+
+    private sealed class Factory(DbContextOptions<ReviewPilotDb> options) : IDbContextFactory<ReviewPilotDb>
+    {
+        public ReviewPilotDb CreateDbContext() => new(options);
+    }
+}
