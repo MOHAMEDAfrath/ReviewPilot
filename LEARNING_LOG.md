@@ -147,3 +147,35 @@
 ### Mistakes
 - Got the diff and called Gemini before checking the action, so every label or
   edit would have used up quota. Check first, then do the expensive work.
+
+## 2026-12-25 - Week 2 starts: Roslyn intro and the hunk parser
+
+### Concepts
+- **Roslyn:** the C# compiler as a library. It turns source into a tree of
+  objects that I can inspect without running anything, like EF Core reading an
+  `Expression<Func<...>>` to build SQL.
+- **Syntax tree vs semantic model:** the syntax tree is what is written (fast,
+  needs nothing else). The semantic model is what it means (types, overloads)
+  and needs every referenced type. ReviewPilot only sees the changed files, so
+  its semantic information will be partial.
+- **Patch and hunks:** GitHub sends each file's change as a patch. Each hunk
+  starts with `@@ -old,count +new,count @@`. Lines start with ` ` (unchanged),
+  `+` (added) or `-` (removed). A removed line has no number in the new file.
+- **One counter:** unchanged and added lines share the new file's numbering, so
+  both move the same counter. Record an added line first, then move the counter.
+- **Regex:** `\+([0-9]+)` captures the digits after a literal `+`. `\+?` would
+  make the `+` optional and match the old-file number instead.
+- **Tests first:** I wrote `PatchLines.ChangedLines` until 8 tests written in
+  advance passed.
+
+### Mistakes
+- Put the `+` and space branches inside the `@@` block, so they never ran.
+- Used two counters (one for unchanged lines, one for added), but the new file
+  has one numbering.
+- Moved the counter before recording the added line (off by one).
+- Two of those bugs cancelled out, so 5 of 8 tests passed for the wrong reason.
+  Passing tests only prove the code works for those inputs.
+- Asked for a review before saving the file again. Check the editor tab first.
+
+### Quiz
+- Skipped.

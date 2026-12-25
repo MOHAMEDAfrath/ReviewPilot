@@ -47,17 +47,26 @@ suggested fixes. Portfolio project, built to learn while job hunting in Ireland.
 - Every feature gets at least one test.
 - Small commits with clear messages.
 
-## Current plan: Week 1 (21-27 Dec) - GitHub App and first LLM call
-Concepts: webhooks and HMAC signature checks; GitHub App auth
-(app JWT -> installation token); LLM basics (tokens, context window,
-temperature, system vs user messages).
-- [ ] Repo with CLAUDE.md, LEARNING_LOG.md, .gitignore, global.json
-- [ ] Register a GitHub App on my account; install it on a test repo
-- [ ] Endpoint that receives pull_request webhooks and verifies the signature
-- [ ] Post "Hello from ReviewPilot" on the PR with Octokit.NET
-- [ ] Gemini key from Google AI Studio; IChatClient set up; first call from a
-      console app, then from the API
-- [ ] Checkpoint: opening a PR on the test repo gets an LLM-written summary comment
+## Current plan: Week 2 (28 Dec - 3 Jan) - Roslyn + AI review
+Week 1 (GitHub App, webhook, first LLM summary on a PR) is done.
 
-Later weeks: Week 2 Roslyn + AI review; Week 3 evaluation, PostgreSQL, first
-React dashboard, deploy; Week 4 polish, README, demo video.
+Concepts: Roslyn syntax trees and the semantic model; analyzers and
+diagnostics; diff hunks and line numbers; LLM structured output (JSON schema);
+GitHub review comments on specific lines.
+- [ ] Parse each patch's hunk headers to find the changed lines
+      (I write the parser; Claude gives the tests)
+- [ ] Fetch the full .cs files at the PR's head commit (job carries head SHA)
+- [ ] Run Roslyn on them: syntax checks first (my first analyzer: empty catch),
+      then .NET's built-in analyzers; keep only findings on changed lines
+- [ ] One Gemini call per PR: findings + diff in, JSON out (one comment per
+      finding, with a suggested fix); drop comments on lines outside the diff
+- [ ] Post a PR review with inline comments and ```suggestion blocks
+- [ ] Checkpoint: a PR with planted bugs on the test repo gets inline comments
+      with fixes
+
+Design decision: analyse the changed files alone against .NET reference
+assemblies and ignore "type not found" errors. Never build or run PR code:
+it is untrusted.
+
+Later weeks: Week 3 evaluation, PostgreSQL, first React dashboard, deploy;
+Week 4 polish, README, demo video.
