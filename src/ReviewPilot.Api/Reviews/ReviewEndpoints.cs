@@ -1,0 +1,68 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.EntityFrameworkCore;
+using ReviewPilot.Api.Data;
+
+namespace ReviewPilot.Api.Reviews;
+
+/// <summary>Read-only API for the dashboard.</summary>
+public static class ReviewEndpoints
+{
+    public const string CorsPolicy = "dashboard";
+    public const int MaxPageSize = 100;
+
+    public static void MapReviewApi(this IEndpointRouteBuilder app)
+    {
+        // A group: shared prefix and settings, like [Route("api/reviews")] on a controller.
+        var reviews = app.MapGroup("/api/reviews").RequireCors(CorsPolicy);
+        reviews.MapGet("/", ListReviewsAsync);
+        reviews.MapGet("/{id:long}", GetReviewAsync);
+    }
+
+    /// <summary>Errors for the paging query, or null when it's fine.</summary>
+    public static Dictionary<string, string[]>? PagingErrors(int page, int pageSize)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (page < 1)
+            errors["page"] = ["page must be 1 or more."];
+        if (pageSize is < 1 or > MaxPageSize)
+            errors["pageSize"] = [$"pageSize must be between 1 and {MaxPageSize}."];
+        return errors.Count == 0 ? null : errors;
+    }
+
+    public static async Task<Results<Ok<ReviewPage>, ValidationProblem>> ListReviewsAsync(
+        IDbContextFactory<ReviewPilotDb> dbFactory, CancellationToken cancellationToken,
+        int page = 1, int pageSize = 20)
+    {
+        if (PagingErrors(page, pageSize) is { } errors)
+            return TypedResults.ValidationProblem(errors);
+
+        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var query = db.Set<StoredReview>().AsNoTracking();
+
+        var total = await query.CountAsync(cancellationToken);
+        var rows = await query
+            .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        // Mapped in memory: at most 100 rows, so counting the jsonb lists needs no special SQL.
+        return TypedResults.Ok(new ReviewPage([.. rows.Select(ReviewSummary.From)], page, pageSize, total));
+    }
+
+    /// <summary>One review with its findings and comments, or 404.</summary>
+    public static async Task<Results<Ok<ReviewDetail>, NotFound>> GetReviewAsync(
+        long id, IDbContextFactory<ReviewPilotDb> dbFactory, CancellationToken cancellationToken)
+    {
+       await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
+        var query = db.Set<StoredReview>().AsNoTracking();
+
+        var data = await query.FirstOrDefaultAsync(x=>x.Id == id,cancellationToken);
+
+        if (data == null) return TypedResults.NotFound();
+
+        return TypedResults.Ok(ReviewDetail.From(data));
+       
+
+    }
+}

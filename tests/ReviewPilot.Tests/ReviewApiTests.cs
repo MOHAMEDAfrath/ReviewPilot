@@ -1,0 +1,144 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using ReviewPilot.Api.Data;
+using ReviewPilot.Api.Reviews;
+
+namespace ReviewPilot.Tests;
+
+/// <summary>Mapping and paging rules: no database needed.</summary>
+public class ReviewDtoTests
+{
+    [Fact]
+    public void Summary_counts_findings_and_comments()
+    {
+        var summary = ReviewSummary.From(ReviewApiTests.Row("octo", 7, DateTimeOffset.UnixEpoch));
+
+        Assert.Equal(("octo", "shop", 7), (summary.Owner, summary.Repo, summary.PullRequestNumber));
+        Assert.Equal((2, 1), (summary.FindingCount, summary.CommentCount));
+    }
+
+    [Fact]
+    public void Detail_links_to_the_pull_request_and_keeps_the_comments()
+    {
+        var detail = ReviewDetail.From(ReviewApiTests.Row("octo", 7, DateTimeOffset.UnixEpoch));
+
+        Assert.Equal("https://github.com/octo/shop/pull/7", detail.PullRequestUrl);
+        Assert.Equal(new CommentDto("src/Order.cs", 16, "CA2200", "Use throw;.", "            throw;"), Assert.Single(detail.Comments));
+        Assert.Equal(2, detail.Findings.Count);
+    }
+
+    [Theory]
+    [InlineData(1, 20, true)]
+    [InlineData(1, 100, true)]
+    [InlineData(0, 20, false)]
+    [InlineData(1, 0, false)]
+    [InlineData(1, 101, false)]
+    public void Paging_must_be_in_range(int page, int pageSize, bool valid)
+    {
+        Assert.Equal(valid, ReviewEndpoints.PagingErrors(page, pageSize) is null);
+    }
+}
+
+/// <summary>The endpoints through the real HTTP pipeline.</summary>
+[Collection(TestDatabase.Collection)]
+public class ReviewApiTests
+{
+    [Fact]
+    public async Task Bad_paging_returns_400_before_touching_the_database()
+    {
+        using var factory = new ApiFactory(); // its connection string points nowhere
+
+        var response = await factory.CreateClient().GetAsync("/api/reviews?pageSize=500");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("http://localhost:5173", true)]   // the Vite dev server, from appsettings.Development.json
+    [InlineData("https://evil.example", false)]
+    public async Task Only_the_dashboard_origin_may_read_the_api(string origin, bool allowed)
+    {
+        using var factory = new ApiFactory();
+        // A CORS "preflight": the browser asks first whether this origin may send a GET.
+        var request = new HttpRequestMessage(HttpMethod.Options, "/api/reviews");
+        request.Headers.Add("Origin", origin);
+        request.Headers.Add("Access-Control-Request-Method", "GET");
+
+        var response = await factory.CreateClient().SendAsync(request);
+
+        Assert.Equal(allowed, response.Headers.TryGetValues("Access-Control-Allow-Origin", out var values)
+            && values.Single() == origin);
+    }
+
+    [PostgresFact]
+    public async Task List_is_newest_first_and_paged()
+    {
+        using var client = await ClientWithReviews(
+            Row("old", 1, Day(1)), Row("newest", 3, Day(3)), Row("middle", 2, Day(2)));
+
+        var page1 = await client.GetFromJsonAsync<ReviewPage>("/api/reviews?pageSize=2");
+        var page2 = await client.GetFromJsonAsync<ReviewPage>("/api/reviews?pageSize=2&page=2");
+
+        Assert.Equal(["newest", "middle"], page1!.Items.Select(i => i.Owner));
+        Assert.Equal(["old"], page2!.Items.Select(i => i.Owner));
+        Assert.Equal(3, page1.TotalCount);
+    }
+
+    [PostgresFact]
+    public async Task Detail_returns_the_review_with_its_findings_and_comments()
+    {
+        using var client = await ClientWithReviews(Row("octo", 7, Day(1)));
+        var id = (await client.GetFromJsonAsync<ReviewPage>("/api/reviews"))!.Items.Single().Id;
+
+        var detail = await client.GetFromJsonAsync<ReviewDetail>($"/api/reviews/{id}");
+
+        Assert.Equal(("octo", 7, "A summary."), (detail!.Owner, detail.PullRequestNumber, detail.Summary));
+        Assert.Equal(2, detail.Findings.Count);
+        Assert.Equal("            throw;", Assert.Single(detail.Comments).Suggestion);
+    }
+
+    [PostgresFact]
+    public async Task Detail_of_an_unknown_review_is_404()
+    {
+        using var client = await ClientWithReviews();
+
+        var response = await client.GetAsync("/api/reviews/999999");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    // ---- helpers ----
+
+    private static DateTimeOffset Day(int day) => new(2026, 12, day, 9, 0, 0, TimeSpan.Zero);
+
+    internal static StoredReview Row(string owner, int number, DateTimeOffset createdAt) => new()
+    {
+        Owner = owner, Repo = "shop", PullRequestNumber = number, HeadSha = new string('a', 40),
+        Model = "gemini-test", PromptVersion = "3c54ba4b", Summary = "A summary.",
+        InputTokens = 700, OutputTokens = 150, DurationMs = 2345, CreatedAt = createdAt,
+        Findings =
+        [
+            new() { Path = "src/Order.cs", Line = 16, RuleId = "CA2200", Message = "Re-throwing changes stack information" },
+            new() { Path = "src/Order.cs", Line = 30, RuleId = "RP0001", Message = "Empty catch block" },
+        ],
+        Comments = [new() { Path = "src/Order.cs", Line = 16, RuleId = "CA2200", Body = "Use throw;.", Suggestion = "            throw;" }],
+    };
+
+    /// <summary>A fresh test database with these rows, and an API client that reads from it.</summary>
+    private static async Task<HttpClient> ClientWithReviews(params StoredReview[] rows)
+    {
+        var dbFactory = await TestDatabase.CreateAsync();
+        await using (var db = await dbFactory.CreateDbContextAsync())
+        {
+            db.AddRange(rows);
+            await db.SaveChangesAsync();
+        }
+
+        var factory = new ApiFactory().WithWebHostBuilder(builder =>
+            builder.ConfigureTestServices(services => services.AddSingleton(dbFactory)));
+        return factory.CreateClient();
+    }
+}

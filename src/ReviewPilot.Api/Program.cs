@@ -37,6 +37,12 @@ builder.Services.AddOptions<DatabaseOptions>()
 builder.Services.AddDbContextFactory<ReviewPilotDb>((services, options) =>
     ReviewPilotDb.Configure(options, services.GetRequiredService<IOptions<DatabaseOptions>>().Value.ReviewPilot));
 
+// The dashboard runs on another origin (Vite locally, Static Web Apps when deployed),
+// so the browser needs CORS to read the API. Origins come from configuration.
+builder.Services.AddCors(options => options.AddPolicy(ReviewEndpoints.CorsPolicy, policy => policy
+    .WithOrigins(builder.Configuration.GetSection("Dashboard:Origins").Get<string[]>() ?? [])
+    .WithMethods("GET")));
+
 // The OpenAI library, pointed at Gemini's OpenAI-compatible endpoint.
 builder.Services.AddSingleton<IChatClient>(services =>
 {
@@ -67,7 +73,10 @@ builder.Services.AddHostedService<ReviewWorker>();
 
 var app = builder.Build();
 
+app.UseCors();
+
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.MapGitHubWebhook();
+app.MapReviewApi();
 
 app.Run();

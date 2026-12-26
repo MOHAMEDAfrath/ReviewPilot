@@ -407,4 +407,26 @@
 - Left `YOUR_PASSWORD` in the connection string.
 
 ### Quiz
+- Skipped.
+
+## 2026-12-26 - Week 3: read API for the dashboard
+
+### Concepts
+- **Route groups:** `MapGroup("/api/reviews")` shares a prefix and settings,
+  like `[Route]` on a controller.
+- **TypedResults + `Results<Ok<T>, NotFound>`:** like `ActionResult<T>`, but the
+  compiler only allows the listed outcomes.
+- **DTOs:** entities stay inside the API; `ReviewSummary.From` (counts, for the
+  list) and `ReviewDetail.From` (full lists) are hand-written mappers.
+- **Method group:** `Select(ReviewSummary.From)` = `Select(r => ReviewSummary.From(r))`.
+- **Collection expression + spread:** `[.. items]` pours items into a new
+  collection, like TypeScript's `[...items]`.
+- **CORS:** the dashboard is on another origin, so the API must allow it;
+  allowed origins come from configuration.
+
+### Mistakes
+- Forgot to pass the `cancellationToken` to `FirstOrDefaultAsync`: no test
+  fails, but the query keeps running after the client disconnects.
+
+### Quiz
 - Not answered yet.

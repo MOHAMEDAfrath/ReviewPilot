@@ -7,6 +7,7 @@ using ReviewPilot.Api.Reviews;
 
 namespace ReviewPilot.Tests;
 
+[Collection(TestDatabase.Collection)]
 public class ReviewStoreTests
 {
     private static readonly PullRequestJob Job = new(1, "octo", "shop", 7, "opened", "0123456789abcdef0123456789abcdef01234567");
@@ -70,6 +71,12 @@ public sealed class PostgresFactAttribute : FactAttribute
 /// </summary>
 public static class TestDatabase
 {
+    /// <summary>
+    /// Tests that use the test database share this xUnit collection, so they run one at a
+    /// time instead of deleting the database under each other.
+    /// </summary>
+    public const string Collection = "Postgres";
+
     public static string? ConnectionString { get; } = Build();
 
     private static string? Build()
