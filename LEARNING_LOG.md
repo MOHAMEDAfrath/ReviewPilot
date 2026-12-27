@@ -506,3 +506,22 @@
 - **Formatting:** `toLocaleString()` follows the browser's settings (like
   `ToString("N0")`); `toFixed(1)` is `ToString("F1")`. JSON dates are text, so
   use `new Date(...)` first.
+
+## 2026-12-27 - Week 3: list page banner and chart
+
+### Concepts
+- **Calculated values:** work them out from state while drawing, like a C#
+  property with only a getter. Don't put them in `useState`.
+- **`filter` and `reduce`:** LINQ's `Where` and `Sum`/`Aggregate`.
+- **`style={{ height: ... }}`:** a style from a value, like `[style.height.%]`.
+- **`toReversed()`** returns a copy. `reverse()` changes the original, and state
+  must never be changed directly.
+- **Sample data:** `npm run dev:sample` answers `/api` from a file, so the design
+  can be built without fake rows in the database.
+
+### Mistakes
+- Put the banner under the list: components show in the order they're written.
+- Named the file `FindingChart.tsx` but the component `FindingsChart`. Keep them
+  the same, so imports are easy to guess.
+- **`Array.from({ length: n }, (_, i) => ...)`** repeats an element n times, like
+  `Enumerable.Range(0, n).Select(...)`.

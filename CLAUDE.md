@@ -32,7 +32,8 @@ suggested fixes. Portfolio project, built to learn while job hunting in Ireland.
   endpoint (https://generativelanguage.googleapis.com/v1beta/openai/).
   Fallback: Ollama locally.
 - Later: PostgreSQL + EF Core (week 3), React + TypeScript with Vite (week 3),
-  hosting on Azure App Service and Azure Static Web Apps (free tiers),
+  hosting on Render (API, in a Docker container) and Cloudflare Pages
+  (dashboard), free plans; not Azure (free offer already used),
   CI with GitHub Actions.
 - PostgreSQL: installed locally (winget) for development; Neon free tier for
   the deployed app. Connection strings come from user-secrets / app settings.
@@ -55,21 +56,25 @@ inline suggestions (RP0001 + 9 CA rules, one Gemini call, structured output).
 
 Concepts: LLM evaluation (test sets, deterministic checks vs LLM-as-judge,
 regressions); PostgreSQL with EF Core (Npgsql, jsonb, differences from SQL
-Server); React vs Angular (components, props, state, effects); Azure
-deployment; CI with GitHub Actions.
-- [ ] Evaluation set: ~10 small C# cases with planted bugs and expected
+Server); React vs Angular (components, props, state, effects); Docker
+and deployment; CI with GitHub Actions.
+- [x] Evaluation set: ~10 small C# cases with planted bugs and expected
       findings; a console runner sends each through Roslyn + one Gemini call
       and scores it (findings found, one comment per finding with exact ids,
       suggestion really fixes the bug when re-run through Roslyn, wording).
       Prints a scorecard to compare prompts and models.
       (I write a couple of cases and one scorer check.)
-- [ ] PostgreSQL + EF Core: store each review (repo, PR, SHA, findings,
+- [x] PostgreSQL + EF Core: store each review (repo, PR, SHA, findings,
       comments, model, tokens, timing). (I write the entity and DbContext config.)
-- [ ] Read API for the dashboard: GET /api/reviews, GET /api/reviews/{id}
-- [ ] React + TypeScript (Vite) dashboard: review list and detail page
+- [x] Read API for the dashboard: GET /api/reviews, GET /api/reviews/{id}
+- [x] React + TypeScript (Vite) dashboard: review list and detail page
       (I write the components.)
-- [ ] Deploy: API to Azure App Service (F1), dashboard to Azure Static Web
-      Apps, database on Neon; GitHub Actions builds, tests and deploys
+- [x] List page design: sample data (`npm run dev:sample`), banner, bar chart,
+      rows with finding marks (design in dashboard/design/)
+- [ ] Don't review private repos: their code must never reach Gemini
+- [ ] Deploy: API to Render (Docker; test with a 512 MB limit locally first),
+      dashboard to Cloudflare Pages, database on Neon; GitHub Actions builds,
+      tests and deploys
 - [ ] Checkpoint: a PR on the test repo is reviewed by the deployed app (no
       tunnel), appears in the dashboard, and the eval scorecard runs
 
@@ -80,7 +85,13 @@ Design decisions so far:
   "type not found" errors. Never build or run PR code: it is untrusted.
 - Comments are grounded: only comments matching a Roslyn finding (path, line,
   rule) are posted. ReviewPilot only comments; it never approves or blocks.
-- F1 has no Always On: the app sleeps when idle, and a webhook wakes it, so
-  the first review after a quiet period is slower.
+- Render's free plan sleeps after 15 idle minutes and takes about a minute to
+  wake, but GitHub gives up on a webhook after 10 seconds: the first PR after a
+  quiet period can be missed and needs redelivering from the GitHub App settings.
 
-Later weeks: Week 4 polish, README, demo video.
+Later weeks: Week 4 polish, README, demo video, and:
+- [ ] "Install on GitHub" button in the dashboard
+- [ ] Sign in with GitHub; each user sees only their own reviews. Limit usage per
+      user, because everyone shares one free Gemini quota.
+- [ ] Rest of the dashboard design: list grouped by day, detail page banner, findings sidebar, copy
+      button; also paging and a "Try again" button

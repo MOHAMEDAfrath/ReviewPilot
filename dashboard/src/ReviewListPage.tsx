@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ReviewPage, ReviewSummary } from './api/types'
 import { ReviewList } from './ReviewList'
+import { ReviewBanner } from './ReviewBanner'
 
 export function ReviewListPage() {
   const [reviews, setReviews] = useState<ReviewSummary[]>([])
@@ -21,6 +22,7 @@ export function ReviewListPage() {
       {loading && <p>Loading reviews…</p>}
       {failed && <p>Reviews could not be loaded</p>}
       {!loading && !failed && reviews.length == 0 && <p>No reviews yet</p>}
+      {reviews.length > 0 && <ReviewBanner reviews={reviews} />}
       {reviews.length > 0 && <ReviewList reviews={reviews} />}
     </>
   )

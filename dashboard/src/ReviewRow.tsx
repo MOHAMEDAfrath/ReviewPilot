@@ -1,5 +1,6 @@
 import type { ReviewSummary } from './api/types'
 import { Link } from 'react-router'
+import { FindingMarks } from './FindingMarks'
 
 export function ReviewRow({ review }: { review: ReviewSummary }) {
   return (
@@ -8,7 +9,7 @@ export function ReviewRow({ review }: { review: ReviewSummary }) {
         {review.owner}/{review.repo} #{review.pullRequestNumber}
       </Link>
       </td>
-      <td>{review.findingCount}</td>
+      <td><FindingMarks count={review.findingCount} /></td>
       <td>{review.commentCount}</td>
       <td>{review.model}</td>
       <td>{new Date(review.createdAt).toLocaleString()}</td>
