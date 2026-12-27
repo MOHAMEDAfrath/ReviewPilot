@@ -8,6 +8,9 @@ export function ReviewList({ reviews }: { reviews: ReviewSummary[] }) {
                 <tr>
                     <th>Pull request</th>
                     <th>Findings</th>
+                    <th>Comments</th>
+                    <th>Model</th>
+                    <th>Reviewed</th>
                 </tr>
             </thead>
             <tbody>

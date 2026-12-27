@@ -9,6 +9,9 @@ export function ReviewRow({ review }: { review: ReviewSummary }) {
       </Link>
       </td>
       <td>{review.findingCount}</td>
+      <td>{review.commentCount}</td>
+      <td>{review.model}</td>
+      <td>{new Date(review.createdAt).toLocaleString()}</td>
     </tr>
   )
 }

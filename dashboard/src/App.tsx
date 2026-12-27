@@ -4,13 +4,17 @@ import { ReviewListPage } from './ReviewListPage'
 
 function App() {
   return (
-    <main>
-      <h1>ReviewPilot</h1>
-      <Routes>
-       <Route path='/' element = {<ReviewListPage/>} />
-       <Route path='reviews/:id' element = {<ReviewDetailPage/>} />
-      </Routes>
-    </main>
+    <>
+      <header className="top-bar">
+        <h1>ReviewPilot</h1>
+      </header>
+      <main>
+        <Routes>
+          <Route path='/' element={<ReviewListPage />} />
+          <Route path='reviews/:id' element={<ReviewDetailPage />} />
+        </Routes>
+      </main>
+    </>
   )
 }
 

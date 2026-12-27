@@ -496,3 +496,13 @@
 - `useState<ReviewDetail>()` starts as `undefined`, so the `=== null` check
   never showed the loading message. `?.` hid the problem.
 - Wrote `suggestion` instead of `{comment.suggestion}`: it showed the word.
+
+## 2026-12-27 - Week 3: React dashboard, details and styling
+
+### Concepts
+- **`className`:** React's name for `class`, which is a JavaScript keyword.
+- **`<a href>` or `<Link>`:** `<Link>` for pages in the app, `<a>` for other
+  websites.
+- **Formatting:** `toLocaleString()` follows the browser's settings (like
+  `ToString("N0")`); `toFixed(1)` is `ToString("F1")`. JSON dates are text, so
+  use `new Date(...)` first.
