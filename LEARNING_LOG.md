@@ -474,3 +474,25 @@
 - Called `useState` and `useEffect` outside the component. Hooks only work
   inside a component function.
 - Used sample data as the initial state: fake rows would stay if the API failed.
+
+## 2026-12-27 - Week 3: React dashboard, routing and the detail page
+
+### Concepts
+- **React Router:** `<Routes>` shows the `<Route>` that matches the URL, like
+  `<router-outlet>` plus the routes array. `<Link to>` is `routerLink`.
+- **`useParams()`:** reads `:id` from the URL, like `ActivatedRoute`. Always text.
+- **`useEffect(..., [id])`:** runs at the start and again when `id` changes.
+- **`null` and `undefined`:** `undefined` was never set, `null` is set to
+  nothing. `===` treats them as different.
+- **Early return:** `if (review === null) return ...` is a guard clause; after
+  it, TypeScript knows the value isn't null.
+- **Fragment `<>...</>`:** groups elements without adding one, like
+  `<ng-container>`.
+- **Keys without an id:** combine values, like a composite key.
+- **Text from the LLM:** `{ }` shows it as plain text, so HTML in it can't run.
+
+### Mistakes
+- Wrote `reviews/id` instead of `reviews/:id`: it only matched the word "id".
+- `useState<ReviewDetail>()` starts as `undefined`, so the `=== null` check
+  never showed the loading message. `?.` hid the problem.
+- Wrote `suggestion` instead of `{comment.suggestion}`: it showed the word.

@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
-import type { ReviewPage } from './api/types'
+import type { ReviewDetail, ReviewPage } from './api/types'
 import App from './App'
 
 // There is no API in tests, so replace fetch with a fake that returns this page.
@@ -17,10 +18,15 @@ const page: ReviewPage = {
 
 afterEach(() => vi.unstubAllGlobals())
 
+// MemoryRouter keeps the URL in memory, so a test can start at any address.
+function renderAt(url: string) {
+  render(<MemoryRouter initialEntries={[url]}><App /></MemoryRouter>)
+}
+
 test('shows the reviews returned by the API', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => Response.json(page)))
 
-  render(<App />)
+  renderAt('/')
 
   expect(screen.getByRole('heading', { name: 'ReviewPilot' })).toBeInTheDocument()
   // findBy waits for the row, because it only appears after the fetch finishes.
@@ -31,7 +37,7 @@ test('shows a loading message until the API answers', () => {
   // A promise that never finishes: the API hasn't answered yet.
   vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
 
-  render(<App />)
+  renderAt('/')
 
   expect(screen.getByText('Loading reviews…')).toBeInTheDocument()
   expect(screen.queryByText('No reviews yet')).not.toBeInTheDocument()
@@ -40,7 +46,7 @@ test('shows a loading message until the API answers', () => {
 test('says so when there are no reviews', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ ...page, items: [], totalCount: 0 })))
 
-  render(<App />)
+  renderAt('/')
 
   expect(await screen.findByText('No reviews yet')).toBeInTheDocument()
   expect(screen.queryByText('Loading reviews…')).not.toBeInTheDocument()
@@ -52,9 +58,79 @@ test.each([
 ])('shows an error when the API %s', async (_, fakeFetch) => {
   vi.stubGlobal('fetch', vi.fn(fakeFetch))
 
-  render(<App />)
+  renderAt('/')
 
   expect(await screen.findByText('Reviews could not be loaded')).toBeInTheDocument()
   expect(screen.queryByText('No reviews yet')).not.toBeInTheDocument()
   expect(screen.queryByText('Loading reviews…')).not.toBeInTheDocument()
+})
+
+const detail: ReviewDetail = {
+  id: 7, owner: 'test-owner', repo: 'test-repo', pullRequestNumber: 42,
+  pullRequestUrl: 'https://github.com/test-owner/test-repo/pull/42',
+  headSha: 'a1b2c3d', model: 'test-model', promptVersion: 'v1',
+  createdAt: '2026-12-26T14:05:00Z', summary: 'Adds a test class.',
+  inputTokens: 100, outputTokens: 50, durationMs: 1000, findings: [], comments: [],
+}
+
+test('opens a review from the list', async () => {
+  // Answer by URL: the list and the detail page call different endpoints.
+  const fakeFetch = vi.fn(async (url: string) =>
+    Response.json(url.endsWith('/api/reviews/7') ? detail : page))
+  vi.stubGlobal('fetch', fakeFetch)
+  renderAt('/')
+
+  fireEvent.click(await screen.findByRole('link', { name: 'test-owner/test-repo #42' }))
+
+  expect(await screen.findByText('Adds a test class.')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'test-owner/test-repo #42' })).toBeInTheDocument()
+})
+
+test('shows an error when the review does not exist', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })))
+
+  renderAt('/reviews/99')
+
+  expect(await screen.findByText('Review could not be loaded')).toBeInTheDocument()
+})
+
+test('shows a loading message until the review arrives', () => {
+  vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+
+  renderAt('/reviews/7')
+
+  expect(screen.getByText('Loading review…')).toBeInTheDocument()
+})
+
+test('shows every comment of a review', async () => {
+  const comments = [
+    { path: 'src/A.cs', line: 5, ruleId: 'CA2200', body: 'First problem.', suggestion: 'throw;' },
+    { path: 'src/B.cs', line: 9, ruleId: 'RP0001', body: 'Second problem.', suggestion: null },
+  ]
+  const findings = comments.map(c => ({ path: c.path, line: c.line, ruleId: c.ruleId, message: 'm' }))
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ ...detail, findings, comments })))
+
+  renderAt('/reviews/7')
+
+  expect(await screen.findByText('First problem.')).toBeInTheDocument()
+  expect(screen.getByText('Second problem.')).toBeInTheDocument()
+  expect(screen.queryByText('No problems found')).not.toBeInTheDocument()
+})
+
+test('says so when a review has no findings', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json(detail)))
+
+  renderAt('/reviews/7')
+
+  expect(await screen.findByText('No problems found')).toBeInTheDocument()
+})
+
+test('does not say "no problems" when findings have no comments', async () => {
+  const findings = [{ path: 'src/A.cs', line: 5, ruleId: 'CA2200', message: 'm' }]
+  vi.stubGlobal('fetch', vi.fn(async () => Response.json({ ...detail, findings })))
+
+  renderAt('/reviews/7')
+
+  expect(await screen.findByText('Problems were found, but no comments were written')).toBeInTheDocument()
+  expect(screen.queryByText('No problems found')).not.toBeInTheDocument()
 })
