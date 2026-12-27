@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#FFFFFF"/>
+<rect x="0" y="64" width="1440" height="476" rx="0" fill="#E9EAEC"/>
+<g id="TopBar"><rect x="0" y="0" width="1440" height="64" rx="0" fill="#111214"/>
+<rect x="120" y="22" width="5" height="20" rx="0" fill="#FF4F00"/>
+<rect x="128" y="28" width="5" height="14" rx="0" fill="#FFFFFF"/>
+<rect x="136" y="34" width="5" height="8" rx="0" fill="#FFFFFF"/>
+<text x="152" y="38" font-family="Geist" font-size="17" font-weight="600" fill="#FFFFFF" xml:space="preserve">ReviewPilot</text></g>
+<g id="ErrorState"><text x="120" y="150" font-family="Geist" font-size="40" font-weight="600" fill="#111214" letter-spacing="-1" xml:space="preserve">Reviews could not be loaded</text>
+<text x="120" y="186" font-family="Geist" font-size="17" font-weight="400" fill="#565A61" xml:space="preserve">The ReviewPilot API did not answer. It sleeps when idle, so the first try can fail.</text>
+<g id="TryAgain"><rect x="120.5" y="220.5" width="131" height="43" rx="6" fill="#111214" stroke="#111214"/>
+<text x="186" y="247" font-family="Geist" font-size="15" font-weight="500" fill="#FFFFFF" text-anchor="middle" xml:space="preserve">Try again</text>
+</g>
+<rect x="120" y="452" width="440" height="1" rx="0" fill="#111214"/>
+<rect x="880" y="452" width="440" height="1" rx="0" fill="#111214"/>
+<rect x="560" y="440" width="3" height="25" rx="0" fill="#FF4F00"/>
+<rect x="877" y="440" width="3" height="25" rx="0" fill="#FF4F00"/>
+<text x="720" y="458" font-family="Geist" font-size="16" font-weight="500" fill="#B23600" text-anchor="middle" xml:space="preserve">No answer from the API</text>
+<text x="120" y="612" font-family="Geist" font-size="24" font-weight="600" fill="#111214" xml:space="preserve">Still not working?</text>
+<text x="120" y="648" font-family="Geist" font-size="16" font-weight="400" fill="#565A61" xml:space="preserve">Check that the API is running, and that this address is in its allowed dashboard origins.</text></g>
+</svg>

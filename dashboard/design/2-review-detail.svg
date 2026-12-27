@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1450" viewBox="0 0 1440 1450">
+<rect x="0" y="0" width="1440" height="1450" rx="0" fill="#FFFFFF"/>
+<rect x="0" y="64" width="1440" height="406" rx="0" fill="#E9EAEC"/>
+<g id="TopBar"><rect x="0" y="0" width="1440" height="64" rx="0" fill="#111214"/>
+<rect x="120" y="22" width="5" height="20" rx="0" fill="#FF4F00"/>
+<rect x="128" y="28" width="5" height="14" rx="0" fill="#FFFFFF"/>
+<rect x="136" y="34" width="5" height="8" rx="0" fill="#FFFFFF"/>
+<text x="152" y="38" font-family="Geist" font-size="17" font-weight="600" fill="#FFFFFF" xml:space="preserve">ReviewPilot</text></g>
+<g id="BackLink"><path transform="translate(120 107)" d="M6 1L1 6l5 5" fill="none" stroke="#111214" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="138" y="118" font-family="Geist" font-size="15" font-weight="500" fill="#111214" xml:space="preserve">All reviews</text></g>
+<g id="DetailHeader"><text x="120" y="184" font-family="Geist" font-size="44" font-weight="600" fill="#111214" letter-spacing="-1.2" xml:space="preserve">octo/shop #128</text>
+<text x="120" y="216" font-family="Geist" font-size="16" font-weight="400" fill="#565A61" xml:space="preserve">Reviewed Saturday 26 December 2026 at 14:05</text>
+<text x="120" y="264" font-family="Geist" font-size="20" font-weight="400" fill="#111214" xml:space="preserve">Three problems in how orders handle failure and cancellation. The empty catch block</text>
+<text x="120" y="294" font-family="Geist" font-size="20" font-weight="400" fill="#111214" xml:space="preserve">matters most: it can lose an order without anyone noticing.</text></g>
+<g id="OpenOnGitHub"><rect x="1130.5" y="146.5" width="189" height="43" rx="6" fill="#111214" stroke="#111214"/>
+<text x="1216" y="173" font-family="Geist" font-size="15" font-weight="500" fill="#FFFFFF" text-anchor="middle" xml:space="preserve">Open on GitHub</text>
+<path transform="translate(1290 162)" d="M2 10L10 2M4 2h6v6" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g id="ReviewFacts"><rect x="120" y="368" width="1200" height="1" rx="0" fill="#B9BCC2"/>
+<g id="Findings"><text x="120" y="402" font-family="Geist" font-size="14" font-weight="400" fill="#565A61" xml:space="preserve">Findings</text>
+<text x="120" y="430" font-family="Geist" font-size="17" font-weight="600" fill="#111214" xml:space="preserve">3</text></g>
+<g id="Comments"><text x="240" y="402" font-family="Geist" font-size="14" font-weight="400" fill="#565A61" xml:space="preserve">Comments</text>
+<text x="240" y="430" font-family="Geist" font-size="17" font-weight="600" fill="#111214" xml:space="preserve">3</text></g>
+<g id="Commit"><text x="370" y="402" font-family="Geist" font-size="14" font-weight="400" fill="#565A61" xml:space="preserve">Commit</text>
+<text x="370" y="430" font-family="Geist" font-size="17" font-weight="600" fill="#111214" xml:space="preserve">a1b2c3d</text></g>
+<g id="Model"><text x="510" y="402" font-family="Geist" font-size="14" font-weight="400" fill="#565A61" xml:space="preserve">Model</text>
+<text x="510" y="430" font-family="Geist" font-size="17" font-weight="600" fill="#111214" xml:space="preserve">gemini-3.5-flash-lite</text></g>
+<g id="Prompt version"><text x="760" y="402" font-family="Geist" font-size="14" font-weight="400" fill="#565A61" xml:space="preserve">Prompt version</text>
+<text x="760" y="430" font-family="Geist" font-size="17" font-weight="600" fill="#111214" xml:space="preserve">3c54ba4b</text></g>
+<g id="Tokens in / out"><text x="930" y="402" font-family="Geist" font-size="14" font-weight="400" fill="#565A61" xml:space="preserve">Tokens in / out</text>
+<text x="930" y="430" font-family="Geist" font-size="17" font-weight="600" fill="#111214" xml:space="preserve">1,840 / 412</text></g>
+<g id="Duration"><text x="1130" y="402" font-family="Geist" font-size="14" font-weight="400" fill="#565A61" xml:space="preserve">Duration</text>
+<text x="1130" y="430" font-family="Geist" font-size="17" font-weight="600" fill="#111214" xml:space="preserve">4.1 s</text></g></g>
+<g id="FindingIndex"><text x="120" y="548" font-family="Geist" font-size="16" font-weight="600" fill="#111214" xml:space="preserve">3 findings in 2 files</text>
+<text x="120" y="590" font-family="Geist Mono" font-size="14" font-weight="400" fill="#565A61" xml:space="preserve">OrderRepository.cs</text>
+<rect x="120" y="604" width="272" height="44" rx="6" fill="#E9EAEC"/>
+<rect x="120" y="604" width="4" height="44" rx="0" fill="#FF4F00"/>
+<text x="140" y="632" font-family="Geist" font-size="15" font-weight="600" fill="#111214" xml:space="preserve">Line 42</text>
+<text x="376" y="632" font-family="Geist Mono" font-size="13" font-weight="400" fill="#111214" text-anchor="end" xml:space="preserve">CA2016</text>
+<text x="120" y="688" font-family="Geist Mono" font-size="14" font-weight="400" fill="#565A61" xml:space="preserve">OrderService.cs</text>
+<text x="140" y="730" font-family="Geist" font-size="15" font-weight="400" fill="#111214" xml:space="preserve">Line 58</text>
+<text x="376" y="730" font-family="Geist Mono" font-size="13" font-weight="400" fill="#565A61" text-anchor="end" xml:space="preserve">CA2200</text>
+<text x="140" y="774" font-family="Geist" font-size="15" font-weight="400" fill="#111214" xml:space="preserve">Line 91</text>
+<text x="376" y="774" font-family="Geist Mono" font-size="13" font-weight="400" fill="#565A61" text-anchor="end" xml:space="preserve">RP0001</text></g>
+<g id="FindingItem CA2016 line 42"><g id="RuleTag"><rect x="440" y="530" width="70" height="26" rx="4" fill="#FFE3D6"/>
+<text x="475" y="548" font-family="Geist Mono" font-size="13" font-weight="500" fill="#B23600" text-anchor="middle" xml:space="preserve">CA2016</text></g>
+<text x="524" y="548" font-family="Geist Mono" font-size="14" font-weight="400" fill="#565A61" xml:space="preserve">src/Orders/OrderRepository.cs:42</text>
+<text x="440" y="592" font-family="Geist" font-size="24" font-weight="600" fill="#111214" letter-spacing="-0.3" xml:space="preserve">Forward the CancellationToken to FirstOrDefaultAsync</text>
+<g id="Comment"><text x="440" y="626" font-family="Geist" font-size="16" font-weight="400" fill="#111214" xml:space="preserve">If the caller disconnects, this query keeps running for nobody. Pass the token on so the</text>
+<text x="440" y="651" font-family="Geist" font-size="16" font-weight="400" fill="#111214" xml:space="preserve">database can stop early.</text></g>
+<g id="Suggestion"><rect x="440" y="678" width="880" height="116" rx="8" fill="#141517"/>
+<text x="460" y="706" font-family="Geist" font-size="14" font-weight="400" fill="#8D929B" xml:space="preserve">Replace line 42 with</text>
+<g id="CopyButton"><path transform="translate(1240 695)" d="M4 4h8v8H4zM1 9V1h8" fill="none" stroke="#EDEEF0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1300" y="706" font-family="Geist" font-size="14" font-weight="500" fill="#EDEEF0" text-anchor="end" xml:space="preserve">Copy</text></g>
+<rect x="440" y="720" width="880" height="1" rx="0" fill="#2C2E33"/>
+<text x="460" y="748" font-family="Geist Mono" font-size="15" font-weight="400" fill="#7EE2A0" xml:space="preserve">+</text>
+<text x="482" y="748" font-family="Geist Mono" font-size="15" font-weight="400" fill="#EDEEF0" xml:space="preserve">return await _db.Orders</text>
+<text x="460" y="772" font-family="Geist Mono" font-size="15" font-weight="400" fill="#7EE2A0" xml:space="preserve">+</text>
+<text x="482" y="772" font-family="Geist Mono" font-size="15" font-weight="400" fill="#EDEEF0" xml:space="preserve">    .FirstOrDefaultAsync(o =&gt; o.Id == id, cancellationToken);</text></g></g>
+<rect x="440" y="838" width="880" height="1" rx="0" fill="#D3D5D9"/>
+<g id="FindingItem CA2200 line 58"><g id="RuleTag"><rect x="440" y="878" width="70" height="26" rx="4" fill="#FFE3D6"/>
+<text x="475" y="896" font-family="Geist Mono" font-size="13" font-weight="500" fill="#B23600" text-anchor="middle" xml:space="preserve">CA2200</text></g>
+<text x="524" y="896" font-family="Geist Mono" font-size="14" font-weight="400" fill="#565A61" xml:space="preserve">src/Orders/OrderService.cs:58</text>
+<text x="440" y="940" font-family="Geist" font-size="24" font-weight="600" fill="#111214" letter-spacing="-0.3" xml:space="preserve">Re-throwing resets the stack trace</text>
+<g id="Comment"><text x="440" y="974" font-family="Geist" font-size="16" font-weight="400" fill="#111214" xml:space="preserve">“throw ex;” makes the log point at this line instead of where the payment failed. A bare</text>
+<text x="440" y="999" font-family="Geist" font-size="16" font-weight="400" fill="#111214" xml:space="preserve">“throw;” keeps the original trace.</text></g>
+<g id="Suggestion"><rect x="440" y="1026" width="880" height="92" rx="8" fill="#141517"/>
+<text x="460" y="1054" font-family="Geist" font-size="14" font-weight="400" fill="#8D929B" xml:space="preserve">Replace line 58 with</text>
+<g id="CopyButton"><path transform="translate(1240 1043)" d="M4 4h8v8H4zM1 9V1h8" fill="none" stroke="#EDEEF0" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1300" y="1054" font-family="Geist" font-size="14" font-weight="500" fill="#EDEEF0" text-anchor="end" xml:space="preserve">Copy</text></g>
+<rect x="440" y="1068" width="880" height="1" rx="0" fill="#2C2E33"/>
+<text x="460" y="1096" font-family="Geist Mono" font-size="15" font-weight="400" fill="#7EE2A0" xml:space="preserve">+</text>
+<text x="482" y="1096" font-family="Geist Mono" font-size="15" font-weight="400" fill="#EDEEF0" xml:space="preserve">throw;</text></g></g>
+<rect x="440" y="1162" width="880" height="1" rx="0" fill="#D3D5D9"/>
+<g id="FindingItem RP0001 line 91"><g id="RuleTag"><rect x="440" y="1202" width="70" height="26" rx="4" fill="#FFE3D6"/>
+<text x="475" y="1220" font-family="Geist Mono" font-size="13" font-weight="500" fill="#B23600" text-anchor="middle" xml:space="preserve">RP0001</text></g>
+<text x="524" y="1220" font-family="Geist Mono" font-size="14" font-weight="400" fill="#565A61" xml:space="preserve">src/Orders/OrderService.cs:91</text>
+<text x="440" y="1264" font-family="Geist" font-size="24" font-weight="600" fill="#111214" letter-spacing="-0.3" xml:space="preserve">Empty catch block hides failures</text>
+<g id="Comment"><text x="440" y="1298" font-family="Geist" font-size="16" font-weight="400" fill="#111214" xml:space="preserve">A failed save looks like a success here, and nothing is logged. Decide whether the caller</text>
+<text x="440" y="1323" font-family="Geist" font-size="16" font-weight="400" fill="#111214" xml:space="preserve">should know, then log the error or let it through.</text></g>
+<g id="NoSuggestion"><text x="440" y="1358" font-family="Geist" font-size="15" font-weight="500" fill="#B23600" xml:space="preserve">No automatic fix: this one needs your decision.</text></g></g>
+</svg>

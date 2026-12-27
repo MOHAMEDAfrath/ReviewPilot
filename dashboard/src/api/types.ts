@@ -1,0 +1,61 @@
+// The JSON the API returns. Keep in step with
+// src/ReviewPilot.Api/Reviews/ReviewDtos.cs.
+
+/** One row in the review list. */
+export type ReviewSummary = {
+  id: number
+  owner: string
+  repo: string
+  pullRequestNumber: number
+  headSha: string
+  model: string
+  /** ISO 8601 text: JSON has no date type. Use new Date(createdAt) to format it. */
+  createdAt: string
+  findingCount: number
+  commentCount: number
+  inputTokens: number
+  outputTokens: number
+  durationMs: number
+}
+
+/** A page of the review list, newest first. */
+export type ReviewPage = {
+  items: ReviewSummary[]
+  page: number
+  pageSize: number
+  totalCount: number
+}
+
+export type FindingDto = {
+  path: string
+  line: number
+  ruleId: string
+  message: string
+}
+
+export type CommentDto = {
+  path: string
+  line: number
+  ruleId: string
+  body: string
+  suggestion: string | null
+}
+
+/** One review with everything in it. */
+export type ReviewDetail = {
+  id: number
+  owner: string
+  repo: string
+  pullRequestNumber: number
+  pullRequestUrl: string
+  headSha: string
+  model: string
+  promptVersion: string
+  createdAt: string
+  summary: string
+  inputTokens: number
+  outputTokens: number
+  durationMs: number
+  findings: FindingDto[]
+  comments: CommentDto[]
+}

@@ -429,4 +429,48 @@
   fails, but the query keeps running after the client disconnects.
 
 ### Quiz
-- Not answered yet.
+- Skipped.
+
+## 2026-12-26 - Week 3: React dashboard, first components
+
+### Concepts
+- **Component:** a function that returns JSX (HTML-like syntax). Angular needs
+  a class, a decorator and a template for the same thing.
+- **Props:** a component's inputs, like `@Input()`; read-only.
+- **`{ }` in JSX:** prints a value, like Angular's `{{ }}`; text outside the
+  braces is shown as it is.
+- **Lists:** `items.map(x => <Row key={x.id} ... />)` - `map` is LINQ's `Select`.
+- **`key`:** tells React which row is which, like `track` in `@for`. Use the id,
+  not the position.
+- **Exports:** `export default App` is imported without braces;
+  `export function ReviewRow` is imported with braces.
+- **Vite:** dev server and build tool. `VITE_` values are public: no secrets.
+
+### Mistakes
+- `export default App` missing from App.tsx, then also added to ReviewRow.tsx:
+  both gave a blank page. F12 > Console shows the reason.
+- Put the `#` in the findings cell instead of the pull request cell.
+- Forgot the `key`, then checked before the file was saved.
+
+## 2026-12-27 - Week 3: React dashboard, real data
+
+### Concepts
+- **Components inside components:** `App` -> `ReviewList` -> `ReviewRow`; data
+  goes down through props.
+- **`useState(initial)`:** remembers a value and redraws when it changes, like a
+  `signal`. The initial value is only used on the first draw. Change the value
+  only through its setter.
+- **`useEffect(..., [])`:** runs after the component first appears, like
+  `ngOnInit`. Without `[]` it runs after every redraw.
+- **Conditional JSX:** `{busy && <p>Wait</p>}` is Angular's `@if`.
+- **`fetch`:** a 404 or 500 is not an error by itself, unlike `HttpClient`;
+  check `response.ok`.
+- **Loading, failed and empty** are different states; the user needs a
+  different message for each.
+- **Faking `fetch` in tests:** `vi.stubGlobal` + `vi.fn`, like Moq.
+
+### Mistakes
+- Left an unused import behind: the page worked, but `npm run build` would fail.
+- Called `useState` and `useEffect` outside the component. Hooks only work
+  inside a component function.
+- Used sample data as the initial state: fake rows would stay if the API failed.
