@@ -71,7 +71,7 @@ and deployment; CI with GitHub Actions.
       (I write the components.)
 - [x] List page design: sample data (`npm run dev:sample`), banner, bar chart,
       rows with finding marks (design in dashboard/design/)
-- [ ] Don't review private repos: their code must never reach Gemini
+- [x] Don't review private repos: their code must never reach Gemini (done in week 2)
 - [ ] Deploy: API to Render (Docker; test with a 512 MB limit locally first),
       dashboard to Cloudflare Pages, database on Neon; GitHub Actions builds,
       tests and deploys

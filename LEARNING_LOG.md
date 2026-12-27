@@ -525,3 +525,28 @@
   the same, so imports are easy to guess.
 - **`Array.from({ length: n }, (_, i) => ...)`** repeats an element n times, like
   `Enumerable.Range(0, n).Select(...)`.
+
+## 2026-12-27 - Week 3: Docker
+
+### Concepts
+- **Image and container:** an image is the app plus everything it needs to run,
+  read-only, like a class. A container is a running image, like an object.
+- **Two stages:** the `sdk` image builds, the smaller `aspnet` image runs. The SDK
+  and source code are not in the final image.
+- **`restore`, `build`, `run`, `publish`:** download packages; compile; start the
+  app; compile and collect everything to deploy in one folder.
+- **Layers:** Docker reuses a step's saved result until something it depends on
+  changes. Copying the `.csproj` before the code keeps the package download saved.
+- **`.dockerignore`:** like `.gitignore`, for files Docker must not copy.
+- **Settings:** environment variables; `Gemini__ApiKey` becomes `Gemini:ApiKey`.
+
+### Mistakes
+- Used `dotnet run` to build the image: it starts the app and never finishes.
+- Used the `.slnx` as the entry point: it only lists projects. The compiled
+  `ReviewPilot.Api.dll` is what runs.
+- Named the file `DockerFile`: Windows doesn't mind, but Linux does.
+
+### Quiz
+- **Why two `FROM` lines?** One is for building and one for running. Correct.
+- **Are packages downloaded again after changing `Program.cs`?** Didn't know. No:
+  the `.csproj` didn't change, so Docker reuses the saved restore step.
