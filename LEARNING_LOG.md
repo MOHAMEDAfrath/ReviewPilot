@@ -558,3 +558,20 @@
   analyzers load on Linux. Test with a case that must find something.
 - **Redelivering:** each delivery keeps its own response, so an old 202 can look
   new. Check the time and ID. Only `opened` events are reviewed.
+
+## 2026-12-28 - Week 3: Neon and Render
+
+### Concepts
+- **Neon:** PostgreSQL hosted online. Only the connection string changes; the
+  same `dotnet ef database update` creates the tables.
+- **Render:** builds the `Dockerfile` from GitHub and runs the container.
+  Secrets are environment variables, never files in the repo.
+- **Commit email:** Git stores it in every commit, so check it (and search the
+  history for secrets) before making a repo public.
+- **Fail at startup:** `[Required]` only checks that a setting isn't empty. A
+  broken connection string passed, then failed at the first database request.
+
+### Mistakes
+- Pasted a broken connection string into Render: `/health` was fine, but
+  `/api/reviews` gave 500. The log named the exact problem.
+- Copying a command replaced the connection string on the clipboard.
