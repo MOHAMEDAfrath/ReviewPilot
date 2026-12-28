@@ -550,3 +550,11 @@
 - **Why two `FROM` lines?** One is for building and one for running. Correct.
 - **Are packages downloaded again after changing `Program.cs`?** Didn't know. No:
   the `.csproj` didn't change, so Docker reuses the saved restore step.
+
+### Real review in the container
+- The container gave the same 4 findings on Linux as on my PC, and used at most
+  352 MB of its 512 MB. That was one small file; a big PR needs more.
+- **0 findings isn't proof:** the first PR was clean, so it couldn't show that the
+  analyzers load on Linux. Test with a case that must find something.
+- **Redelivering:** each delivery keeps its own response, so an old 202 can look
+  new. Check the time and ID. Only `opened` events are reviewed.
