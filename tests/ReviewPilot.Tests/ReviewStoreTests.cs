@@ -69,6 +69,19 @@ public class ReviewStoreTests
             new() { Owner = owner, Repo = "shop", PullRequestNumber = 1, CreatedAt = createdAt };
     }
 
+    [PostgresFact]
+    public async Task Knows_which_pull_requests_already_have_a_review()
+    {
+        var dbFactory = await TestDatabase.CreateAsync();
+        var store = new ReviewStore(dbFactory, new FixedTime(Now));
+        await store.SaveAsync(Job, [Rethrow], Run); // octo/shop#7
+
+        Assert.True(await store.HasReviewAsync("octo", "shop", 7));
+        Assert.False(await store.HasReviewAsync("octo", "shop", 8));
+        Assert.False(await store.HasReviewAsync("octo", "blog", 7));
+        Assert.False(await store.HasReviewAsync("other", "shop", 7));
+    }
+
     private sealed class FixedTime(DateTimeOffset now) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;

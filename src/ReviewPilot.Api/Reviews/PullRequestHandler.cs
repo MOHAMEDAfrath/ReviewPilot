@@ -31,6 +31,14 @@ public sealed class PullRequestHandler(
         if (job.Action != "opened")
             return;
 
+        if (await store.HasReviewAsync(job.Owner, job.Repo, job.Number))
+        {
+            logger.LogInformation(
+            "Skipped {Owner}/{Repo}#{Number}: it already has a review",
+            job.Owner, job.Repo, job.Number);
+            return;
+        }
+
         // The worker runs one job at a time, so no other review can slip in after this check.
         var today = await store.CountTodayAsync(job.Owner);
         if (limits.Value.IsReached(today))

@@ -93,6 +93,20 @@ public class PullRequestHandlerTests
         }
     }
 
+    [Fact]
+    public async Task Does_not_review_the_same_pull_request_twice()
+    {
+        var job = Job("opened");
+        SetUpAnOpenedPullRequest(job);
+        _store.Setup(s => s.HasReviewAsync("octocat", "test-repo", 42)).ReturnsAsync(true);
+
+        await _handler.HandleAsync(job);
+
+        _sourceFiles.VerifyNoOtherCalls();
+        _reviewer.VerifyNoOtherCalls();
+        _reviews.VerifyNoOtherCalls();
+    }
+
     private void SetUpAnOpenedPullRequest(PullRequestJob job)
     {
         _sourceFiles.Setup(s => s.GetAsync(job)).ReturnsAsync([File]);
