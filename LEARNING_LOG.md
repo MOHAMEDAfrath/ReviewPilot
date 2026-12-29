@@ -844,3 +844,24 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
 ### Quiz
 - Not answered yet: what `Select` returns for a 504 followed by a 202, and when a PR would get
   two reviews without `HasReviewAsync`.
+
+## 2026-12-29 - Week 4: severity
+
+### Concepts
+- **A fixed table, not the AI,** decides the severity: free, testable, and always the same answer.
+- **Look it up, don't store it:** the level depends only on the rule id, so there was no migration
+  and old reviews have a severity too.
+- **`GetValueOrDefault(key, fallback)`** does one lookup and never throws. Without a fallback it
+  returns the enum's first value, `Low`, which would make an unknown rule look harmless.
+- **`JsonStringEnumConverter`** sends an enum as text. By default .NET sends a number.
+- **Union type** (`'Low' | 'Medium' | ...`): like a C# enum, but the values are plain text.
+- **`className={`severity ${severity}`}`:** the class is the same word as the data, so no `if`.
+- **Changing a test is right** when the behaviour changed on purpose. Fix the code first, so the
+  test doesn't end up expecting a mistake.
+
+### Mistakes
+- Typed `High` as fixed text in the label, so every finding said "High". Values need `{ }` in JSX.
+- JSX drops a line break between two elements, so "CA2016 Medium" became "CA2016Medium": `{' '}`.
+
+### Quiz
+- Not answered yet.

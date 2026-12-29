@@ -30,28 +30,34 @@ flowchart LR
 finding (same file, line and rule), or it is thrown away before it reaches GitHub. So the
 model can word something badly, but it can't add a comment about an issue Roslyn didn't report.
 
-It checks 26 rules: 24 built-in .NET ones and two custom ones.
+It checks 26 rules: 24 built-in .NET ones and two custom ones. Each rule has a fixed severity,
+set in the code and not by the AI, so the same problem always gets the same level.
 
-| Rule | Finds |
-|---|---|
-| RP0001 (custom) | an empty `catch` block |
-| RP0002 (custom) | an `async void` method that isn't an event handler |
-| CA2100 | SQL built from text, which allows SQL injection |
-| CA5350, CA5351 | weak or broken cryptography, such as SHA1 and MD5 |
-| CA2200 | `throw ex;`, which loses the stack trace |
-| CA2016 | a `CancellationToken` that isn't passed on |
-| CA1849 | a blocking call in an async method |
-| CA1806 | a result that is ignored |
-| CA1854 | `ContainsKey` followed by a second lookup |
-| CA2201 | throwing a general type such as `Exception` |
-| CA2208 | a wrong parameter name in an `ArgumentException` |
-| CA2017, CA2254 | mistakes in logging templates |
-| CA2241 | `string.Format` with a missing value |
-| CA2013, CA2021, CA2242, CA2245 | code that can't work, such as comparing with `NaN` or an impossible cast |
-| CA2012, CA2247 | a `ValueTask` awaited twice, or the wrong `TaskCompletionSource` option |
-| CA2022 | a `Stream.Read` that may return only part of the data |
-| CA2014, CA2219 | `stackalloc` in a loop, or throwing inside `finally` |
-| CA1001, CA1869 | a field that is never disposed, or new JSON options on every call |
+| Severity | Rule | Finds |
+|---|---|---|
+| Critical | CA2100 | SQL built from text, which allows SQL injection |
+| Critical | CA5351 | broken cryptography, such as MD5 |
+| High | RP0001 (custom) | an empty `catch` block |
+| High | RP0002 (custom) | an `async void` method that isn't an event handler |
+| High | CA5350 | weak cryptography, such as SHA1 |
+| High | CA2013, CA2021, CA2242 | code that can't work, such as comparing with `NaN` or an impossible cast |
+| High | CA2241 | `string.Format` with a missing value |
+| High | CA2012, CA2247 | a `ValueTask` awaited twice, or the wrong `TaskCompletionSource` option |
+| High | CA2022 | a `Stream.Read` that may return only part of the data |
+| High | CA2014 | `stackalloc` in a loop |
+| Medium | CA2200 | `throw ex;`, which loses the stack trace |
+| Medium | CA2016 | a `CancellationToken` that isn't passed on |
+| Medium | CA1849 | a blocking call in an async method |
+| Medium | CA1806 | a result that is ignored |
+| Medium | CA1001 | a disposable field in a class that is never disposed |
+| Medium | CA2017 | a logging template that doesn't match its values |
+| Medium | CA2219 | throwing inside `finally` |
+| Medium | CA2245 | a property assigned to itself |
+| Low | CA1854 | `ContainsKey` followed by a second lookup |
+| Low | CA1869 | new JSON options on every call |
+| Low | CA2201 | throwing a general type such as `Exception` |
+| Low | CA2208 | a wrong parameter name in an `ArgumentException` |
+| Low | CA2254 | a logging template that isn't a constant |
 
 ## Measuring the AI
 

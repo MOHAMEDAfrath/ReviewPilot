@@ -114,6 +114,7 @@ Later weeks: Week 4 polish, README, demo video, and:
 - [x] More rules: 26 in total (RP0001, RP0002 `async void`, 24 CA rules), 4 more eval cases.
       The eval numbers on the login page and in the README come from `eval/results/baseline.json`.
 - [x] Missed webhooks are resent when the app wakes up; a PR is never reviewed twice
-- [ ] Severity for each finding (a fixed table per rule, not chosen by Gemini)
+- [x] Severity for each finding (`RuleSeverity`: a fixed table per rule, not chosen by Gemini);
+      shown in GitHub comments and on the review page. A new rule needs a level, and the README table too
 - [ ] Custom rules: hardcoded credentials (RP0003), a local disposable without `using` (RP0004)
 - [ ] Paging on the review list
