@@ -11,7 +11,9 @@ public sealed record PullRequestPayload(
     PullRequestPayload.InstallationInfo? Installation,
     PullRequestPayload.RepositoryInfo? Repository,
     // GitHub uses snake_case here; the Web options only map camelCase names.
-    [property: JsonPropertyName("pull_request")] PullRequestPayload.PullRequestInfo? PullRequest)
+    [property: JsonPropertyName("pull_request")] PullRequestPayload.PullRequestInfo? PullRequest,
+    // Only sent for pushes ("synchronize").
+    string? Before = null)
 {
     public sealed record InstallationInfo(long Id);
     public sealed record RepositoryInfo(string? Name, OwnerInfo? Owner, bool? Private);
@@ -45,6 +47,6 @@ public sealed record PullRequestPayload(
             Repository: { Name: { } repo, Owner.Login: { } owner },
             PullRequest.Head.Sha: { } headSha
         }
-            ? new PullRequestJob(installationId, owner, repo, number, action, headSha)
+            ? new PullRequestJob(installationId, owner, repo, number, action, headSha, Before)
             : null;
 }

@@ -11,6 +11,7 @@ namespace ReviewPilot.Tests;
 public class PullRequestHandlerTests
 {
     private readonly Mock<IPullRequestSourceFiles> _sourceFiles = new();
+    private readonly Mock<IPullRequestChanges> _changes = new();
     private readonly Mock<IRoslynReviewer> _roslyn = new();
     private readonly Mock<IPullRequestDiffs> _diffs = new();
     private readonly Mock<IPullRequestReviewer> _reviewer = new();
@@ -26,7 +27,7 @@ public class PullRequestHandlerTests
     public PullRequestHandlerTests()
     {
         _handler = new PullRequestHandler(
-            _sourceFiles.Object, _roslyn.Object, _diffs.Object, _reviewer.Object, _reviews.Object, _store.Object,
+            _sourceFiles.Object, _changes.Object, _roslyn.Object, _diffs.Object, _reviewer.Object, _reviews.Object, _store.Object,
             Options.Create(new ReviewLimitOptions { PerOwnerPerDay = 10, TotalPerDay = 50 }),
             NullLogger<PullRequestHandler>.Instance);
     }
@@ -188,6 +189,108 @@ public class PullRequestHandlerTests
         Assert.Equal(PullRequestHandler.MaxFindings, kept.Count);
         Assert.Equal(critical, kept[^1]);                                   // kept, still in its place
         Assert.Equal(Enumerable.Range(1, 19), kept.SkipLast(1).Select(f => f.Line)); // then the first ones
+    }
+
+    // ---- Pushes: File has one changed line, 1. The last review was of commit "old". ----
+
+    private static readonly PullRequestJob PushJob = Job("synchronize") with { Before = "before" };
+
+    private void SetUpAPush(string? lastSha = "old", string head = "abc123")
+    {
+        SetUpAnOpenedPullRequest(PushJob);
+        _store.Setup(s => s.LastReviewedShaAsync("octocat", "test-repo", 42)).ReturnsAsync(lastSha);
+        _changes.Setup(c => c.GetHeadShaAsync(PushJob)).ReturnsAsync(head);
+        // Like Roslyn: a finding only if its line counts as changed.
+        _roslyn.Setup(r => r.AnalyzeAsync(It.IsAny<IReadOnlyList<SourceFile>>(), default))
+            .ReturnsAsync((IReadOnlyList<SourceFile> files, CancellationToken _) =>
+                files.Any(f => f.ChangedLines.Contains(1)) ? [Finding] : []);
+    }
+
+    private void SetUpChangesSince(string sha, IReadOnlyDictionary<string, IReadOnlySet<int>>? lines) =>
+        _changes.Setup(c => c.GetChangedLinesAsync(PushJob, sha)).ReturnsAsync(lines);
+
+    private static Dictionary<string, IReadOnlySet<int>> Lines(string path, params int[] lines) =>
+        new() { [path] = lines.ToHashSet() };
+
+    private async Task AssertPushIsReviewedAsync(bool reviewed)
+    {
+        await _handler.HandleAsync(PushJob);
+
+        var times = reviewed ? Times.Once() : Times.Never();
+        _reviewer.Verify(r => r.ReviewAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Finding>>()), times);
+        _reviews.Verify(r => r.PostAsync(PushJob, Review), times);
+        _store.Verify(s => s.SaveAsync(PushJob, It.IsAny<IReadOnlyList<Finding>>(), Run), times);
+    }
+
+    [Theory]
+    [InlineData("src/Order.cs", 1, true)]
+    [InlineData("src/Order.cs", 2, false)]  // the problem is on an old line: it already has a comment
+    [InlineData("src/Basket.cs", 1, false)] // another file
+    public async Task After_a_push_only_new_lines_are_reviewed(string path, int line, bool reviewed)
+    {
+        SetUpAPush();
+        SetUpChangesSince("old", Lines(path, line));
+
+        await AssertPushIsReviewedAsync(reviewed);
+    }
+
+    [Fact]
+    public async Task A_push_to_a_pull_request_without_a_review_gets_a_full_review()
+    {
+        SetUpAPush(lastSha: null);
+
+        await AssertPushIsReviewedAsync(true);
+    }
+
+    [Fact]
+    public async Task A_commit_that_was_already_reviewed_is_skipped()
+    {
+        SetUpAPush(lastSha: "abc123");
+
+        await AssertPushIsReviewedAsync(false);
+    }
+
+    [Fact]
+    public async Task A_push_is_skipped_when_there_is_a_newer_one()
+    {
+        SetUpAPush(head: "newer");
+        SetUpChangesSince("old", Lines("src/Order.cs", 1));
+
+        await AssertPushIsReviewedAsync(false);
+    }
+
+    [Fact]
+    public async Task A_force_push_is_skipped()
+    {
+        SetUpAPush();
+        SetUpChangesSince("old", null);
+        SetUpChangesSince("before", null);
+
+        await AssertPushIsReviewedAsync(false);
+    }
+
+    [Fact]
+    public async Task A_normal_push_after_a_force_push_is_reviewed()
+    {
+        SetUpAPush();
+        SetUpChangesSince("old", null);
+        SetUpChangesSince("before", Lines("src/Order.cs", 1));
+
+        await AssertPushIsReviewedAsync(true);
+    }
+
+    [Fact]
+    public void Only_lines_that_are_new_and_in_the_pull_request_are_kept()
+    {
+        var order = new SourceFile("Order.cs", "text", new HashSet<int> { 1, 2, 3 });
+        var basket = new SourceFile("Basket.cs", "text", new HashSet<int> { 1 });
+
+        // Lines 8 and 9 came with a merge of main.
+        var files = PullRequestHandler.OnlyNewLines([order, basket], Lines("Order.cs", 2, 3, 8, 9));
+
+        Assert.Equal(["Order.cs", "Basket.cs"], files.Select(f => f.Path));
+        Assert.Equal([2, 3], files[0].ChangedLines.Order());
+        Assert.Empty(files[1].ChangedLines);
     }
 
     private static PullRequestJob Job(string action) =>
