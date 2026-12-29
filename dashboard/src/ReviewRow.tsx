@@ -12,7 +12,7 @@ export function ReviewRow({ review }: { review: ReviewSummary }) {
       <td><FindingMarks count={review.findingCount} /></td>
       <td>{review.commentCount}</td>
       <td>{review.model}</td>
-      <td>{new Date(review.createdAt).toLocaleString()}</td>
+      <td>{new Date(review.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</td>
     </tr>
   )
 }

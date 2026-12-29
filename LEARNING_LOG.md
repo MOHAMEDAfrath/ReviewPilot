@@ -685,3 +685,17 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
 ### Mistakes
 - Swapped `true` and `false`, so the button never changed.
 - Wrote the component before using it in `CommentCard`, like `LoadingMessage`.
+
+## 2026-12-29 - Week 4: reviews grouped by day
+
+### Concepts
+- **Grouping in one pass:** the reviews are already in date order, so only compare each one
+  with the last group. `groups.at(-1)` is like `LastOrDefault()`.
+- **`key`:** a name tag that is different for every item in the list and the same each
+  time, like `track` in Angular's `@for`.
+- **A `map` inside a `map`** is a nested `foreach`: days outside, reviews inside.
+- **A table can have several `<tbody>` parts,** one per day here.
+
+### Mistakes
+- Made the list outside the function, so it kept the groups from earlier calls, like a
+  `static` list. React calls the function every time it draws.
