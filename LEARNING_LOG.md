@@ -699,3 +699,12 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
 ### Mistakes
 - Made the list outside the function, so it kept the groups from earlier calls, like a
   `static` list. React calls the function every time it draws.
+
+## 2026-12-29 - Week 4: detail page banner
+
+### Concepts
+- **Write a repeated piece once:** `Fact` shows one label and value, and the banner uses it
+  seven times. Props are like method parameters.
+- **`string | number`:** the value can be either type.
+- **`<dl>`, `<dt>`, `<dd>`:** HTML for a list of labels and their values.
+- **`slice(0, 7)`:** the first 7 characters, like `Substring(0, 7)`.

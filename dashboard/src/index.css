@@ -106,16 +106,41 @@ th {
   background: #fff;
 }
 
+/* The top of the banner on the detail page: the title on the left, the button on the right. */
+.banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.banner .summary {
+  max-width: 44rem;
+  margin-top: 1.25rem;
+  font-size: 1.1875rem;
+  color: var(--ink);
+}
+
 /* The review's details: side by side, wrapping on small screens. */
 .facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 2rem;
-  margin: 1.5rem 0;
-  padding: 1rem;
-  list-style: none;
-  background: var(--panel);
-  border-radius: 8px;
+  gap: 1rem 3rem;
+  margin: 2rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.facts dt {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
 }
 
 /* One review comment. */

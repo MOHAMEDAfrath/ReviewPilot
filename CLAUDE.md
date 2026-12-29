@@ -103,4 +103,5 @@ Later weeks: Week 4 polish, README, demo video, and:
 - [x] "Try again" button and a "server is waking up" message on the list page
 - [x] Copy button on suggested fixes
 - [x] Review list grouped by day
-- [ ] Rest of the dashboard design: detail page banner, findings sidebar; also paging
+- [x] Banner on the review page
+- [ ] Rest of the dashboard design: findings sidebar on the review page; also paging

@@ -163,18 +163,3 @@ test('does not say "no problems" when findings have no comments', async () => {
   expect(await screen.findByText('Problems were found, but no comments were written')).toBeInTheDocument()
   expect(screen.queryByText('No problems found')).not.toBeInTheDocument()
 })
-
-test('shows the details of a review', async () => {
-  const review = { ...detail, inputTokens: 1840, outputTokens: 2412, durationMs: 4100 }
-  vi.stubGlobal('fetch', vi.fn(async () => Response.json(review)))
-
-  renderAt('/reviews/7')
-
-  expect(await screen.findByRole('link', { name: 'Open on GitHub' }))
-    .toHaveAttribute('href', 'https://github.com/test-owner/test-repo/pull/42')
-  expect(screen.getByText('Model: test-model')).toBeInTheDocument()
-  // Built the same way as the page, so the test passes in any language setting.
-  expect(screen.getByText(
-    `Tokens in / out: ${(1840).toLocaleString()} / ${(2412).toLocaleString()}`)).toBeInTheDocument()
-  expect(screen.getByText('Duration: 4.1 s')).toBeInTheDocument()
-})

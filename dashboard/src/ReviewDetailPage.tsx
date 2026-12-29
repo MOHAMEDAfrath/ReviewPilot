@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import type { ReviewDetail } from './api/types'
 import { CommentCard } from './CommentCard'
+import { DetailBanner } from './DetailBanner'
 
 export function ReviewDetailPage() {
     const { id } = useParams()
@@ -23,16 +24,7 @@ export function ReviewDetailPage() {
 
     return (
         <>
-            <Link to="/">Back to all reviews</Link>
-            <h2>{review.owner}/{review.repo} #{review.pullRequestNumber}</h2>
-            <p>{review.summary}</p>
-            <a className="button" href={review.pullRequestUrl}>Open on GitHub</a>
-            <ul className="facts">
-                <li>Reviewed: {new Date(review.createdAt).toLocaleString()}</li>
-                <li>Model: {review.model}</li>
-                <li>Tokens in / out: {review.inputTokens.toLocaleString()} / {review.outputTokens.toLocaleString()} </li>
-                <li>Duration: {(review.durationMs / 1000).toFixed(1)} s</li>
-            </ul>
+            <DetailBanner review={review} />
             <h2>Comments</h2>
             {review.findings.length === 0 && <p>No problems found</p>}
             {review.findings.length > 0 && review.comments.length === 0 &&
