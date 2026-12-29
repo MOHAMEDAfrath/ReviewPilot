@@ -32,7 +32,7 @@ suggested fixes. Portfolio project, built to learn while job hunting in Ireland.
   endpoint (https://generativelanguage.googleapis.com/v1beta/openai/).
   Fallback: Ollama locally.
 - Later: PostgreSQL + EF Core (week 3), React + TypeScript with Vite (week 3),
-  hosting on Render (API, in a Docker container) and Cloudflare Pages
+  hosting on Render (API, in a Docker container) and Cloudflare Workers
   (dashboard), free plans; not Azure (free offer already used),
   CI with GitHub Actions.
 - PostgreSQL: installed locally (winget) for development; Neon free tier for
@@ -73,7 +73,7 @@ and deployment; CI with GitHub Actions.
       rows with finding marks (design in dashboard/design/)
 - [x] Don't review private repos: their code must never reach Gemini (done in week 2)
 - [x] Deploy: API to Render (Docker; test with a 512 MB limit locally first),
-      dashboard to Cloudflare Pages, database on Neon; GitHub Actions builds,
+      dashboard to Cloudflare Workers, database on Neon; GitHub Actions builds,
       tests; Render deploys after CI passes, Cloudflare runs the tests in its build
 - [x] Checkpoint: a PR on the test repo is reviewed by the deployed app (no
       tunnel), appears in the dashboard, and the eval scorecard runs
