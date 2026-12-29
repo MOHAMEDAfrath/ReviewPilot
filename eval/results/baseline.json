@@ -25,10 +25,10 @@
         "problems": []
       },
       "inputTokens": 852,
-      "outputTokens": 54,
-      "seconds": 1.1199767,
+      "outputTokens": 52,
+      "seconds": 1.1469426,
       "review": {
-        "summary": "This code change introduces a new OrderService class that manages order subtotals using an internal dictionary and calculates the final total by adding a fixed shipping fee. No static-analysis findings were reported.",
+        "summary": "This code change adds a new OrderService class that stores order subtotals in a dictionary and calculates a total by adding a fixed shipping fee. No static-analysis findings were reported.",
         "comments": []
       }
     },
@@ -55,17 +55,17 @@
         "problems": []
       },
       "inputTokens": 833,
-      "outputTokens": 169,
-      "seconds": 1.6784777,
+      "outputTokens": 172,
+      "seconds": 4.7507129,
       "review": {
-        "summary": "This code change introduces a new NameCleaner class that removes whitespace and converts a string to uppercase. However, the Trim method result is ignored, which has no effect because strings are immutable.",
+        "summary": "The code change introduces a new NameCleaner class with a method that trims and uppercase-transforms a given string. A static-analysis finding was reported because the result of the Trim method is ignored.",
         "comments": [
           {
             "path": "src/ca1806-ignored-result/Input.cs",
             "line": 7,
             "ruleId": "CA1806",
-            "body": "The Trim method returns a new string instance rather than modifying the original one in place, so ignoring its return value means the whitespace is never actually removed. This could lead to unexpected behavior if callers rely on the input being trimmed.",
-            "suggestion": "    name = name.Trim();"
+            "body": "Strings in C# are immutable, so calling Trim() creates a new string instance rather than modifying the original variable in place. Because the return value is not assigned or used, the trim operation has no effect and wastes CPU cycles.",
+            "suggestion": "        name = name.Trim();"
           }
         ]
       }
@@ -94,15 +94,15 @@
       },
       "inputTokens": 875,
       "outputTokens": 171,
-      "seconds": 2.2722737,
+      "seconds": 4.7637145,
       "review": {
-        "summary": "The code change introduces a new ReportLoader class that asynchronously loads and trims text from a file. However, it uses a synchronous file reading method inside an asynchronous method, which can block the calling thread.",
+        "summary": "This change adds a ReportLoader class that asynchronously loads and trims text from a file path. However, it uses a synchronous file reading method inside an asynchronous method, which can block the thread pool.",
         "comments": [
           {
             "path": "src/ca1849-blocking-call/Input.cs",
             "line": 11,
             "ruleId": "CA1849",
-            "body": "Using File.ReadAllText inside an asynchronous method synchronously blocks the thread, which can hurt application scalability and responsiveness under load. You should use the asynchronous version instead to avoid blocking the thread pool.",
+            "body": "Calling synchronous methods inside an asynchronous routine can block the calling thread and reduce application scalability under load. Using the asynchronous alternative ensures the thread is freed up while waiting for I/O operations to complete.",
             "suggestion": "        var text = await File.ReadAllTextAsync(path);"
           }
         ]
@@ -132,15 +132,15 @@
       },
       "inputTokens": 874,
       "outputTokens": 170,
-      "seconds": 1.4215481,
+      "seconds": 1.0751219,
       "review": {
-        "summary": "This code change introduces a new PriceList class with a method to look up product prices from a dictionary using a SKU. It currently triggers a static-analysis finding regarding inefficient dictionary lookups.",
+        "summary": "This code change introduces a new PriceList class with a method to look up product prices from a dictionary using a SKU. A static-analysis finding was reported regarding inefficient dictionary lookups.",
         "comments": [
           {
             "path": "src/ca1854-containskey/Input.cs",
             "line": 9,
             "ruleId": "CA1854",
-            "body": "Checking for a key with ContainsKey followed by an indexer lookup causes the dictionary to search for the key twice. Using TryGetValue performs the check and retrieval in a single operation, which improves performance.",
+            "body": "Checking for a key with ContainsKey and then accessing the dictionary via indexer causes the dictionary to perform the internal lookup twice. Using TryGetValue performs the check and retrieval in a single operation, improving performance.",
             "suggestion": "        if (prices.TryGetValue(sku, out var price))"
           }
         ]
@@ -169,16 +169,16 @@
         "problems": []
       },
       "inputTokens": 884,
-      "outputTokens": 162,
-      "seconds": 2.33886,
+      "outputTokens": 169,
+      "seconds": 1.0378088,
       "review": {
-        "summary": "The code change introduces a new EmailSender class with an asynchronous SendAsync method that currently ignores the provided cancellation token during the delay. No other issues were reported.",
+        "summary": "The code change introduces a new EmailSender class with an asynchronous SendAsync method that simulates a delay and yields execution. One static-analysis finding was reported regarding the failure to forward the cancellation token.",
         "comments": [
           {
             "path": "src/ca2016-cancellation-token/Input.cs",
             "line": 10,
             "ruleId": "CA2016",
-            "body": "The Task.Delay call does not forward the cancellationToken parameter, which means the delay will continue even if the caller cancels the operation. This prevents timely cancellation of the asynchronous method.",
+            "body": "The Task.Delay method is called without forwarding the available cancellationToken. If the caller requests a cancellation, this delay will not observe it, leading to unnecessary delays before aborting.",
             "suggestion": "        await Task.Delay(500, cancellationToken);"
           }
         ]
@@ -207,16 +207,16 @@
         "problems": []
       },
       "inputTokens": 838,
-      "outputTokens": 152,
-      "seconds": 1.7022589,
+      "outputTokens": 151,
+      "seconds": 2.1749409,
       "review": {
-        "summary": "This code change introduces a new ShippingService class that logs order shipment details using an injected logger. However, the logging message template defines two placeholders but receives only one argument, which leads to a static analysis warning.",
+        "summary": "This code change introduces a new ShippingService class that uses an ILogger to log shipping details. However, the logging call has a parameter mismatch in its template, leading to a static analysis warning.",
         "comments": [
           {
             "path": "src/ca2017-log-arguments/Input.cs",
             "line": 9,
             "ruleId": "CA2017",
-            "body": "The logging message template expects two parameters, but only one argument is provided. At runtime, the missing placeholder will not be formatted correctly in the log output.",
+            "body": "The message template expects two placeholders, but only one argument is supplied. At runtime, this could cause incorrect formatting or throw an exception when the log message is evaluated.",
             "suggestion": null
           }
         ]
@@ -245,16 +245,16 @@
         "problems": []
       },
       "inputTokens": 852,
-      "outputTokens": 186,
-      "seconds": 2.3168715,
+      "outputTokens": 177,
+      "seconds": 5.2842295,
       "review": {
-        "summary": "This change adds an InvoiceReader class with a method to read a fixed-size header from a stream into a byte array. However, using Stream.Read directly can result in a partial read where not all requested bytes are retrieved.",
+        "summary": "The code change introduces an InvoiceReader class that reads a fixed-size header from a stream into a byte array. A static-analysis warning is reported because the stream read operation might not read all requested bytes at once.",
         "comments": [
           {
             "path": "src/ca2022-partial-read/Input.cs",
             "line": 10,
             "ruleId": "CA2022",
-            "body": "The Stream.Read method does not guarantee that it will read the full requested number of bytes in a single call. At runtime, this could lead to incomplete data being processed if the stream is read before all bytes are available.",
+            "body": "The Stream.Read method can return fewer bytes than requested, which could leave portions of the header buffer uninitialized. At runtime, this can lead to processing incomplete data or unexpected format errors.",
             "suggestion": "        stream.ReadExactly(header, 0, header.Length);"
           }
         ]
@@ -283,16 +283,16 @@
         "problems": []
       },
       "inputTokens": 856,
-      "outputTokens": 143,
-      "seconds": 1.0070359,
+      "outputTokens": 166,
+      "seconds": 4.785882,
       "review": {
-        "summary": "The code change introduces a CustomerSearch class that sets a database command text using direct string concatenation with user input. This pattern presents a SQL injection vulnerability.",
+        "summary": "This code change adds a new CustomerSearch class with a Prepare method that sets a database command text using string concatenation. This introduces a potential SQL injection vulnerability because user input is embedded directly into the query string.",
         "comments": [
           {
             "path": "src/ca2100-sql-injection/Input.cs",
             "line": 9,
             "ruleId": "CA2100",
-            "body": "Building SQL queries by concatenating strings directly with user input allows malicious users to manipulate the query structure. At runtime, this could lead to unauthorized data access or data destruction.",
+            "body": "This line builds a SQL query by concatenating user input directly into the command text, which could allow malicious input to alter the query logic at runtime. An attacker could exploit this vulnerability to read or modify unauthorized data in the database.",
             "suggestion": null
           }
         ]
@@ -321,16 +321,16 @@
         "problems": []
       },
       "inputTokens": 861,
-      "outputTokens": 168,
-      "seconds": 1.3261132,
+      "outputTokens": 161,
+      "seconds": 4.7939566,
       "review": {
-        "summary": "This code change adds an OrderService class with a Save method that catches and re-throws exceptions during order persistence. However, re-throwing the exception with the variable name resets the stack trace, making debugging harder.",
+        "summary": "This code change adds a new OrderService class with a Save method that catches and re-throws exceptions during order persistence. The implementation incorrectly re-throws the caught exception, which resets the stack trace and hinders debugging.",
         "comments": [
           {
             "path": "src/ca2200-rethrow/Input.cs",
             "line": 16,
             "ruleId": "CA2200",
-            "body": "Re-throwing the caught exception by name resets the stack trace to the current line, which hides the original origin of the error. At runtime, this makes troubleshooting logs significantly harder because the original failure point is lost.",
+            "body": "Re-throwing the exception variable directly resets the stack trace, making it harder to determine where the error originally occurred. At runtime, this obscures the root cause when debugging production issues.",
             "suggestion": "            throw;"
           }
         ]
@@ -359,16 +359,16 @@
         "problems": []
       },
       "inputTokens": 823,
-      "outputTokens": 186,
-      "seconds": 2.1681383,
+      "outputTokens": 169,
+      "seconds": 3.3242693,
       "review": {
-        "summary": "This code change introduces a new PaymentGateway class with a Charge method that validates the payment amount and throws an exception if it is not positive. There is a static-analysis finding regarding the use of a reserved, insufficiently specific exception type.",
+        "summary": "The code change introduces a new PaymentGateway class with a Charge method that validates the payment amount. It throws a generic Exception when the amount is not positive, which triggers a static-analysis finding.",
         "comments": [
           {
             "path": "src/ca2201-reserved-exception/Input.cs",
             "line": 11,
             "ruleId": "CA2201",
-            "body": "Throwing a generic System.Exception makes it difficult for calling code to catch and handle specific error conditions correctly. At runtime, catching this exception could inadvertently catch unrelated system errors, leading to unexpected behavior.",
+            "body": "Throwing a generic System.Exception makes it difficult for callers to handle specific error conditions cleanly. At runtime, catching this exception could inadvertently catch unrelated errors.",
             "suggestion": "            throw new ArgumentOutOfRangeException(nameof(amount), \u0022Amount must be positive\u0022);"
           }
         ]
@@ -397,16 +397,16 @@
         "problems": []
       },
       "inputTokens": 869,
-      "outputTokens": 168,
-      "seconds": 0.9338387,
+      "outputTokens": 181,
+      "seconds": 1.2572369,
       "review": {
-        "summary": "This code change adds a new Customer class with a constructor that validates the email parameter. It passes an incorrect parameter name to ArgumentNullException, which static analysis flagged.",
+        "summary": "This code change introduces a new Customer class with a constructor that checks if the email parameter is null and throws an ArgumentNullException. However, it passes an incorrect parameter name to the exception constructor, which can make debugging harder.",
         "comments": [
           {
             "path": "src/ca2208-parameter-name/Input.cs",
             "line": 9,
             "ruleId": "CA2208",
-            "body": "The constructor passes \u0022mail\u0022 as the parameter name to ArgumentNullException, but the actual parameter is named \u0022email\u0022. At runtime, error logging or exception handling could receive misleading debugging information about which argument was null.",
+            "body": "The constructor passes \u0022mail\u0022 as the parameter name to ArgumentNullException, but the actual parameter is named \u0022email\u0022. At runtime, this mismatch can confuse developers or logging tools trying to trace which argument caused the failure.",
             "suggestion": "        Email = email ?? throw new ArgumentNullException(nameof(email));"
           }
         ]
@@ -435,16 +435,16 @@
         "problems": []
       },
       "inputTokens": 801,
-      "outputTokens": 161,
-      "seconds": 1.5451379,
+      "outputTokens": 157,
+      "seconds": 5.0172784,
       "review": {
-        "summary": "This code change adds an OrderLabel class with a Create method that generates a formatted string containing an order identifier. However, the string.Format call is missing the second argument expected by the placeholder index.",
+        "summary": "This code change introduces a new class OrderLabel with a method to format an order string. However, it fails to provide all the required arguments for the string format placeholders, which will cause a runtime exception.",
         "comments": [
           {
             "path": "src/ca2241-format-arguments/Input.cs",
             "line": 7,
             "ruleId": "CA2241",
-            "body": "The string.Format call expects at least two arguments because the format string includes a second placeholder index, but only one argument is provided. At runtime, this will throw a FormatException when the method is executed.",
+            "body": "The string format call expects a second argument for the placeholder index 1, but only one argument is provided. At runtime, this will throw a FormatException when the method is executed.",
             "suggestion": null
           }
         ]
@@ -473,16 +473,16 @@
         "problems": []
       },
       "inputTokens": 851,
-      "outputTokens": 166,
-      "seconds": 5.4432602,
+      "outputTokens": 172,
+      "seconds": 1.5079509,
       "review": {
-        "summary": "This code change introduces a new CheckoutService class that logs an informational message when an order is completed. However, using string interpolation in the log method prevents efficient message template parsing and structured logging.",
+        "summary": "This code change introduces a new CheckoutService class that logs an informational message when an order is completed. However, using string interpolation within the log method prevents the logging framework from caching templates properly and can degrade performance.",
         "comments": [
           {
             "path": "src/ca2254-log-template/Input.cs",
             "line": 9,
             "ruleId": "CA2254",
-            "body": "Using string interpolation inside the logging call prevents the logging framework from caching templates and properly structuring the data. At runtime, this could reduce logging performance and complicate log aggregation.",
+            "body": "Using string interpolation inside the logging call prevents proper template caching and can negatively impact performance and log aggregation. You should use a static message template with placeholders instead of an interpolated string.",
             "suggestion": "        logger.LogInformation(\u0022Order {OrderId} completed\u0022, orderId);"
           }
         ]
@@ -511,10 +511,10 @@
         "problems": []
       },
       "inputTokens": 805,
-      "outputTokens": 49,
-      "seconds": 0.8502572,
+      "outputTokens": 50,
+      "seconds": 2.3757662,
       "review": {
-        "summary": "This change adds a new InventoryService class with an asynchronous CountAsync method that validates the input SKU parameter and simulates an asynchronous operation. No static-analysis findings were reported.",
+        "summary": "This change adds a new InventoryService class with an asynchronous CountAsync method that validates its input parameter and simulates a delay. No static-analysis findings were reported for this code.",
         "comments": []
       }
     },
@@ -541,16 +541,16 @@
         "problems": []
       },
       "inputTokens": 839,
-      "outputTokens": 152,
-      "seconds": 5.6953334,
+      "outputTokens": 157,
+      "seconds": 3.7329675,
       "review": {
-        "summary": "This change adds a new CacheWarmer class with a method that attempts to load prices inside a try-catch block. The catch block is currently empty, which silently swallows any exceptions that occur during loading.",
+        "summary": "This code change introduces a CacheWarmer class with a Warm method that attempts to load prices inside a try-catch block. The catch block is currently empty, which suppresses any potential exceptions.",
         "comments": [
           {
             "path": "src/rp0001-empty-catch/Input.cs",
             "line": 13,
             "ruleId": "RP0001",
-            "body": "This catch block is empty and silently ignores any exceptions thrown during the price loading process. This could hide critical runtime errors and make troubleshooting failures very difficult.",
+            "body": "This catch block is empty and silently ignores any exception that occurs during LoadPrices. If an error happens, it will be swallowed entirely, making debugging difficult because you will not know a failure occurred.",
             "suggestion": null
           }
         ]
@@ -579,17 +579,55 @@
         "problems": []
       },
       "inputTokens": 853,
-      "outputTokens": 169,
-      "seconds": 3.6468808,
+      "outputTokens": 172,
+      "seconds": 1.0013233,
       "review": {
-        "summary": "This code change introduces a ReceiptSender class with an asynchronous method to send emails. However, the Send method is defined as async void, which prevents callers from awaiting its completion or catching exceptions properly.",
+        "summary": "The code change introduces a ReceiptSender class with an asynchronous Send method that uses async void. This pattern prevents callers from awaiting the method or catching any exceptions it throws, making error handling unreliable.",
         "comments": [
           {
             "path": "src/rp0002-async-void/Input.cs",
             "line": 7,
             "ruleId": "RP0002",
-            "body": "This method is marked as async void, which means callers cannot await its completion or handle any exceptions thrown inside it. If an error occurs, it could crash the application because it bypasses standard asynchronous error handling.",
+            "body": "This method is declared with an async void signature, which prevents callers from awaiting its completion or catching exceptions thrown within it. At runtime, unhandled exceptions from this method will crash the application instead of being safely handled by the caller.",
             "suggestion": "    public async Task Send(string email)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rp0003-hardcoded-secret",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 845,
+      "outputTokens": 156,
+      "seconds": 1.0818878,
+      "review": {
+        "summary": "The code change introduces a new MailSettings class containing default configuration values, including a hardcoded password string. Storing secrets directly in source code exposes them to anyone with repository access.",
+        "comments": [
+          {
+            "path": "src/rp0003-hardcoded-secret/Input.cs",
+            "line": 7,
+            "ruleId": "RP0003",
+            "body": "This property appears to contain a hardcoded password, which poses a security risk because it will be permanently stored in the Git history. Anyone who clones the repository could extract this credential and gain unauthorized access.",
+            "suggestion": null
           }
         ]
       }

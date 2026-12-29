@@ -865,3 +865,22 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
 
 ### Quiz
 - Not answered yet.
+
+## 2026-12-29 - Week 4: hardcoded secrets (RP0003)
+
+### Concepts
+- **Syntax nodes:** `var password = "x"` is a `VariableDeclarator` with an `Identifier` and an
+  `Initializer`. A rule registers for the kinds of node it wants, like subscribing to an event.
+- **One shared check, four shapes:** variable, property, assignment and connection string.
+- **Never repeat the secret** in the message, or the review copies it into more places.
+- **Deleting a secret isn't enough:** it stays in the Git history, so it has to be changed.
+- **Try a rule on real code:** about 7,400 files from four projects gave 6 findings. 3 were fair,
+  1 false alarm was fixed, and 2 were left, because a special case could hide real passwords.
+- **Few false alarms doesn't mean nothing is missed.** Not found: secrets with spaces, default
+  parameter values, strings joined together.
+
+### Eval
+- 15/15 found, 15/15 explained, 10/10 fixes, 15/15 short. Same prompt as before. For RP0003
+  Gemini gave no made-up fix and didn't repeat the password (one case, one run).
+
+Claude wrote this rule.

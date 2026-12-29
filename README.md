@@ -30,11 +30,12 @@ flowchart LR
 finding (same file, line and rule), or it is thrown away before it reaches GitHub. So the
 model can word something badly, but it can't add a comment about an issue Roslyn didn't report.
 
-It checks 26 rules: 24 built-in .NET ones and two custom ones. Each rule has a fixed severity,
+It checks 27 rules: 24 built-in .NET ones and three custom ones. Each rule has a fixed severity,
 set in the code and not by the AI, so the same problem always gets the same level.
 
 | Severity | Rule | Finds |
 |---|---|---|
+| Critical | RP0003 (custom) | a password, API key or other secret written in the code |
 | Critical | CA2100 | SQL built from text, which allows SQL injection |
 | Critical | CA5351 | broken cryptography, such as MD5 |
 | High | RP0001 (custom) | an empty `catch` block |
@@ -66,10 +67,10 @@ runner sends each one through Roslyn and Gemini, and code (not another model) do
 
 | Check on the prompt in use | Score |
 |---|---|
-| Planted bugs found by Roslyn | 14/14 |
-| Every finding explained, with the exact file, line and rule | 14/14 |
+| Planted bugs found by Roslyn | 15/15 |
+| Every finding explained, with the exact file, line and rule | 15/15 |
 | Suggested fix makes the finding go away when Roslyn runs again | 10/10 |
-| Comment is short and in its own words | 14/14 |
+| Comment is short and in its own words | 15/15 |
 
 **One feature I built, measured and left out:** letting Gemini add design suggestions of its own.
 In the last two test runs it caught one of two planted design problems, most of its extra

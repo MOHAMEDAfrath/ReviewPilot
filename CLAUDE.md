@@ -116,5 +116,6 @@ Later weeks: Week 4 polish, README, demo video, and:
 - [x] Missed webhooks are resent when the app wakes up; a PR is never reviewed twice
 - [x] Severity for each finding (`RuleSeverity`: a fixed table per rule, not chosen by Gemini);
       shown in GitHub comments and on the review page. A new rule needs a level, and the README table too
-- [ ] Custom rules: hardcoded credentials (RP0003), a local disposable without `using` (RP0004)
+- [x] RP0003, hardcoded secrets: 27 rules now. Skips test files; false alarms checked on real repos
+- [ ] RP0004, a local disposable without `using`
 - [ ] Paging on the review list
