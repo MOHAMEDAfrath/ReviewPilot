@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Claims;
@@ -7,6 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using ReviewPilot.Api.Analysis;
 using ReviewPilot.Api.Data;
 using ReviewPilot.Api.Reviews;
 
@@ -30,7 +32,7 @@ public class ReviewDtoTests
         var detail = ReviewDetail.From(ReviewApiTests.Row("octo", 7, DateTimeOffset.UnixEpoch));
 
         Assert.Equal("https://github.com/octo/shop/pull/7", detail.PullRequestUrl);
-        Assert.Equal(new CommentDto("src/Order.cs", 16, "CA2200", "Use throw;.", "            throw;"), Assert.Single(detail.Comments));
+        Assert.Equal(new CommentDto("src/Order.cs", 16, "CA2200", Severity.Medium, "Use throw;.", "            throw;"), Assert.Single(detail.Comments));
         Assert.Equal(2, detail.Findings.Count);
     }
 
@@ -71,6 +73,15 @@ public class ReviewApiTests
 
         // Without this header, the browser hides the answer from the other site's code.
         Assert.False(response.Headers.Contains("Access-Control-Allow-Origin"));
+    }
+
+    [Fact]
+    public void Severity_is_sent_as_text()
+    {
+        var json = JsonSerializer.Serialize(ReviewDetail.From(Row("octo", 7, Day(1))), JsonSerializerOptions.Web);
+
+        Assert.Contains("\"severity\":\"Medium\"", json); // CA2200
+        Assert.Contains("\"severity\":\"High\"", json);   // RP0001
     }
 
     [PostgresFact]

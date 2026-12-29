@@ -1,3 +1,4 @@
+using ReviewPilot.Api.Analysis;
 using ReviewPilot.Api.Data;
 
 namespace ReviewPilot.Api.Reviews;
@@ -19,9 +20,10 @@ public sealed record ReviewSummary(
 /// <summary>A page of the review list, newest first.</summary>
 public sealed record ReviewPage(IReadOnlyList<ReviewSummary> Items, int Page, int PageSize, int TotalCount);
 
-public sealed record FindingDto(string Path, int Line, string RuleId, string Message);
+public sealed record FindingDto(string Path, int Line, string RuleId, Severity Severity, string Message);
 
-public sealed record CommentDto(string Path, int Line, string RuleId, string Body, string? Suggestion);
+public sealed record CommentDto(
+    string Path, int Line, string RuleId, Severity Severity, string Body, string? Suggestion);
 
 /// <summary>One review with everything in it.</summary>
 public sealed record ReviewDetail(
@@ -35,6 +37,8 @@ public sealed record ReviewDetail(
         $"https://github.com/{r.Owner}/{r.Repo}/pull/{r.PullRequestNumber}",
         r.HeadSha, r.Model, r.PromptVersion, r.CreatedAt, r.Summary,
         r.InputTokens, r.OutputTokens, r.DurationMs,
-        [.. r.Findings.Select(f => new FindingDto(f.Path, f.Line, f.RuleId, f.Message))],
-        [.. r.Comments.Select(c => new CommentDto(c.Path, c.Line, c.RuleId, c.Body, c.Suggestion))]);
+        [.. r.Findings.Select(f => new FindingDto(
+            f.Path, f.Line, f.RuleId, RuleSeverity.For(f.RuleId), f.Message))],
+        [.. r.Comments.Select(c => new CommentDto(
+            c.Path, c.Line, c.RuleId, RuleSeverity.For(c.RuleId), c.Body, c.Suggestion))]);
 }

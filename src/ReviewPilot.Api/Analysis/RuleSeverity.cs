@@ -1,6 +1,9 @@
+using System.Text.Json.Serialization;
+
 namespace ReviewPilot.Api.Analysis;
 
-/// <summary>How serious a finding is, from least to most.</summary>
+/// <summary>How serious a finding is, from least to most. Sent as text ("High") in JSON, not as a number.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<Severity>))]
 public enum Severity
 {
     /// <summary>Slower or less clear code.</summary>
