@@ -76,9 +76,12 @@ th {
   font-weight: 600;
 }
 
-/* A link that looks like a button. */
+/* For links that look like a button, and for real buttons. */
 .button {
   display: inline-block;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
   padding: 0.6rem 1.25rem;
   color: #fff;
   font-weight: 500;

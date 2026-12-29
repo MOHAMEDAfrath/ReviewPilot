@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { ReviewDetail, ReviewPage } from './api/types'
@@ -16,7 +16,10 @@ const page: ReviewPage = {
   totalCount: 1,
 }
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
+})
 
 // MemoryRouter keeps the URL in memory, so a test can start at any address.
 function renderAt(url: string) {
@@ -43,6 +46,16 @@ test('shows a loading message until the API answers', () => {
   expect(screen.queryByText('No reviews yet')).not.toBeInTheDocument()
 })
 
+test('explains a slow start on the list page', () => {
+  vi.useFakeTimers()
+  vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+  renderAt('/')
+
+  act(() => { vi.advanceTimersByTime(5000) })
+
+  expect(screen.getByText(/server is waking up/)).toBeInTheDocument()
+})
+
 test('says so when there are no reviews', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ ...page, items: [], totalCount: 0 })))
 
@@ -63,6 +76,22 @@ test.each([
   expect(await screen.findByText('Reviews could not be loaded')).toBeInTheDocument()
   expect(screen.queryByText('No reviews yet')).not.toBeInTheDocument()
   expect(screen.queryByText('Loading reviews…')).not.toBeInTheDocument()
+})
+
+test('tries again when the button is clicked', async () => {
+  const fakeFetch = vi.fn()
+    .mockRejectedValueOnce(new TypeError('Failed to fetch')) // asleep the first time
+    .mockResolvedValueOnce(Response.json(page))              // awake the second time
+  vi.stubGlobal('fetch', fakeFetch)
+  renderAt('/')
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+
+  // Straight after the click: loading again, and the old error is gone.
+  expect(screen.getByText('Loading reviews…')).toBeInTheDocument()
+  expect(screen.queryByText('Reviews could not be loaded')).not.toBeInTheDocument()
+  expect(await screen.findByText('test-owner/test-repo #42')).toBeInTheDocument()
+  expect(fakeFetch).toHaveBeenCalledTimes(2)
 })
 
 const detail: ReviewDetail = {

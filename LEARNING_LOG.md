@@ -653,3 +653,20 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
 - `<=` instead of `>=`: it counted old reviews instead of today's. Later is bigger.
 - `>` instead of `>=`: missed a review at exactly midnight. Check the first value of a range.
 - Left the example's link and text in the component.
+
+## 2026-12-29 - Week 4: Try again button and slow starts
+
+### Concepts
+- **Run an effect again:** change a value in its list. `[]` runs once, `[attempt]` runs
+  again each time `attempt` changes.
+- **`onClick={tryAgain}`** hands over the function; `tryAgain()` runs it while drawing.
+- **Clean-up:** an effect can return a function that runs when the component disappears,
+  like `ngOnDestroy` or `Dispose`. Here it cancels the timer.
+- **A component's state goes when it does:** each new `LoadingMessage` starts its 5
+  seconds again.
+- **Fake clock in tests:** `vi.useFakeTimers()`, so nothing really waits.
+
+### Mistakes
+- `setTimeout(..., 5)` waits 5 milliseconds, not 5 seconds. It needs 5000.
+- Left `____` in the code: the page crashed when it tried to show the error.
+- Wrote the component but forgot to use it in the page. Its own tests couldn't notice.
