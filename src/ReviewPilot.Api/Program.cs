@@ -64,6 +64,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<GitHubAppAuth>();
 builder.Services.AddSingleton<IPullRequestDiffs, OctokitPullRequestDiffs>();
 builder.Services.AddSingleton<IPullRequestSourceFiles, OctokitPullRequestSourceFiles>();
+builder.Services.AddSingleton<IPullRequestChanges, OctokitPullRequestChanges>();
 builder.Services.AddSingleton<IRoslynReviewer>(services =>
     RoslynReviewer.CreateDefault(services.GetRequiredService<ILogger<RoslynReviewer>>()));
 builder.Services.AddSingleton<IPullRequestReviewer, GeminiReviewer>();
