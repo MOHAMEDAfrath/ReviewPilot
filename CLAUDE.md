@@ -87,8 +87,11 @@ Design decisions so far:
   rule) are posted. ReviewPilot only comments; it never approves or blocks.
 - Render's free plan sleeps after 15 idle minutes and takes about a minute to wake, but GitHub
   gives up on a webhook after 10 seconds and never retries. So `MissedDeliveryChecker` asks
-  GitHub to resend missed `opened` events when the app starts (not in Development), and
-  `LastReviewedShaAsync` stops the same PR being reviewed twice.
+  GitHub to resend missed `opened` and `synchronize` (push) events when the app starts (not in Development), and
+  `LastReviewedShaAsync` stops the same commit being reviewed twice.
+- After a push, a line is reviewed only if it changed since the last reviewed commit AND is in the PR's
+  own diff (merging main brings in other people's code). Nothing found = no Gemini call, no review.
+  A force push is skipped; pushes after it are compared with the event's `before` commit.
 
 Later weeks: Week 4 polish, README, demo video, and:
 - [x] AI suggestions: tried, measured and NOT shipped (2026-12-29). Asking Gemini for its
@@ -121,5 +124,5 @@ Later weeks: Week 4 polish, README, demo video, and:
       `RoslynReviewer` adds the usual implicit usings, or many rules find nothing in modern projects.
       A review keeps the 20 most serious findings (`PullRequestHandler.MaxFindings`)
 - [x] `SuggestionChecker`: Roslyn tries every fix before it is posted; the eval uses the same check
-- [ ] Review new pushes: only the lines changed since the last reviewed commit (branch `review-pushes`)
+- [x] Review new pushes: only the lines changed since the last reviewed commit; dropped fixes are logged
 - [ ] Paging on the review list

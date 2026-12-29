@@ -909,3 +909,23 @@ Claude wrote this rule.
 - Not covered: missing authorization, missing tests, wrong business logic.
 
 Claude wrote these rules.
+
+## 2026-12-29 - Week 4: reviewing new pushes
+
+### Concepts
+- **`synchronize`** is GitHub's name for "new commits were pushed to the pull request".
+- **Review only what's new:** a line counts if it changed since the last review and is part of the
+  pull request. In LINQ: one `Intersect`. Without the second half, merging `main` would get other
+  people's code reviewed.
+- **`null` and empty are different answers:** no changed lines means "nothing changed", `null` means
+  "I can't tell" (after a force push).
+- **`Select` before `FirstOrDefaultAsync`:** the database sends one column, not the whole review.
+- **`&&` comes before `||`,** so `A && (B || C)` needs its brackets.
+
+### Mistakes
+- Me: the query for the last review had no sort, so it returned the oldest one. "First" means
+  nothing without `OrderBy`. The test caught it, because it saves the reviews out of order.
+- Claude: the plan skipped force pushes, but then every later push would have been skipped too.
+  Fixed by comparing with the event's `before` commit.
+
+I wrote the query and the change to `MissedDeliveries`. Claude wrote the GitHub class and the handler.

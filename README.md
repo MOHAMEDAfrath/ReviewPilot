@@ -16,7 +16,7 @@ I built it to learn how to use an LLM in a product without having to trust every
 
 ```mermaid
 flowchart LR
-    PR[Pull request opened] -->|webhook| API[ASP.NET Core API]
+    PR[Pull request opened<br/>or new push] -->|webhook| API[ASP.NET Core API]
     API -->|202, then a queue| Worker[Background worker]
     Worker --> Roslyn[Roslyn analyzers<br/>find the issues]
     Roslyn --> Gemini[Gemini<br/>explains them]
@@ -86,15 +86,16 @@ branch, and the results are in [LEARNING_LOG.md](LEARNING_LOG.md).
 - **It only comments.** It never approves or blocks a pull request.
 - **You only see your own reviews.** The API checks this for every request, and answers 404 for anyone else's review.
 - **The GitHub token is thrown away after sign-in.** It is used once, to ask who you are. After that, an `HttpOnly` cookie does the job.
-- **One Gemini call per pull request,** repeated only if Gemini is busy or doesn't answer, to stay within the free quota.
+- **At most one Gemini call per review,** repeated only if Gemini is busy or doesn't answer, to stay within the free quota.
 
 ## Good to know before you install it
 
-- It reviews C# files when a pull request is **opened**, not on later pushes.
+- It reviews C# files when a pull request is **opened**, and after each **push** only the lines that are new since the last review. If it finds nothing in them, it stays silent.
+- A rebase or force push isn't reviewed, because old and new lines can't be told apart. Normal pushes after it are.
 - A review has at most 20 comments, and the most serious findings are kept.
 - It sees only the changed files, so it can miss problems that depend on the rest of the project.
 - Each account gets 10 reviews a day, and there are 50 a day for everyone together.
-- It runs on free hosting that sleeps when idle, so the first pull request after a quiet period gets its review a little later. When the app wakes up, it asks GitHub to resend any webhook it missed, and it never reviews the same pull request twice.
+- It runs on free hosting that sleeps when idle, so the first pull request after a quiet period gets its review a little later. When the app wakes up, it asks GitHub to resend any webhook it missed, and it never reviews the same commit twice.
 - Sign in to the dashboard with GitHub to see the reviews of your own repos. Repos that belong to an organisation are reviewed too, but don't show in the dashboard yet.
 
 ## Built with
