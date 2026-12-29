@@ -46,9 +46,9 @@ public sealed class RoslynReviewer(
     /// <summary>The analyzers and rules ReviewPilot runs on every pull request.</summary>
     public static RoslynReviewer CreateDefault(ILogger<RoslynReviewer> logger) =>
         new(
-            [new EmptyCatchAnalyzer(), .. NetAnalyzerRules.Load()],
+            [new EmptyCatchAnalyzer(), new AsyncVoidAnalyzer(), .. NetAnalyzerRules.Load()],
             logger,
-            new HashSet<string>(NetAnalyzerRules.RuleIds) { EmptyCatchAnalyzer.RuleId });
+            new HashSet<string>(NetAnalyzerRules.RuleIds) { EmptyCatchAnalyzer.RuleId, AsyncVoidAnalyzer.RuleId });
 
     public async Task<IReadOnlyList<Finding>> AnalyzeAsync(
         IReadOnlyList<SourceFile> files, CancellationToken cancellationToken = default)

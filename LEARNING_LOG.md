@@ -801,3 +801,18 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
 ### Mistakes
 - Used `totalFindings` for "Reviews" instead of `reviews.length`. The page still looked fine;
   only the test showed it was wrong.
+
+## 2026-12-29 - Week 4: more rules
+
+### Concepts
+- **`async void`:** the caller can't `await` it or catch its exceptions, so an error can crash the
+  app. Return `Task`. Event handlers are the exception: they have to return void.
+- **A Roslyn rule** looks at one kind of syntax, leaves early when the code is fine, and reports
+  what's left.
+- **Choosing rules:** tried 33 on small bugs and on real code. A rule had to find its bug from the
+  changed file alone. Style, speed-only and noisy rules were left out.
+- **Check the check:** "no complaints" only means something once a planted bug is found.
+
+### Mistakes
+- The `Concise` scorer counted the dot in `Stream.Read` as the end of a sentence, so a good
+  comment failed. A failing score can be the scorer's fault: read the output first.

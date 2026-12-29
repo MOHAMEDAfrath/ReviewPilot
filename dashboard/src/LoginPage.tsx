@@ -30,7 +30,7 @@ export function LoginPage() {
             GitHub tells ReviewPilot, which reads the C# files you changed. Your code is never built or run.
           </Step>
           <Step title="Roslyn finds the problems">
-            Ten rules check for things like lost stack traces, empty catch blocks and blocking calls.
+            26 rules check for things like SQL injection, lost stack traces and async mistakes.
           </Step>
           <Step title="Gemini explains them">
             Every comment must match something Roslyn found, or it is thrown away before it reaches you.
@@ -39,8 +39,8 @@ export function LoginPage() {
         {/* From the eval scorecard, eval/results/baseline.json. Update both together. */}
         <div className="proof">
           <p><b>Tested on code with planted bugs</b> Each suggested fix is checked by running Roslyn again.</p>
-          <p><strong>10 of 10</strong> bugs found</p>
-          <p><strong>9 of 9</strong> fixes that worked</p>
+          <p><strong>14 of 14</strong> bugs found</p>
+          <p><strong>10 of 10</strong> fixes that worked</p>
         </div>
       </section>
     </>

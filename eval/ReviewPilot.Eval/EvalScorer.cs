@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using ReviewPilot.Api.Analysis;
@@ -88,7 +89,8 @@ public static class EvalScorer
         var problems = new List<string>();
         foreach (var comment in review.Comments)
         {
-            var sentences = comment.Body.Split(new char[]{'.', '!', '?'},StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList().Count;
+            // A sentence ends with . ! or ? before a space or the end: the dot in "Stream.Read" doesn't count.
+            var sentences = Regex.Split(comment.Body, @"[.!?]+(?=\s|$)").Count(x => !string.IsNullOrWhiteSpace(x));
             var finding = findings.FirstOrDefault(x=>x.Path == comment.Path && x.Line == comment.Line && x.RuleId ==comment.RuleId);
             var repeats = finding!= null && comment.Body.Contains(finding.Message,StringComparison.OrdinalIgnoreCase);
             if (sentences <= 3 && !repeats) passed++;

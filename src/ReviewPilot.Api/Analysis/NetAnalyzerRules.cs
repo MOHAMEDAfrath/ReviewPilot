@@ -26,6 +26,21 @@ public static class NetAnalyzerRules
         "CA1854", // ContainsKey then indexer: use TryGetValue
         "CA2017", // logging template and argument count don't match
         "CA2254", // logging template isn't a constant
+        "CA2012", // ValueTask awaited twice
+        "CA2013", // ReferenceEquals on value types is always false
+        "CA2014", // stackalloc in a loop can overflow the stack
+        "CA2021", // Cast/OfType to a type the items can never be
+        "CA2022", // Stream.Read may read fewer bytes than asked
+        "CA2219", // throwing in finally hides the first exception
+        "CA2241", // string.Format placeholders and arguments don't match
+        "CA2242", // comparing with NaN is always false
+        "CA2245", // property assigned to itself
+        "CA2247", // wrong options enum for TaskCompletionSource
+        "CA1001", // owns a disposable field but isn't disposable
+        "CA1869", // new JsonSerializerOptions for every call is slow
+        "CA2100", // SQL built from text: possible SQL injection
+        "CA5350", // weak cryptography, like SHA1
+        "CA5351", // broken cryptography, like MD5
     };
 
     private static readonly Lazy<IReadOnlyList<DiagnosticAnalyzer>> Analyzers = new(LoadAnalyzers);

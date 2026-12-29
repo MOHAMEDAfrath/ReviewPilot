@@ -110,4 +110,6 @@ Later weeks: Week 4 polish, README, demo video, and:
 - [x] Review list grouped by day
 - [x] Banner on the review page
 - [x] Findings list on the review page
+- [x] More rules: 26 in total (RP0001, RP0002 `async void`, 24 CA rules), 4 more eval cases.
+      The eval numbers on the login page and in the README come from `eval/results/baseline.json`.
 - [ ] Paging on the review list

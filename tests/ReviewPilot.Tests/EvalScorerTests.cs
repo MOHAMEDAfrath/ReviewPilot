@@ -133,6 +133,16 @@ public class EvalScorerTests
     }
 
     [Fact]
+    public void Concise_dots_inside_code_do_not_end_a_sentence()
+    {
+        var body = "Stream.Read can return fewer bytes than asked. Stream.ReadExactly fills the whole buffer.";
+
+        var result = EvalScorer.Concise(Review(Comment(body)), [Rethrow]);
+
+        Assert.Equal((1, 1), (result.Passed, result.Total));
+    }
+
+    [Fact]
     public void Concise_fails_a_body_that_repeats_the_roslyn_message()
     {
         var body = "RE-THROWING CAUGHT EXCEPTION CHANGES STACK INFORMATION.";

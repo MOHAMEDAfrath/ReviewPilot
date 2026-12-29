@@ -174,6 +174,33 @@ public class NetAnalyzerRulesTests
         Assert.Contains(("CA2254", 6), findings);
     }
 
+    /// <summary>Each rule finds its bug, and nothing else complains about the same code.</summary>
+    [Theory]
+    [InlineData("CA2012", "ValueTask<int> Load() => new(1); async Task<int> Run() { var load = Load(); return await load + await load; }")]
+    [InlineData("CA2013", "bool Run(int a, int b) => ReferenceEquals(a, b);")]
+    [InlineData("CA2014", "void Run() { for (var i = 0; i < 9; i++) { Span<int> s = stackalloc int[9]; s[0] = i; } }")]
+    [InlineData("CA2021", "object Run(List<int> ids) => ids.Cast<string>().ToList();")]
+    [InlineData("CA2022", "void Run(Stream stream, byte[] buffer) { stream.Read(buffer, 0, buffer.Length); }")]
+    [InlineData("CA2219", "void Run() { try { Run(); } finally { throw new InvalidOperationException(); } }")]
+    [InlineData("CA2241", "string Run(int id) => string.Format(\"{0} {1}\", id);")]
+    [InlineData("CA2242", "bool Run(double price) => price == double.NaN;")]
+    [InlineData("CA2245", "int Price { get; set; } void Run(int price) { Price = Price; }")]
+    [InlineData("CA2247", "object Run() => new TaskCompletionSource(TaskContinuationOptions.RunContinuationsAsynchronously);")]
+    [InlineData("CA1001", "private readonly HttpClient _client = new(); void Run() => _client.CancelPendingRequests();")]
+    [InlineData("CA1869", "string Run(int id) => JsonSerializer.Serialize(id, new JsonSerializerOptions { WriteIndented = true });")]
+    [InlineData("CA2100", "void Run(DbCommand c, string name) { c.CommandText = \"SELECT * FROM Users WHERE Name = '\" + name + \"'\"; }")]
+    [InlineData("CA5350", "object Run() => SHA1.Create();")]
+    [InlineData("CA5351", "object Run() => MD5.Create();")]
+    public async Task Reports_the_bug(string ruleId, string member)
+    {
+        var findings = await AnalyzeAsync(
+            "using System; using System.Collections.Generic; using System.Data.Common; using System.IO; using System.Linq;",
+            "using System.Net.Http; using System.Security.Cryptography; using System.Text.Json; using System.Threading.Tasks;",
+            $"class Demo {{ {member} }}");
+
+        Assert.Equal([ruleId], findings.Select(f => f.RuleId).Distinct());
+    }
+
     [Fact]
     public async Task The_default_reviewer_still_runs_RP0001()
     {

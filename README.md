@@ -30,11 +30,14 @@ flowchart LR
 finding (same file, line and rule), or it is thrown away before it reaches GitHub. So the
 model can word something badly, but it can't add a comment about an issue Roslyn didn't report.
 
-It checks ten rules: nine built-in .NET ones and one I wrote.
+It checks 26 rules: 24 built-in .NET ones and two custom ones.
 
 | Rule | Finds |
 |---|---|
 | RP0001 (custom) | an empty `catch` block |
+| RP0002 (custom) | an `async void` method that isn't an event handler |
+| CA2100 | SQL built from text, which allows SQL injection |
+| CA5350, CA5351 | weak or broken cryptography, such as SHA1 and MD5 |
 | CA2200 | `throw ex;`, which loses the stack trace |
 | CA2016 | a `CancellationToken` that isn't passed on |
 | CA1849 | a blocking call in an async method |
@@ -43,6 +46,12 @@ It checks ten rules: nine built-in .NET ones and one I wrote.
 | CA2201 | throwing a general type such as `Exception` |
 | CA2208 | a wrong parameter name in an `ArgumentException` |
 | CA2017, CA2254 | mistakes in logging templates |
+| CA2241 | `string.Format` with a missing value |
+| CA2013, CA2021, CA2242, CA2245 | code that can't work, such as comparing with `NaN` or an impossible cast |
+| CA2012, CA2247 | a `ValueTask` awaited twice, or the wrong `TaskCompletionSource` option |
+| CA2022 | a `Stream.Read` that may return only part of the data |
+| CA2014, CA2219 | `stackalloc` in a loop, or throwing inside `finally` |
+| CA1001, CA1869 | a field that is never disposed, or new JSON options on every call |
 
 ## Measuring the AI
 
@@ -51,10 +60,10 @@ runner sends each one through Roslyn and Gemini, and code (not another model) do
 
 | Check on the prompt in use | Score |
 |---|---|
-| Planted bugs found by Roslyn | 10/10 |
-| Every finding explained, with the exact file, line and rule | 10/10 |
-| Suggested fix makes the finding go away when Roslyn runs again | 9/9 |
-| Comment is short and in its own words | 10/10 |
+| Planted bugs found by Roslyn | 14/14 |
+| Every finding explained, with the exact file, line and rule | 14/14 |
+| Suggested fix makes the finding go away when Roslyn runs again | 10/10 |
+| Comment is short and in its own words | 14/14 |
 
 **One feature I built, measured and left out:** letting Gemini add design suggestions of its own.
 In the last two test runs it caught one of two planted design problems, most of its extra
