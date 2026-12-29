@@ -13,6 +13,14 @@ public class MissedDeliveriesTests
     }
 
     [Fact]
+    public void Resends_a_push_that_failed()
+    {
+        var push = Attempt(1, "a", 504) with { Action = "synchronize" };
+
+        Assert.Equal([1L], MissedDeliveries.Select([push]));
+    }
+
+    [Fact]
     public void Leaves_out_a_delivery_that_arrived()
     {
         Assert.Empty(MissedDeliveries.Select([Attempt(1, "a", 202)]));
@@ -27,6 +35,7 @@ public class MissedDeliveriesTests
     [Theory]
     [InlineData("pull_request", "closed")]
     [InlineData("issues", "opened")]
+    [InlineData("issues", "synchronize")] // not a real event, but it catches a missing pair of brackets
     [InlineData("push", null)]
     public void Leaves_out_events_we_do_not_review(string eventName, string? action)
     {
