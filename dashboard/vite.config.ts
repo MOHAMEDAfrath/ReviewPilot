@@ -7,10 +7,13 @@ export default defineConfig(({ mode }) => ({
   // `npm run dev:sample` uses mode "sample": made-up reviews instead of the API.
   plugins: [react(), mode === 'sample' && sampleApi()],
   server: {
-    // The API's CORS setting allows exactly this origin, so fail rather than
-    // quietly move to another port.
+    // GitHub sign-in will send people back to exactly this address, so fail rather
+    // than quietly move to another port.
     port: 5173,
     strictPort: true,
+    // Pass /api on to the local API, as the Cloudflare Worker does when deployed.
+    // In sample mode the plugin above answers instead.
+    proxy: mode === 'sample' ? undefined : { '/api': 'http://localhost:5224' },
   },
   test: {
     environment: 'jsdom', // a simulated browser page, so components can render

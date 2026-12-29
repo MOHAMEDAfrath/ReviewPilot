@@ -481,6 +481,9 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
+# Wrangler (Cloudflare) local files
+.wrangler/
+
 # ReviewPilot secrets
 *.pem
 .env

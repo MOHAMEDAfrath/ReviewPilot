@@ -721,3 +721,15 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
 ### Mistakes
 - Wrote `map(f => f)`, which keeps the whole finding, instead of `map(f => f.path)`.
   TypeScript said so: "Type 'FindingDto' is not assignable to type 'string'".
+
+## 2026-12-29 - Week 4: sign-in step 1, one address
+
+### Concepts
+- **Reverse proxy:** the browser calls the dashboard's address, and a Cloudflare Worker passes
+  `/api` on to Render (like YARP in .NET). Vite's `proxy` does the same locally.
+- **Why:** browsers often block cookies between two sites. With one address, the sign-in
+  cookie is accepted, and CORS is no longer needed.
+- **`redirect: 'manual'`:** give a redirect to the browser instead of following it. Sign-in
+  needs this, because the person has to go to GitHub, not the Worker.
+- **Only pass on what is needed:** the Worker refuses everything outside `/api/`, so the
+  webhook can't be reached through it.

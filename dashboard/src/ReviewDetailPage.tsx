@@ -12,7 +12,7 @@ export function ReviewDetailPage() {
     const [failed, setFailed] = useState(false)
 
     useEffect(() => {
-        fetch(`${import.meta.env.VITE_API_BASE_URL}/api/reviews/${id}`)
+        fetch(`/api/reviews/${id}`)
             .then(response => {
                 if (!response.ok) throw new Error(`API returned ${response.status}`)
                 return response.json()

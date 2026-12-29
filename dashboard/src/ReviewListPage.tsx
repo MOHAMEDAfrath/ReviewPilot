@@ -17,7 +17,7 @@ export function ReviewListPage() {
   }
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_BASE_URL}/api/reviews`)
+    fetch('/api/reviews')
       .then(response => {
         if (!response.ok) throw new Error(`API returned ${response.status}`)
         return response.json()
