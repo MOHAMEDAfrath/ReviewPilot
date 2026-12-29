@@ -64,7 +64,7 @@ public class SignInTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         using var callback = await SignInAsync(client);
 
-        Assert.Equal("/", callback.Headers.Location!.OriginalString);
+        Assert.Equal("/reviews", callback.Headers.Location!.OriginalString);
         var cookie = callback.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("reviewpilot=")).ToLowerInvariant();
         Assert.Contains("httponly", cookie);
         Assert.Contains("secure", cookie);

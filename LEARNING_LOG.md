@@ -775,3 +775,16 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
 
 ### Mistakes
 - Called `/api/auth/login` (starts a sign-in) instead of `/api/me` (asks who is signed in).
+
+## 2026-12-29 - Week 4: login page and logo
+
+### Concepts
+- **Lifting state up:** the top bar and the login page both need to know who is signed in, so
+  `App` asks once (`useMe`) and passes the answer down as props. Angular: a shared service.
+- **`<Navigate>`** sends people to another page while React is drawing.
+- **`&&` in JSX:** show this only if everything before it is true.
+- **Don't wait when you don't have to:** the login page shows at once, even if the API is asleep.
+- **Many failing tests often have one cause.** Read the TypeScript error first.
+
+### Mistakes
+- Left a `____` in `App.tsx`: 15 tests failed, because `App` could not be drawn at all.

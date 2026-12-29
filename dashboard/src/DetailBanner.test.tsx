@@ -23,7 +23,7 @@ test('shows the pull request, the summary and the links', () => {
   expect(screen.getByRole('heading', { name: 'test-owner/test-repo #42' })).toBeInTheDocument()
   expect(screen.getByText(/^Reviewed Saturday 26 December at /)).toBeInTheDocument()
   expect(screen.getByText('Adds a test class.')).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'All reviews' })).toHaveAttribute('href', '/')
+  expect(screen.getByRole('link', { name: 'All reviews' })).toHaveAttribute('href', '/reviews')
   expect(screen.getByRole('link', { name: 'Open on GitHub' })).toHaveAttribute('href', review.pullRequestUrl)
 })
 

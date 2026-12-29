@@ -11,10 +11,10 @@ public static class SignInEndpoints
 {
     public static void MapSignIn(this IEndpointRouteBuilder app)
     {
-        // Challenge = "please prove who you are": sends the browser to GitHub, then back to "/".
+        // Challenge = "please prove who you are": sends the browser to GitHub, then back to their reviews.
         // GET /api/auth/callback is handled by AddOAuth.
         app.MapGet("/api/auth/login", () => TypedResults.Challenge(
-            new AuthenticationProperties { RedirectUri = "/" }, [SignInSetup.GitHubScheme]));
+            new AuthenticationProperties { RedirectUri = "/reviews" }, [SignInSetup.GitHubScheme]));
 
         // POST, so that a link or an image on another site can't sign people out.
         app.MapPost("/api/auth/logout", async (HttpContext context) =>

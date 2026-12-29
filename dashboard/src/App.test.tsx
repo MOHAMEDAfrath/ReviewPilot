@@ -29,7 +29,7 @@ function renderAt(url: string) {
 test('shows the reviews returned by the API', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => Response.json(page)))
 
-  renderAt('/')
+  renderAt('/reviews')
 
   expect(screen.getByRole('heading', { name: 'ReviewPilot' })).toBeInTheDocument()
   // findBy waits for the row, because it only appears after the fetch finishes.
@@ -40,7 +40,7 @@ test('shows a loading message until the API answers', () => {
   // A promise that never finishes: the API hasn't answered yet.
   vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
 
-  renderAt('/')
+  renderAt('/reviews')
 
   expect(screen.getByText('Loading reviews…')).toBeInTheDocument()
   expect(screen.queryByText('No reviews yet')).not.toBeInTheDocument()
@@ -49,7 +49,7 @@ test('shows a loading message until the API answers', () => {
 test('explains a slow start on the list page', () => {
   vi.useFakeTimers()
   vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
-  renderAt('/')
+  renderAt('/reviews')
 
   act(() => { vi.advanceTimersByTime(5000) })
 
@@ -59,7 +59,7 @@ test('explains a slow start on the list page', () => {
 test('says so when there are no reviews', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ ...page, items: [], totalCount: 0 })))
 
-  renderAt('/')
+  renderAt('/reviews')
 
   expect(await screen.findByText('No reviews yet')).toBeInTheDocument()
   expect(screen.queryByText('Loading reviews…')).not.toBeInTheDocument()
@@ -71,7 +71,7 @@ test.each([
 ])('shows an error when the API %s', async (_, fakeFetch) => {
   vi.stubGlobal('fetch', vi.fn(fakeFetch))
 
-  renderAt('/')
+  renderAt('/reviews')
 
   expect(await screen.findByText('Reviews could not be loaded')).toBeInTheDocument()
   expect(screen.queryByText('No reviews yet')).not.toBeInTheDocument()
@@ -87,7 +87,7 @@ test('tries again when the button is clicked', async () => {
     return Response.json(page)                                  // awake the second time
   })
   vi.stubGlobal('fetch', fakeFetch)
-  renderAt('/')
+  renderAt('/reviews')
 
   fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
 
@@ -102,7 +102,7 @@ test('shows who is signed in at the top of the page', async () => {
   vi.stubGlobal('fetch', vi.fn(async (url: string) =>
     Response.json(url === '/api/me' ? { login: 'octocat' } : page)))
 
-  renderAt('/')
+  renderAt('/reviews')
 
   expect(await screen.findByText('octocat')).toBeInTheDocument()
 })
@@ -128,7 +128,7 @@ test('opens a review from the list', async () => {
   const fakeFetch = vi.fn(async (url: string) =>
     Response.json(url.endsWith('/api/reviews/7') ? detail : page))
   vi.stubGlobal('fetch', fakeFetch)
-  renderAt('/')
+  renderAt('/reviews')
 
   fireEvent.click(await screen.findByRole('link', { name: 'test-owner/test-repo #42' }))
 
@@ -186,4 +186,52 @@ test('does not say "no problems" when findings have no comments', async () => {
 
   expect(await screen.findByText('Problems were found, but no comments were written')).toBeInTheDocument()
   expect(screen.queryByText('No problems found')).not.toBeInTheDocument()
+})
+
+test('starts on the login page when nobody is signed in', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 401 })))
+
+  renderAt('/')
+
+  expect(await screen.findByRole('link', { name: 'See the demo' })).toBeInTheDocument()
+  // One sign-in link, not a second one in the top bar.
+  expect(screen.getAllByRole('link', { name: 'Sign in with GitHub' })).toHaveLength(1)
+})
+
+test('shows the login page at once, even when the API is asleep', () => {
+  vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+
+  renderAt('/')
+
+  expect(screen.getByRole('link', { name: 'Sign in with GitHub' })).toBeInTheDocument()
+})
+
+test('goes straight to the reviews when already signed in', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+    Response.json(url === '/api/me' ? { login: 'octocat' } : page)))
+
+  renderAt('/')
+
+  expect(await screen.findByText('test-owner/test-repo #42')).toBeInTheDocument()
+  expect(screen.getByText('octocat')).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'See the demo' })).not.toBeInTheDocument()
+})
+
+test('tells visitors that the reviews are a demo', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+    url === '/api/me' ? new Response(null, { status: 401 }) : Response.json(page)))
+
+  renderAt('/reviews')
+
+  expect(await screen.findByText(/This is a demo/)).toBeInTheDocument()
+})
+
+test('does not call your own reviews a demo', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+    Response.json(url === '/api/me' ? { login: 'octocat' } : page)))
+
+  renderAt('/reviews')
+
+  expect(await screen.findByText('octocat')).toBeInTheDocument()
+  expect(screen.queryByText(/This is a demo/)).not.toBeInTheDocument()
 })

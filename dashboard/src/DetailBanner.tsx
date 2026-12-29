@@ -10,7 +10,7 @@ export function DetailBanner({ review }: { review: ReviewDetail }) {
 
   return (
     <section className="banner">
-      <Link to="/">All reviews</Link>
+      <Link to="/reviews">All reviews</Link>
       <div className="banner-top">
         <div>
           <h2>{review.owner}/{review.repo} #{review.pullRequestNumber}</h2>

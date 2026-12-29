@@ -38,7 +38,7 @@ export function sampleApi(): Plugin {
         if (!request.url?.startsWith('/api/')) return next()
         if (request.url === '/api/auth/login') {
           signedIn = true
-          response.writeHead(302, { Location: '/' })
+          response.writeHead(302, { Location: '/reviews' })
           return response.end()
         }
         if (request.url === '/api/auth/logout') {

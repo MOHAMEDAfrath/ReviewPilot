@@ -8,7 +8,7 @@ one-click fix where a single line is enough.
 
 I built it to learn how to use an LLM in a product without having to trust everything it says.
 
-- **Dashboard:** [live list of reviews](https://reviewpilot-dashboard.afrathismath.workers.dev/)
+- **Live demo:** [the dashboard, no sign-in needed](https://reviewpilot-dashboard.afrathismath.workers.dev/reviews)
 - **See a real review:** [pull request #11 on the test repo](https://github.com/MOHAMEDAfrath/reviewpilot-test/pull/11)
 - **Install it on your repo:** [GitHub App page](https://github.com/apps/reviewpilot-afrath/installations/new)
 

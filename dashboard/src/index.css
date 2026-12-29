@@ -85,6 +85,49 @@ th {
   font-weight: 600;
 }
 
+.top-bar h1 a {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+}
+
+/* As high as the text around it. */
+.logo {
+  height: 1.25rem;
+}
+
+/* The first page people see. */
+.login {
+  padding: clamp(2rem, 10vh, 7rem) 0;
+}
+
+.login .logo {
+  height: 4rem;
+}
+
+.login h2 {
+  max-width: 15ch;
+  margin: 1.5rem 0 0;
+  font-size: clamp(2.25rem, 7vw, 4rem);
+  line-height: 1.05;
+}
+
+.login p {
+  max-width: 34rem;
+  margin: 1.25rem 0 0;
+  color: var(--muted);
+  font-size: 1.25rem;
+}
+
+.login-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+  margin-top: 2.25rem;
+}
+
 /* Sign in and install, together on the right of the dark bar. */
 .top-bar-actions,
 .signed-in {
@@ -99,6 +142,11 @@ th {
   margin: 0;
   padding: 0.75rem max(1.25rem, calc((100% - 75rem) / 2));
   background: #ffe1d6;
+}
+
+.notice.demo {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
 }
 
 /* A button that looks like a link. */
