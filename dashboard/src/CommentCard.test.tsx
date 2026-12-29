@@ -18,10 +18,13 @@ test('shows the rule, place, explanation and suggested fix', () => {
   expect(screen.getByText('src/OrderService.cs:58')).toBeInTheDocument()
   expect(screen.getByText('throw ex; loses the original stack trace.')).toBeInTheDocument()
   expect(screen.getByText('throw;')).toBeInTheDocument()
+  expect(screen.getByText('Replace line 58 with')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument()
 })
 
 test('shows no code block when there is no suggestion', () => {
   const { container } = render(<CommentCard comment={{ ...comment, suggestion: null }} />)
 
   expect(container.querySelector('pre')).toBeNull()
+  expect(screen.queryByRole('button')).not.toBeInTheDocument()
 })

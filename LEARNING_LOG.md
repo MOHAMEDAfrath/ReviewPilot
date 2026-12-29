@@ -670,3 +670,18 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
 - `setTimeout(..., 5)` waits 5 milliseconds, not 5 seconds. It needs 5000.
 - Left `____` in the code: the page crashed when it tried to show the error.
 - Wrote the component but forgot to use it in the page. Its own tests couldn't notice.
+
+## 2026-12-29 - Week 4: copy button
+
+### Concepts
+- **Clipboard:** `await navigator.clipboard.writeText(text)`. Say "Copied!" only after it
+  has worked.
+- **An effect that waits for something:** `if (!copied) return` with `[copied]` starts the
+  timer only after a copy.
+- **Name state as a yes/no question:** "should it say Copied! now?" makes `true` and
+  `false` easier to get right.
+- **Setting state to the value it already has** changes nothing, so React doesn't redraw.
+
+### Mistakes
+- Swapped `true` and `false`, so the button never changed.
+- Wrote the component before using it in `CommentCard`, like `LoadingMessage`.

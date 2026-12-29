@@ -125,13 +125,47 @@ th {
   border-radius: 4px;
 }
 
-.comment pre {
-  padding: 1rem 1.25rem;
-  overflow-x: auto;
+/* The dark box with the suggested fix: a small bar, then the code. */
+.fix {
   color: #edeef0;
-  font: 0.875rem/1.6 'Geist Mono', ui-monospace, Consolas, monospace;
   background: #141517;
   border-radius: 8px;
+}
+
+.fix-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem 0 1.25rem;
+  color: #a3a8b0;
+  font-size: 0.875rem;
+}
+
+.copy-button {
+  padding: 0.35rem 0.6rem;
+  color: #edeef0;
+  font: inherit;
+  font-weight: 500;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.copy-button:hover {
+  background: #2a2c30;
+}
+
+.copy-button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+.comment pre {
+  margin: 0;
+  padding: 0.5rem 1.25rem 1rem;
+  overflow-x: auto;
+  font: 0.875rem/1.6 'Geist Mono', ui-monospace, Consolas, monospace;
 }
 
 .comment code {

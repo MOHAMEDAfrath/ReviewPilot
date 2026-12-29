@@ -101,5 +101,6 @@ Later weeks: Week 4 polish, README, demo video, and:
 - [ ] Sign in with GitHub; each user sees only their own reviews. Keep
       a public demo view, so employers can look without signing in.
 - [x] "Try again" button and a "server is waking up" message on the list page
-- [ ] Rest of the dashboard design: list grouped by day, detail page banner, findings sidebar, copy
-      button; also paging
+- [x] Copy button on suggested fixes
+- [ ] Rest of the dashboard design: list grouped by day, detail page banner, findings sidebar;
+      also paging
