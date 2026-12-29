@@ -1,6 +1,7 @@
 import type { CommentDto } from './api/types'
 import { CopyButton } from './CopyButton'
 import { findingId } from './findingId'
+import { SeverityLabel } from './SeverityLabel'
 
 export function CommentCard({ comment }: { comment: CommentDto }) {
   return (
@@ -8,6 +9,7 @@ export function CommentCard({ comment }: { comment: CommentDto }) {
       <header>
         <h3>{comment.ruleId}</h3>
         <code>{comment.path}:{comment.line}</code>
+        <SeverityLabel severity={comment.severity} />
       </header>
       <p>{comment.body}</p>
       {comment.suggestion && (

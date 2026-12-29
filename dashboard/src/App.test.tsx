@@ -154,10 +154,10 @@ test('shows a loading message until the review arrives', () => {
 
 test('shows every comment of a review', async () => {
   const comments = [
-    { path: 'src/A.cs', line: 5, ruleId: 'CA2200', body: 'First problem.', suggestion: 'throw;' },
-    { path: 'src/B.cs', line: 9, ruleId: 'RP0001', body: 'Second problem.', suggestion: null },
+    { path: 'src/A.cs', line: 5, ruleId: 'CA2200', severity: 'Medium', body: 'First problem.', suggestion: 'throw;' },
+    { path: 'src/B.cs', line: 9, ruleId: 'RP0001', severity: 'High', body: 'Second problem.', suggestion: null },
   ]
-  const findings = comments.map(c => ({ path: c.path, line: c.line, ruleId: c.ruleId, message: 'm' }))
+  const findings = comments.map(c => ({ path: c.path, line: c.line, ruleId: c.ruleId, severity: c.severity, message: 'm' }))
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ ...detail, findings, comments })))
 
   renderAt('/reviews/7')
@@ -165,7 +165,7 @@ test('shows every comment of a review', async () => {
   expect(await screen.findByText('First problem.')).toBeInTheDocument()
   expect(screen.getByText('Second problem.')).toBeInTheDocument()
   // The findings list is on the page, and the link leads to a comment that exists.
-  const href = screen.getByRole('link', { name: 'Line 9 RP0001' }).getAttribute('href')!
+  const href = screen.getByRole('link', { name: 'Line 9 RP0001 High' }).getAttribute('href')!
   expect(document.getElementById(decodeURIComponent(href.slice(1)))).toHaveTextContent('Second problem.')
   expect(screen.queryByText('No problems found')).not.toBeInTheDocument()
 })
@@ -179,7 +179,7 @@ test('says so when a review has no findings', async () => {
 })
 
 test('does not say "no problems" when findings have no comments', async () => {
-  const findings = [{ path: 'src/A.cs', line: 5, ruleId: 'CA2200', message: 'm' }]
+  const findings = [{ path: 'src/A.cs', line: 5, ruleId: 'CA2200', severity: 'Medium', message: 'm' }]
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ ...detail, findings })))
 
   renderAt('/reviews/7')

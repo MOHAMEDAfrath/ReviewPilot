@@ -11,10 +11,10 @@ const review: ReviewDetail = {
   createdAt: new Date(2026, 11, 26, 14, 5).toISOString(), summary: 'Adds a test class.',
   inputTokens: 1840, outputTokens: 2412, durationMs: 4100,
   findings: [
-    { path: 'a.cs', line: 1, ruleId: 'CA2200', message: 'm' },
-    { path: 'a.cs', line: 2, ruleId: 'CA2200', message: 'm' },
+    { path: 'a.cs', line: 1, ruleId: 'CA2200', severity: 'Medium', message: 'm' },
+    { path: 'a.cs', line: 2, ruleId: 'CA2200', severity: 'Medium', message: 'm' },
   ],
-  comments: [{ path: 'a.cs', line: 1, ruleId: 'CA2200', body: 'b', suggestion: null }],
+  comments: [{ path: 'a.cs', line: 1, ruleId: 'CA2200', severity: 'Medium', body: 'b', suggestion: null }],
 }
 
 test('shows the pull request, the summary and the links', () => {

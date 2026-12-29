@@ -1,26 +1,30 @@
 // Made-up reviews for working on the design. Only the dev server uses this
 // file (see sampleApi.ts); it is never part of the built app.
-import type { CommentDto, ReviewDetail } from '../src/api/types.ts'
+import type { CommentDto, ReviewDetail, Severity } from '../src/api/types.ts'
 
-type Rule = { message: string; body: string; suggestion: string | null }
+type Rule = { severity: Severity; message: string; body: string; suggestion: string | null }
 
 const rules: Record<string, Rule> = {
   CA2200: {
+    severity: 'Medium',
     message: 'Re-throwing caught exception changes stack information',
     body: '"throw ex;" makes the log point at this line instead of where the failure happened. A bare "throw;" keeps the original trace.',
     suggestion: 'throw;',
   },
   CA2016: {
+    severity: 'Medium',
     message: "Forward the 'cancellationToken' parameter to the method",
     body: 'If the caller disconnects, this query keeps running for nobody. Pass the token on so the database can stop early.',
     suggestion: 'return await _db.Orders\n    .FirstOrDefaultAsync(o => o.Id == id, cancellationToken);',
   },
   CA1854: {
+    severity: 'Low',
     message: "Prefer 'TryGetValue' over a 'ContainsKey' check",
     body: 'This looks the key up twice. TryGetValue does it once.',
     suggestion: 'if (_prices.TryGetValue(sku, out var price))',
   },
   RP0001: {
+    severity: 'High',
     message: 'Empty catch block hides failures',
     body: 'A failed save looks like a success here, and nothing is logged. Decide whether the caller should know, then log the error or let it through.',
     suggestion: null,
@@ -37,7 +41,7 @@ function review(
 ): ReviewDetail {
   const id = nextId++
   const comments: CommentDto[] = places.map(([ruleId, path, line]) => (
-    { path, line, ruleId, body: rules[ruleId].body, suggestion: rules[ruleId].suggestion }))
+    { path, line, ruleId, severity: rules[ruleId].severity, body: rules[ruleId].body, suggestion: rules[ruleId].suggestion }))
   return {
     id, owner: 'octo', repo, pullRequestNumber,
     pullRequestUrl: `https://github.com/octo/${repo}/pull/${pullRequestNumber}`,
@@ -45,7 +49,7 @@ function review(
     model: 'gemini-3.5-flash-lite', promptVersion: '3c54ba4b', createdAt, summary,
     inputTokens: 1000 + places.length * 280, outputTokens: 40 + places.length * 124, durationMs,
     findings: places.map(([ruleId, path, line]) => (
-      { path, line, ruleId, message: rules[ruleId].message })),
+      { path, line, ruleId, severity: rules[ruleId].severity, message: rules[ruleId].message })),
     // The last few findings can be left without a comment, as when Gemini misses one.
     comments: comments.slice(0, comments.length - uncommented),
   }

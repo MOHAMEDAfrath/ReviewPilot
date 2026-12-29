@@ -446,9 +446,10 @@ tbody tr:not(.day):hover {
 }
 
 .finding {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 4.75rem; /* line, rule, severity */
   align-items: baseline;
-  justify-content: space-between;
+  gap: 0.5rem;
   padding: 0.45rem 0.75rem;
   text-decoration: none;
   border-radius: 6px;
@@ -461,6 +462,41 @@ a.finding:hover {
 .finding code {
   color: var(--muted);
   font: 0.8125rem var(--mono);
+}
+
+/* How serious a finding is. The class is the same word as in the JSON. */
+.severity {
+  justify-self: end;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  border-radius: 99px;
+}
+
+.severity.Critical {
+  color: #fff;
+  background: #b3261e;
+}
+
+.severity.High {
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+}
+
+.severity.Medium {
+  color: #7a5200;
+  background: #fff1cc;
+}
+
+.severity.Low {
+  color: var(--muted);
+  background: var(--panel);
+}
+
+/* On the right of a comment's header. */
+.comment header .severity {
+  margin-left: auto;
 }
 
 /* One review comment. */

@@ -1,5 +1,6 @@
 import type { CommentDto, FindingDto } from './api/types'
 import { findingId } from './findingId'
+import { SeverityLabel } from './SeverityLabel'
 
 export function FindingsList({ findings, comments }: { findings: FindingDto[]; comments: CommentDto[] }) {
   const files = [...new Set(findings.map(f => f.path))]
@@ -16,7 +17,8 @@ export function FindingsList({ findings, comments }: { findings: FindingDto[]; c
           <ul>
             {findings.filter(f => f.path === path).map(f => {
               const id = findingId(f)
-              const text = <><span>Line {f.line}</span> <code>{f.ruleId}</code></>
+              const text = <><span>Line {f.line}</span> <code>{f.ruleId}</code>{' '}
+                <SeverityLabel severity={f.severity} /></>
               return (
                 <li key={id}>
                   {commented.has(id)

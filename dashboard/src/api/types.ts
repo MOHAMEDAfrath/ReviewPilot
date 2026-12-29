@@ -31,10 +31,14 @@ export type ReviewPage = {
   totalCount: number
 }
 
+/** How serious a finding is. The API sends the C# enum's name as text. */
+export type Severity = 'Low' | 'Medium' | 'High' | 'Critical'
+
 export type FindingDto = {
   path: string
   line: number
   ruleId: string
+  severity: Severity
   message: string
 }
 
@@ -42,6 +46,7 @@ export type CommentDto = {
   path: string
   line: number
   ruleId: string
+  severity: Severity
   body: string
   suggestion: string | null
 }
