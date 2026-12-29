@@ -20,7 +20,7 @@ flowchart LR
     API -->|202, then a queue| Worker[Background worker]
     Worker --> Roslyn[Roslyn analyzers<br/>find the issues]
     Roslyn --> Gemini[Gemini<br/>explains them]
-    Gemini --> Check[Validator<br/>drops anything Roslyn<br/>didn't find]
+    Gemini --> Check[Validator<br/>drops comments Roslyn can't<br/>confirm and fixes that fail]
     Check --> Review[Review on GitHub]
     Check --> DB[(PostgreSQL)]
     DB --> Dashboard[React dashboard]
@@ -30,35 +30,31 @@ flowchart LR
 finding (same file, line and rule), or it is thrown away before it reaches GitHub. So the
 model can word something badly, but it can't add a comment about an issue Roslyn didn't report.
 
-It checks 27 rules: 24 built-in .NET ones and three custom ones. Each rule has a fixed severity,
+It checks 92 rules: 68 built-in .NET ones (CA), 11 compiler warnings (CS) and 13 of my own (RP). Each rule has a fixed severity,
 set in the code and not by the AI, so the same problem always gets the same level.
 
-| Severity | Rule | Finds |
+| Severity | Finds | Rules |
 |---|---|---|
-| Critical | RP0003 (custom) | a password, API key or other secret written in the code |
-| Critical | CA2100 | SQL built from text, which allows SQL injection |
-| Critical | CA5351 | broken cryptography, such as MD5 |
-| High | RP0001 (custom) | an empty `catch` block |
-| High | RP0002 (custom) | an `async void` method that isn't an event handler |
-| High | CA5350 | weak cryptography, such as SHA1 |
-| High | CA2013, CA2021, CA2242 | code that can't work, such as comparing with `NaN` or an impossible cast |
-| High | CA2241 | `string.Format` with a missing value |
-| High | CA2012, CA2247 | a `ValueTask` awaited twice, or the wrong `TaskCompletionSource` option |
-| High | CA2022 | a `Stream.Read` that may return only part of the data |
-| High | CA2014 | `stackalloc` in a loop |
-| Medium | CA2200 | `throw ex;`, which loses the stack trace |
-| Medium | CA2016 | a `CancellationToken` that isn't passed on |
-| Medium | CA1849 | a blocking call in an async method |
-| Medium | CA1806 | a result that is ignored |
-| Medium | CA1001 | a disposable field in a class that is never disposed |
-| Medium | CA2017 | a logging template that doesn't match its values |
-| Medium | CA2219 | throwing inside `finally` |
-| Medium | CA2245 | a property assigned to itself |
-| Low | CA1854 | `ContainsKey` followed by a second lookup |
-| Low | CA1869 | new JSON options on every call |
-| Low | CA2201 | throwing a general type such as `Exception` |
-| Low | CA2208 | a wrong parameter name in an `ArgumentException` |
-| Low | CA2254 | a logging template that isn't a constant |
+| Critical | SQL injection, in ADO.NET, EF Core and Dapper | CA2100, RP0009 |
+| Critical | passwords, API keys and encryption keys in the code | RP0003, CA5390 |
+| Critical | unsafe deserialization, which lets attackers run code | CA2300, RP0013 |
+| Critical | certificate or token checks that always pass | RP0010, CA5405 |
+| Critical | broken cryptography, unsafe zip extraction, programs started with user input | CA5351, CA5389, CA3006 |
+| High | lost errors: an empty `catch`, `async void`, a missing `await` | RP0001, RP0002, RP0004, CS4014 |
+| High | a possible null reference, such as `FirstOrDefault().Name` | RP0006 |
+| High | wrong calculations and comparisons, such as `double x = 1 / 2` or `if (a = b)` | RP0007, CA2013, CA2018, CA2242, CS0472, CS0642, CS0652, CS0665, CS1718 |
+| High | threading mistakes, such as a static `Dictionary` changed without a lock | RP0012, CA2012, CA2019, CA2025, CA2259 |
+| High | secrets in the log | RP0008 |
+| High | weak cryptography, old TLS versions and switched-off security checks | CA5350, CA5358, CA5364, CA5379, CA5380, CA5387, CA5397, CA5404, CA2350 |
+| High | calls that always fail or return less than expected | CA2011, CA2014, CA2021, CA2022, CA2241, CA2247, CA2248, CA2261, CS0251 |
+| Medium | objects that are never disposed | CA1001, CA2000, CA2213, CA2215 |
+| Medium | blocking or uncancellable async code | RP0005, CA1849, CA2016, CA2024, CA2027 |
+| Medium | lost stack traces and misplaced exceptions | CA2200, CA2219, CA1065 |
+| Medium | cookies sent without HTTPS | RP0011 |
+| Medium | code that does nothing or not what it says | CA1069, CA1806, CA1851, CA2002, CA2214, CA2244, CA2245, CA2246, CA2264, CA2265, CS0162, CS0659, CS1717, CS8509 |
+| Medium | logging templates that don't match their values | CA2017, CA2023 |
+| Low | slow or unnecessary work, such as `Count() > 0` | CA1827, CA1828, CA1829, CA1841, CA1853, CA1854, CA1864, CA1868, CA1869, CA1871, CA2028 |
+| Low | unclear exceptions and logging | CA2201, CA2208, CA2254 |
 
 ## Measuring the AI
 
@@ -67,10 +63,14 @@ runner sends each one through Roslyn and Gemini, and code (not another model) do
 
 | Check on the prompt in use | Score |
 |---|---|
-| Planted bugs found by Roslyn | 15/15 |
-| Every finding explained, with the exact file, line and rule | 15/15 |
-| Suggested fix makes the finding go away when Roslyn runs again | 10/10 |
-| Comment is short and in its own words | 15/15 |
+| Planted bugs found by Roslyn | 21/21 |
+| Every finding explained, with the exact file, line and rule | 21/21 |
+| Suggested fix makes the finding go away when Roslyn runs again | 14/15 |
+| Comment is short and in its own words | 21/21 |
+
+**The app runs the same check on every fix before posting it.** In the one failing case Gemini wrote
+a correct line for the wrong place, which would have broken the code. The app posts that comment
+without the fix.
 
 **One feature I built, measured and left out:** letting Gemini add design suggestions of its own.
 In the last two test runs it caught one of two planted design problems, most of its extra
@@ -91,6 +91,8 @@ branch, and the results are in [LEARNING_LOG.md](LEARNING_LOG.md).
 ## Good to know before you install it
 
 - It reviews C# files when a pull request is **opened**, not on later pushes.
+- A review has at most 20 comments, and the most serious findings are kept.
+- It sees only the changed files, so it can miss problems that depend on the rest of the project.
 - Each account gets 10 reviews a day, and there are 50 a day for everyone together.
 - It runs on free hosting that sleeps when idle, so the first pull request after a quiet period gets its review a little later. When the app wakes up, it asks GitHub to resend any webhook it missed, and it never reviews the same pull request twice.
 - Sign in to the dashboard with GitHub to see the reviews of your own repos. Repos that belong to an organisation are reviewed too, but don't show in the dashboard yet.

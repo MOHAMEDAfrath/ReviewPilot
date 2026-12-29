@@ -117,5 +117,8 @@ Later weeks: Week 4 polish, README, demo video, and:
 - [x] Severity for each finding (`RuleSeverity`: a fixed table per rule, not chosen by Gemini);
       shown in GitHub comments and on the review page. A new rule needs a level, and the README table too
 - [x] RP0003, hardcoded secrets: 27 rules now. Skips test files; false alarms checked on real repos
-- [ ] RP0004, a local disposable without `using`
+- [x] 92 rules: 68 CA (`NetAnalyzerRules`), 11 compiler warnings (`CompilerRules`), 13 own (RP0001-RP0013).
+      `RoslynReviewer` adds the usual implicit usings, or many rules find nothing in modern projects.
+      A review keeps the 20 most serious findings (`PullRequestHandler.MaxFindings`)
+- [x] `SuggestionChecker`: Roslyn tries every fix before it is posted; the eval uses the same check
 - [ ] Paging on the review list

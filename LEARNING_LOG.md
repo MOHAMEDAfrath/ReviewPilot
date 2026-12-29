@@ -884,3 +884,28 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
   Gemini gave no made-up fix and didn't repeat the password (one case, one run).
 
 Claude wrote this rule.
+
+## 2026-12-29 - Week 4: 92 rules and checked fixes
+
+### Concepts
+- **Implicit usings:** modern projects don't write `using System;`, and we see only the changed
+  files, so Roslyn didn't know `Task` or `Exception`. Many rules, even `throw ex;`, found nothing.
+  The analysis now adds those lines itself. My tests had missed it, because they all had `using`.
+- **Measure before adding:** every .NET rule ran on real code. Noisy ones stayed out (CA5394: every
+  `Random`). The final 92 rules gave 56 findings in 1,756 files.
+- **Compiler warnings are rules too:** CS4014 (missing `await`) or CS0665 (`if (a = b)`).
+- **A base class** (`CustomRule`) holds what every rule needs, so each rule is only its own check.
+- **A limit of 20:** too many comments hide the important ones.
+- **Verify the AI's output:** Gemini's fix goes into the file, and Roslyn runs again. A fix that
+  breaks the syntax or doesn't help is dropped, and the comment stays.
+- **One check, used twice:** the app and the eval share `SuggestionChecker`.
+
+### Eval
+- 23 cases: 21/21 found, 21/21 explained, 14/15 fixes, 21/21 short. The failing fix was a correct
+  line in the wrong place (RP0012). The score is for Gemini's own answer, before the app's check.
+
+### Limits
+- Wrong names in a fix aren't caught: they could be in a file we don't see.
+- Not covered: missing authorization, missing tests, wrong business logic.
+
+Claude wrote these rules.
