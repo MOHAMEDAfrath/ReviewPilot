@@ -788,3 +788,16 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
 
 ### Mistakes
 - Left a `____` in `App.tsx`: 15 tests failed, because `App` could not be drawn at all.
+
+## 2026-12-29 - Week 4: new design
+
+### Concepts
+- **`children`:** whatever is between a component's tags, like `<ng-content>` in Angular.
+- **Reuse small pieces:** `Fact` shows the review's details and now the list page's numbers.
+- **Fonts must be loaded:** naming Geist in the CSS did nothing until the font was in the project.
+- **Show the product:** the login page has a real example of a comment and its fix.
+- **The eval numbers on the login page are typed in:** update them when the scorecard changes.
+
+### Mistakes
+- Used `totalFindings` for "Reviews" instead of `reviews.length`. The page still looked fine;
+  only the test showed it was wrong.

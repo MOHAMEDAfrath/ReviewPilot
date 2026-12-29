@@ -9,17 +9,17 @@ export function DetailBanner({ review }: { review: ReviewDetail }) {
   const tokens = `${review.inputTokens.toLocaleString()} / ${review.outputTokens.toLocaleString()}`
 
   return (
-    <section className="banner">
-      <Link to="/reviews">All reviews</Link>
+    <section className="review-top">
+      <Link className="back" to="/reviews">All reviews</Link>
       <div className="banner-top">
         <div>
-          <h2>{review.owner}/{review.repo} #{review.pullRequestNumber}</h2>
-          <p>Reviewed {dayName(review.createdAt)} at {time}</p>
+          <h1>{review.owner}/{review.repo} <span>#{review.pullRequestNumber}</span></h1>
+          <p className="muted">Reviewed {dayName(review.createdAt)} at {time}</p>
         </div>
         <a className="button" href={review.pullRequestUrl}>Open on GitHub</a>
       </div>
       <p className="summary">{review.summary}</p>
-      <dl className="facts">
+      <dl className="facts card">
         <Fact label="Findings" value={review.findings.length} />
         <Fact label="Comments" value={review.comments.length} />
         <Fact label="Commit" value={review.headSha.slice(0, 7)} />

@@ -4,9 +4,11 @@ import { findingId } from './findingId'
 
 export function CommentCard({ comment }: { comment: CommentDto }) {
   return (
-    <article className="comment" id={findingId(comment)}>
-      <h3>{comment.ruleId}</h3>
-      <p>{comment.path}:{comment.line}</p>
+    <article className="comment card" id={findingId(comment)}>
+      <header>
+        <h3>{comment.ruleId}</h3>
+        <code>{comment.path}:{comment.line}</code>
+      </header>
       <p>{comment.body}</p>
       {comment.suggestion && (
         <div className="fix">

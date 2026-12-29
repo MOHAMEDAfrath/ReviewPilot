@@ -102,6 +102,8 @@ Later weeks: Week 4 polish, README, demo video, and:
       the repo owner is their GitHub username). Visitors see the demo owner's reviews. A
       Cloudflare Worker passes /api to Render, so there is one address and no CORS. No users
       table; the GitHub token is used once and not kept.
+- [x] Redesign of all three pages (Geist font, white cards on grey, dark top). The pictures in
+      `dashboard/design/` show the old look: follow the live pages instead.
 - [x] Login page at `/` (the list is at `/reviews`), logo, "This is a demo" message
 - [x] "Try again" button and a "server is waking up" message on the list page
 - [x] Copy button on suggested fixes

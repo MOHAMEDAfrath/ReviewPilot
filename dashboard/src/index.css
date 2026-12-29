@@ -1,15 +1,20 @@
-/* Colours and sizes come from design/*.svg. */
 :root {
   --ink: #111214;
   --muted: #565a61;
-  --line: #b9bcc2;
+  --line: #e0e2e6;
+  --page: #f5f6f7;
   --panel: #e9eaec;
   --accent: #ff4f00;
+  --accent-soft: #ffe9e0; /* behind text in --accent-ink */
+  --accent-ink: #a63400;
+  --mono: 'Geist Mono Variable', ui-monospace, Consolas, monospace;
+  /* Space at the sides: the contents are at most 72rem wide, in the middle. */
+  --edge: max(1.25rem, calc((100vw - 72rem) / 2));
 
-  font-family: Geist, system-ui, sans-serif;
-  line-height: 1.55;
+  font-family: 'Geist Variable', system-ui, sans-serif;
+  line-height: 1.5;
   color: var(--ink);
-  background: #fff;
+  background: var(--page);
   color-scheme: light;
 }
 
@@ -18,9 +23,12 @@ body {
 }
 
 main {
-  max-width: 75rem;
-  margin: 0 auto;
-  padding: 2rem 1.25rem;
+  padding: 2rem var(--edge);
+}
+
+/* The login page's sections go to the edges of the window. */
+main.full {
+  padding: 0;
 }
 
 a {
@@ -39,31 +47,164 @@ h2 {
   overflow-wrap: anywhere;
 }
 
+h1 {
+  margin: 0.5rem 0 1.5rem;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+/* A white box on the grey page. */
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+/* The review list. */
 table {
   width: 100%;
-  border-collapse: collapse;
+  margin-top: 1.5rem;
+  overflow: hidden; /* keeps the round corners */
+  border-collapse: separate; /* a collapsed border can't have round corners */
+  border-spacing: 0;
 }
 
 th,
 td {
-  padding: 0.75rem 0.5rem;
+  padding: 0.9rem 1.5rem;
   text-align: left;
-  border-bottom: 1px solid var(--line);
+  border-top: 1px solid var(--line);
 }
 
-th {
+thead th {
+  padding-block: 0.7rem;
+  color: var(--muted);
   font-size: 0.875rem;
   font-weight: 400;
+  border-top: 0;
+}
+
+td {
   color: var(--muted);
+}
+
+/* The link covers its whole row, so you can click anywhere on it. */
+tbody tr {
+  position: relative;
+}
+
+td a {
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+td a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+td a span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+tbody tr:not(.day):hover {
+  background: #fafbfb;
 }
 
 /* The day above its reviews in the list. */
 .day th {
-  padding: 0.6rem 0.5rem;
-  color: var(--ink);
+  padding-block: 0.6rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  background: #f4f5f6;
-  border-bottom: 0;
+  background: #fafbfb;
+}
+
+/* How many findings a review has. */
+.label {
+  padding: 0.15rem 0.65rem;
+  color: var(--accent-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  background: var(--accent-soft);
+  border-radius: 99px;
+}
+
+.label.clean {
+  color: #17693f;
+  background: #e2f6ea;
+}
+
+@media (max-width: 40rem) {
+  /* Small screens: only the pull request and its findings. */
+  .card th:nth-child(n + 3),
+  .card td:nth-child(n + 3) {
+    display: none;
+  }
+
+  th,
+  td {
+    padding-inline: 1rem;
+  }
+}
+
+/* The key numbers, with the chart next to them. */
+.overview {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+}
+
+.overview > * {
+  padding: 1.5rem;
+}
+
+.overview h2 {
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.stats {
+  display: grid;
+  align-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  border-right: 1px solid var(--line);
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 56rem) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stats {
+    grid-template-columns: repeat(3, auto);
+    align-items: end;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
 }
 
 /* The dark bar at the top of every page. */
@@ -73,59 +214,23 @@ th {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  /* Full width, but the contents line up with <main> (75rem wide) on big screens. */
-  padding: 0.75rem max(1.25rem, calc((100% - 75rem) / 2));
+  padding: 0.85rem var(--edge);
   color: #fff;
   background: var(--ink);
 }
 
-.top-bar h1 {
-  margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 600;
-}
-
-.top-bar h1 a {
+.brand {
   display: flex;
   align-items: center;
   gap: 0.7rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
 /* As high as the text around it. */
 .logo {
   height: 1.25rem;
-}
-
-/* The first page people see. */
-.login {
-  padding: clamp(2rem, 10vh, 7rem) 0;
-}
-
-.login .logo {
-  height: 4rem;
-}
-
-.login h2 {
-  max-width: 15ch;
-  margin: 1.5rem 0 0;
-  font-size: clamp(2.25rem, 7vw, 4rem);
-  line-height: 1.05;
-}
-
-.login p {
-  max-width: 34rem;
-  margin: 1.25rem 0 0;
-  color: var(--muted);
-  font-size: 1.25rem;
-}
-
-.login-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 1.75rem;
-  margin-top: 2.25rem;
 }
 
 /* Sign in and install, together on the right of the dark bar. */
@@ -140,7 +245,7 @@ th {
 /* A message under the dark bar, lined up with the rest of the page. */
 .notice {
   margin: 0;
-  padding: 0.75rem max(1.25rem, calc((100% - 75rem) / 2));
+  padding: 0.75rem var(--edge);
   background: #ffe1d6;
 }
 
@@ -167,8 +272,10 @@ th {
 
 /* For links that look like a button, and for real buttons. */
 .button {
-  display: inline-block;
-  border: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid transparent;
   font: inherit;
   cursor: pointer;
   padding: 0.6rem 1.25rem;
@@ -176,59 +283,133 @@ th {
   font-weight: 500;
   text-decoration: none;
   background: var(--ink);
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
-/* On the dark bar the colours swap, so the button stands out. */
-.top-bar .button {
-  padding: 0.4rem 1rem;
+.button svg {
+  width: 1.2rem;
+}
+
+/* For dark backgrounds: a white button for the main action, an outline for the others. */
+.button.light {
   color: var(--ink);
   background: #fff;
 }
 
-/* The top of the banner on the detail page: the title on the left, the button on the right. */
+.button.outline,
+.top-bar .button {
+  border-color: #4a4e56;
+}
+
+.button.outline:hover,
+.top-bar .button:hover {
+  background: #24262a;
+}
+
+.top-bar .button {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.9375rem;
+}
+
+/* Links on the dark bar. */
+.top-bar-actions > a:not(.button) {
+  color: #c9ccd1;
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.top-bar-actions > a:not(.button):hover {
+  color: #fff;
+}
+
+@media (max-width: 40rem) {
+  .wide-only {
+    display: none;
+  }
+}
+
+/* The top of the review page: the title on the left, the button on the right. */
+.back {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.back::before {
+  content: '←';
+  margin-right: 0.4rem;
+}
+
+.back:hover {
+  color: var(--ink);
+}
+
 .banner-top {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  margin-top: 1rem;
+  margin-top: 0.75rem;
 }
 
-.banner .summary {
+.review-top h1 {
+  margin: 0;
+}
+
+.review-top h1 span,
+.muted {
+  color: var(--muted);
+}
+
+.review-top h1 span {
+  font-weight: 400;
+}
+
+.review-top .muted {
+  margin: 0.25rem 0 0;
+}
+
+.review-top .summary {
   max-width: 44rem;
-  margin-top: 1.25rem;
-  font-size: 1.1875rem;
-  color: var(--ink);
+  margin: 1.25rem 0 0;
+  font-size: 1.125rem;
 }
 
 /* The review's details: side by side, wrapping on small screens. */
 .facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem 3rem;
-  margin: 2rem 0 0;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin: 1.75rem 0 0;
+  padding: 1.1rem 1.5rem;
 }
 
 .facts dt {
-  font-size: 0.875rem;
   color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .facts dd {
   margin: 0;
-  font-weight: 600;
+  font-weight: 500;
 }
 
-/* The review page under the banner: findings on the left, comments on the right.
+@media (max-width: 40rem) {
+  .facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* The review page under the details: findings on the left, comments on the right.
    On small screens the findings go above the comments. */
 .review-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr); /* long code scrolls in its box, not the page */
-  gap: 1rem 3rem;
+  gap: 1.5rem 3rem;
+  margin-top: 2rem;
 }
 
 @media (min-width: 56rem) {
@@ -243,18 +424,15 @@ th {
   }
 }
 
-.findings {
-  padding-top: 1.5rem;
-}
-
 .findings h2 {
   margin: 0;
   font-size: 1rem;
+  font-weight: 600;
   letter-spacing: 0;
 }
 
 .findings h3 {
-  margin: 1.25rem 0 0.25rem;
+  margin: 1.1rem 0 0.25rem;
   color: var(--muted);
   font-size: 0.875rem;
   font-weight: 400;
@@ -262,15 +440,16 @@ th {
 }
 
 .findings ul {
-  margin: 0;
+  margin: 0 -0.75rem;
   padding: 0;
   list-style: none;
 }
 
 .finding {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  padding: 0.6rem 1rem;
+  padding: 0.45rem 0.75rem;
   text-decoration: none;
   border-radius: 6px;
 }
@@ -281,33 +460,55 @@ a.finding:hover {
 
 .finding code {
   color: var(--muted);
-  font: 0.8125rem/1.8 'Geist Mono', ui-monospace, Consolas, monospace;
-}
-
-/* The comment someone jumped to from the findings list. */
-.comment:target h3 {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  font: 0.8125rem var(--mono);
 }
 
 /* One review comment. */
 .comment {
-  padding: 1.5rem 0;
-  border-bottom: 1px solid var(--line);
+  padding: 1.25rem 1.5rem 1.5rem;
+  scroll-margin-top: 1.5rem; /* a little space above it after a jump */
+}
+
+.comment + .comment {
+  margin-top: 1rem;
+}
+
+/* The comment someone jumped to from the findings list. */
+.comment:target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.comment header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
 }
 
 .comment h3 {
-  display: inline-block;
   margin: 0;
-  padding: 0.15rem 0.6rem;
-  color: #b23600;
-  font: 500 0.8125rem 'Geist Mono', ui-monospace, Consolas, monospace;
-  background: #ffe3d6;
-  border-radius: 4px;
+  padding: 0.15rem 0.55rem;
+  color: var(--accent-ink);
+  font: 500 0.8125rem/1.5 var(--mono);
+  background: var(--accent-soft);
+  border-radius: 5px;
+}
+
+.comment header code {
+  color: var(--muted);
+  font: 0.8125rem var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.comment p {
+  max-width: 44rem;
+  margin: 0.85rem 0 0;
 }
 
 /* The dark box with the suggested fix: a small bar, then the code. */
 .fix {
+  margin-top: 1.1rem;
   color: #edeef0;
   background: #141517;
   border-radius: 8px;
@@ -346,91 +547,56 @@ a.finding:hover {
   margin: 0;
   padding: 0.5rem 1.25rem 1rem;
   overflow-x: auto;
-  font: 0.875rem/1.6 'Geist Mono', ui-monospace, Consolas, monospace;
+  font: 0.875rem/1.6 var(--mono);
 }
 
 .comment code {
   font: inherit;
 }
 
-/* The grey band at the top of the list page. The shadow stretches its colour
-   to both edges of the window, although <main> has a maximum width. */
-.banner {
-  margin-top: -2rem;
-  margin-bottom: 2rem;
-  padding: 2.5rem 0;
-  background: var(--panel);
-  box-shadow: 0 0 0 100vmax var(--panel);
-  clip-path: inset(0 -100vmax);
-}
-
-.banner h2 {
-  margin: 0;
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-}
-
-.banner p {
-  margin: 0.5rem 0 0;
-  color: var(--muted);
-}
-
-/* One bar per review, inside the banner. */
+/* One bar per review. */
 .chart {
   display: flex;
-  gap: 1rem;
-  margin: 2rem 0 0;
+  gap: 0.5rem;
+  margin: 0;
   padding: 0;
   overflow-x: auto; /* many reviews or a small screen: scroll sideways */
   list-style: none;
 }
 
 .chart li {
-  flex: 1 0 4rem;
-  font-size: 0.8125rem;
-  text-align: center;
+  flex: 1 0 3.6rem;
   color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: center;
 }
 
 /* Fixed height, so a bar's height in % has something to be a % of. */
 .chart .bar-area {
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: flex-end;
-  height: 12rem;
+  height: 9rem;
   margin-bottom: 0.5rem;
-  border-bottom: 1px solid var(--ink);
 }
 
 .chart strong {
-  font-size: 0.9375rem;
   color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .chart .bar {
   flex-shrink: 1;
-  background: var(--ink);
-  border-radius: 2px 2px 0 0;
+  width: 100%;
+  max-width: 3.25rem;
+  min-height: 2px;
+  background: #c9ccd2;
+  border-radius: 4px 4px 0 0;
 }
 
 .chart .highest {
   background: var(--accent);
-}
-
-/* Small orange marks in the list: one per finding. */
-.marks {
-  display: inline-flex;
-  gap: 3px;
-  margin-left: 0.75rem;
-  vertical-align: middle;
-}
-
-.marks span {
-  width: 5px;
-  height: 1rem;
-  background: var(--accent);
-  border-radius: 1px;
-}
-
-.clean {
-  color: var(--muted);
 }

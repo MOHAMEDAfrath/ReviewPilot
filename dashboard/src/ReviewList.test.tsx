@@ -35,9 +35,8 @@ test('shows each value under its own heading', () => {
   const values = screen.getAllByRole('cell').map(c => c.textContent)
   expect(headings.map((heading, i) => [heading, values[i]])).toEqual([
     ['Pull request', 'test-owner/test-repo #42'],
-    ['Findings', '3'],
+    ['Findings', '3 findings'],
     ['Comments', '2'],
-    ['Model', 'test-model'],
     ['Reviewed', new Date(review.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })],
   ])
 })

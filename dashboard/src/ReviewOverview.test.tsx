@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import type { ReviewSummary } from './api/types'
-import { ReviewBanner } from './ReviewBanner'
+import { ReviewOverview } from './ReviewOverview'
 
 function review(id: number, findingCount: number): ReviewSummary {
   return {
@@ -12,9 +12,13 @@ function review(id: number, findingCount: number): ReviewSummary {
 }
 
 test('counts the reviews with findings, and all findings', () => {
-  render(<ReviewBanner reviews={[review(1, 3), review(2, 0), review(3, 1)]} />)
+  render(<ReviewOverview reviews={[review(1, 3), review(2, 0), review(3, 1)]} />)
 
-  expect(screen.getByRole('heading', { name: '2 of the last 3 reviews found something to fix' }))
-    .toBeInTheDocument()
-  expect(screen.getByText('4 findings on this page.')).toBeInTheDocument()
+  const labels = screen.getAllByRole('term').map(x => x.textContent)
+  const values = screen.getAllByRole('definition').map(x => x.textContent)
+  expect(labels.map((label, i) => [label, values[i]])).toEqual([
+    ['Reviews', '3'],
+    ['With something to fix', '2'],
+    ['Findings', '4'],
+  ])
 })

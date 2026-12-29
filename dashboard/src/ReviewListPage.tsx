@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { ReviewPage, ReviewSummary } from './api/types'
 import { ReviewList } from './ReviewList'
-import { ReviewBanner } from './ReviewBanner'
+import { ReviewOverview } from './ReviewOverview'
 import { LoadingMessage } from './LoadingMessage'
 
 export function ReviewListPage() {
@@ -28,15 +28,16 @@ export function ReviewListPage() {
   }, [attempt])
   return (
     <>
-      {loading && <LoadingMessage/>}
+      <h1>Reviews</h1>
+      {loading && <LoadingMessage />}
       {failed &&
         <>
           <p>Reviews could not be loaded</p>
           <button className="button" onClick={tryAgain}>Try again</button>
         </>
       }
-      {!loading && !failed && reviews.length == 0 && <p>No reviews yet</p>}
-      {reviews.length > 0 && <ReviewBanner reviews={reviews} />}
+      {!loading && !failed && reviews.length === 0 && <p>No reviews yet</p>}
+      {reviews.length > 0 && <ReviewOverview reviews={reviews} />}
       {reviews.length > 0 && <ReviewList reviews={reviews} />}
     </>
   )

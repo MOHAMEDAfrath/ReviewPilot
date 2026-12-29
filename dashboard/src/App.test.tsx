@@ -31,9 +31,9 @@ test('shows the reviews returned by the API', async () => {
 
   renderAt('/reviews')
 
-  expect(screen.getByRole('heading', { name: 'ReviewPilot' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'ReviewPilot' })).toBeInTheDocument()
   // findBy waits for the row, because it only appears after the fetch finishes.
-  expect(await screen.findByText('test-owner/test-repo #42')).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'test-owner/test-repo #42' })).toBeInTheDocument()
 })
 
 test('shows a loading message until the API answers', () => {
@@ -94,7 +94,7 @@ test('tries again when the button is clicked', async () => {
   // Straight after the click: loading again, and the old error is gone.
   expect(screen.getByText('Loading reviews…')).toBeInTheDocument()
   expect(screen.queryByText('Reviews could not be loaded')).not.toBeInTheDocument()
-  expect(await screen.findByText('test-owner/test-repo #42')).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'test-owner/test-repo #42' })).toBeInTheDocument()
   expect(listCalls).toBe(2)
 })
 
@@ -212,7 +212,7 @@ test('goes straight to the reviews when already signed in', async () => {
 
   renderAt('/')
 
-  expect(await screen.findByText('test-owner/test-repo #42')).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: 'test-owner/test-repo #42' })).toBeInTheDocument()
   expect(screen.getByText('octocat')).toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'See the demo' })).not.toBeInTheDocument()
 })
