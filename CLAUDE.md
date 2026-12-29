@@ -93,11 +93,12 @@ Later weeks: Week 4 polish, README, demo video, and:
 - [x] AI suggestions: tried, measured and NOT shipped (2026-12-29). Asking Gemini for its
       own design/logic suggestions in the same call made the Roslyn fixes less reliable
       (9/9, then 8/9; baseline 9/9) and most extra suggestions were noise. The work is on
-      the local branch `ai-suggestions`; the validator and `Caught` scorer are on main but
+      the branch `ai-suggestions`; the validator and `Caught` scorer are on main but
       unused. "Comments are grounded" still holds. If retried: a separate Gemini call,
       which means changing the "one call per PR" rule first.
-- [ ] "Install on GitHub" button in the dashboard
-- [ ] Sign in with GitHub; each user sees only their own reviews. Limit usage per
-      user, because everyone shares one free Gemini quota.
+- [x] "Install on GitHub" button in the dashboard, and a daily limit on reviews (10 per
+      owner, 50 in total; `ReviewLimits` settings), because everyone shares one Gemini quota
+- [ ] Sign in with GitHub; each user sees only their own reviews. Keep
+      a public demo view, so employers can look without signing in.
 - [ ] Rest of the dashboard design: list grouped by day, detail page banner, findings sidebar, copy
       button; also paging and a "Try again" button

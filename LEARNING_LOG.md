@@ -638,3 +638,18 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
 - Created the set inside the loop, so it forgot everything each time.
 - Printed a list instead of its first item, and used `problems.Count` as the total.
 - Ran the tests without saving the file, or while the build was failing.
+
+## 2026-12-29 - Week 4: daily limit and install button
+
+### Concepts
+- **Count in the database:** `CountAsync` sends `SELECT count(*)`. `ToListAsync().Count`
+  would download every row. A counter in memory would reset when Render restarts.
+- **Midnight UTC:** Npgsql only accepts UTC times for this column type.
+- **A component without state** is just a function that returns HTML. `<a>` for another
+  website, `<Link>` inside the app.
+- **Test what the user sees:** find "a link named Install on GitHub", not a CSS class.
+
+### Mistakes
+- `<=` instead of `>=`: it counted old reviews instead of today's. Later is bigger.
+- `>` instead of `>=`: missed a review at exactly midnight. Check the first value of a range.
+- Left the example's link and text in the component.
