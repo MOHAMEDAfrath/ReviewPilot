@@ -36,7 +36,7 @@ public static class DiffText
         foreach (var file in files)
         {
             // GitHub sends no patch for binary or very large files.
-            text.Append($"File: {file.Name} ({file.Status})\n{file.Patch ?? "(no text diff)"}\n\n");
+            text.Append($"File: {file.Name} ({file.Status})\n{(file.Patch is null ? "(no text diff)" : PatchLines.Number(file.Patch))}\n\n");
         }
 
         return text.Length <= maxChars

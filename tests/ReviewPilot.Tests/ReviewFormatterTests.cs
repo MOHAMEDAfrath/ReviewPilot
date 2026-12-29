@@ -60,7 +60,7 @@ public class ReviewFormatterTests
     public void Review_body_is_the_summary_then_the_issue_count(int count, string countLine)
     {
         var review = new ReviewResult(
-            "Adds order saving.", Enumerable.Repeat(Comment("throw;"), count).ToList());
+            "Adds order saving.", Enumerable.Repeat(Comment("throw;"), count).ToList(), []);
 
         Assert.Equal("Adds order saving.\n\n" + countLine, ReviewFormatter.ReviewBody(review));
     }

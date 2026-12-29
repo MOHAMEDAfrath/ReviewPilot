@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace ReviewPilot.Api.Reviews;
 
-// Like ReviewComment, the [Description] texts will be part of the JSON schema Gemini receives.
+// Like ReviewComment, the [Description] texts are part of the JSON schema Gemini receives.
 
 /// <summary>
 /// A design or logic idea from the model itself, not from a Roslyn finding.

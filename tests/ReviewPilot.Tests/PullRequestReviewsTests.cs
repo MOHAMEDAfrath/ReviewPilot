@@ -11,7 +11,7 @@ public class PullRequestReviewsTests
 
     private static readonly ReviewResult Review = new(
         "Adds order saving.",
-        [new ReviewComment("src/Order.cs", 18, "CA2200", "throw ex; resets the stack trace.", "            throw;")]);
+        [new ReviewComment("src/Order.cs", 18, "CA2200", "throw ex; resets the stack trace.", "            throw;")], []);
 
     [Fact]
     public void Request_is_a_comment_only_review_on_the_head_commit()

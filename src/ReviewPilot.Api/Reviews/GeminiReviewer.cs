@@ -5,6 +5,7 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Options;
 using Polly;
 using ReviewPilot.Api.Analysis;
+using ReviewPilot.Api.GitHub;
 
 namespace ReviewPilot.Api.Reviews;
 
@@ -12,9 +13,11 @@ public interface IPullRequestReviewer
 {
     /// <summary>
     /// One Gemini call: explains the findings as review comments and summarises the diff.
-    /// Only comments that match a finding are returned, with the model, tokens and time used.
+    /// Only comments that match a finding, and AI suggestions that quote a changed line of
+    /// <paramref name="files"/>, are returned, with the model, tokens and time used.
     /// </summary>
-    Task<ReviewRun> ReviewAsync(string diff, IReadOnlyList<Finding> findings);
+    Task<ReviewRun> ReviewAsync(
+        string diff, IReadOnlyList<Finding> findings, IReadOnlyList<SourceFile> files);
 }
 
 public sealed class GeminiReviewer(
@@ -37,7 +40,8 @@ public sealed class GeminiReviewer(
         </diff>
         """;
 
-    public async Task<ReviewRun> ReviewAsync(string diff, IReadOnlyList<Finding> findings)
+    public async Task<ReviewRun> ReviewAsync(
+        string diff, IReadOnlyList<Finding> findings, IReadOnlyList<SourceFile> files)
     {
         List<ChatMessage> messages =
         [
@@ -72,12 +76,19 @@ public sealed class GeminiReviewer(
 
         var kept = ReviewValidator.Keep(result with { Comments = result.Comments ?? [] }, findings);
 
+        var proposed = result.Suggestions ?? [];
+        var suggestions = AiSuggestionValidator.Keep(proposed, files, findings);
+        var dropped = proposed.Where(s => !suggestions.Contains(s)).ToList();
+        if (dropped.Count > 0)
+            logger.LogInformation("Dropped {Dropped} of {Proposed} AI suggestions", dropped.Count, proposed.Count);
+
         var review = kept with
         {
             Summary = GeminiRetry.DefuseMentions(kept.Summary),
             // Suggestions stay as they are: they're code (an "@" could be a verbatim string),
             // and GitHub doesn't notify for mentions inside code blocks.
-            Comments = [.. kept.Comments.Select(c => c with { Body = GeminiRetry.DefuseMentions(c.Body) })]
+            Comments = [.. kept.Comments.Select(c => c with { Body = GeminiRetry.DefuseMentions(c.Body) })],
+            Suggestions = [.. suggestions.Select(s => s with { Body = GeminiRetry.DefuseMentions(s.Body) })]
         };
 
         return new ReviewRun(
@@ -85,6 +96,9 @@ public sealed class GeminiReviewer(
             response.ModelId ?? options.Value.Model,
             response.Usage?.InputTokenCount ?? 0,
             response.Usage?.OutputTokenCount ?? 0,
-            stopwatch.Elapsed);
+            stopwatch.Elapsed)
+        {
+            DroppedSuggestions = dropped
+        };
     }
 }

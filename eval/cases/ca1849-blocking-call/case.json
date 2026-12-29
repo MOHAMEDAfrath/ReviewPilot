@@ -1,1 +1,1 @@
-{ "description": "File.ReadAllText blocks inside an async method.", "expected": [ { "ruleId": "CA1849", "line": 11 } ] }
+{ "description": "File.ReadAllText blocks inside an async method.", "expected": [ { "ruleId": "CA1849", "line": 11 } ], "fixExpected": true }

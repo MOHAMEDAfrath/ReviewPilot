@@ -12,7 +12,7 @@ public class EvalScorerTests
     private static ReviewComment Comment(string body = "Use throw; to keep the stack trace.", string? suggestion = null, int line = 16) =>
         new("src/demo/Input.cs", line, "CA2200", body, suggestion);
 
-    private static ReviewResult Review(params ReviewComment[] comments) => new("A summary.", comments);
+    private static ReviewResult Review(params ReviewComment[] comments) => new("A summary.", comments, []);
 
     // ---- Found ----
 
@@ -160,5 +160,16 @@ public class EvalScorerTests
         var result = EvalScorer.Concise(Review(), []);
 
         Assert.Equal((0, 0), (result.Passed, result.Total));
+    }
+
+    [Theory]
+    [InlineData(true, 1)]  // a fix was possible, so its absence is a failure: 0/1
+    [InlineData(false, 0)] // nothing to score: "-"
+    public async Task Fixes_reports_a_missing_fix_only_when_one_was_expected(bool fixExpected, int total)
+    {
+        var result = await EvalScorer.FixesAsync(RethrowCase.ToSourceFile(), Review(Comment()), Roslyn, fixExpected);
+
+        Assert.Equal((0, total), (result.Passed, result.Total));
+        Assert.Equal(total, result.Problems.Count);
     }
 }

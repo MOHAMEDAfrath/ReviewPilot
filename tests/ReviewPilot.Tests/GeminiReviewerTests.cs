@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using ReviewPilot.Api.Analysis;
+using ReviewPilot.Api.GitHub;
 using ReviewPilot.Api.Reviews;
 
 namespace ReviewPilot.Tests;
@@ -58,7 +59,7 @@ public class GeminiReviewerTests
     {
         _replies.Enqueue(() => Reply(ValidReply));
 
-        await _reviewer.ReviewAsync("the diff", [Rethrow]);
+        await _reviewer.ReviewAsync("the diff", [Rethrow], []);
 
         var messages = Assert.Single(_calls);
         Assert.Equal([ChatRole.System, ChatRole.User], messages.Select(m => m.Role));
@@ -81,7 +82,7 @@ public class GeminiReviewerTests
     {
         _replies.Enqueue(() => Reply(ValidReply));
 
-        var review = (await _reviewer.ReviewAsync("the diff", [Rethrow])).Result;
+        var review = (await _reviewer.ReviewAsync("the diff", [Rethrow], [])).Result;
 
         Assert.Equal("Adds order saving. Low risk apart from one rethrow.", review.Summary);
         var comment = Assert.Single(review.Comments);
@@ -94,9 +95,39 @@ public class GeminiReviewerTests
         // A comment on line 99, which Roslyn never reported: invented by the model.
         _replies.Enqueue(() => Reply(ValidReply.Replace("\"line\": 12", "\"line\": 99")));
 
-        var review = (await _reviewer.ReviewAsync("the diff", [Rethrow])).Result;
+        var review = (await _reviewer.ReviewAsync("the diff", [Rethrow], [])).Result;
 
         Assert.Empty(review.Comments);
+    }
+
+    [Fact]
+    public async Task Keeps_checked_suggestions_and_counts_the_dropped_ones()
+    {
+        var file = new SourceFile("src/Order.cs", "class Order {\n    int A() => 0;\n}", new HashSet<int> { 2 });
+        _replies.Enqueue(() => Reply("""
+            {
+              "summary": "Adds A.", "comments": [],
+              "suggestions": [
+                { "path": "src/Order.cs", "line": 2, "quotedCode": "int A() => 0;", "body": "Ask @octocat why it is 0." },
+                { "path": "src/Order.cs", "line": 2, "quotedCode": "invented", "body": "Not in the file." }
+              ]
+            }
+            """));
+
+        var run = await _reviewer.ReviewAsync("the diff", [], [file]);
+
+        var suggestion = Assert.Single(run.Result.Suggestions);
+        Assert.Equal(2, suggestion.Line);
+        Assert.DoesNotContain("@octocat", suggestion.Body, StringComparison.Ordinal); // nobody gets notified
+        Assert.Equal("invented", Assert.Single(run.DroppedSuggestions).QuotedCode);
+    }
+
+    [Fact]
+    public async Task A_reply_without_suggestions_is_still_valid()
+    {
+        _replies.Enqueue(() => Reply(ValidReply));
+
+        Assert.Empty((await _reviewer.ReviewAsync("the diff", [Rethrow], [])).Result.Suggestions);
     }
 
     [Theory]
@@ -106,7 +137,7 @@ public class GeminiReviewerTests
     {
         _replies.Enqueue(() => Reply(reply));
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _reviewer.ReviewAsync("the diff", [Rethrow]));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _reviewer.ReviewAsync("the diff", [Rethrow], []));
     }
 
     [Fact]
@@ -115,7 +146,7 @@ public class GeminiReviewerTests
         _replies.Enqueue(() => throw new GeminiError(429));
         _replies.Enqueue(() => Reply(ValidReply));
 
-        await _reviewer.ReviewAsync("the diff", [Rethrow]);
+        await _reviewer.ReviewAsync("the diff", [Rethrow], []);
 
         Assert.Equal(2, _calls.Count);
     }
@@ -126,7 +157,7 @@ public class GeminiReviewerTests
         _replies.Enqueue(() => throw new TaskCanceledException());
         _replies.Enqueue(() => Reply(ValidReply));
 
-        await _reviewer.ReviewAsync("the diff", [Rethrow]);
+        await _reviewer.ReviewAsync("the diff", [Rethrow], []);
 
         Assert.Equal(2, _calls.Count);
     }
@@ -138,7 +169,7 @@ public class GeminiReviewerTests
         _replies.Enqueue(() => throw new GeminiError(503));
         _replies.Enqueue(() => throw new TaskCanceledException());
 
-        await Assert.ThrowsAsync<TaskCanceledException>(() => _reviewer.ReviewAsync("the diff", [Rethrow]));
+        await Assert.ThrowsAsync<TaskCanceledException>(() => _reviewer.ReviewAsync("the diff", [Rethrow], []));
         Assert.Equal(3, _calls.Count);
     }
 
@@ -147,7 +178,7 @@ public class GeminiReviewerTests
     {
         _replies.Enqueue(() => throw new GeminiError(400));
 
-        await Assert.ThrowsAsync<GeminiError>(() => _reviewer.ReviewAsync("the diff", [Rethrow]));
+        await Assert.ThrowsAsync<GeminiError>(() => _reviewer.ReviewAsync("the diff", [Rethrow], []));
         Assert.Single(_calls);
     }
 
@@ -158,7 +189,7 @@ public class GeminiReviewerTests
             .Replace("Adds order saving.", "Thanks @octocat.")
             .Replace("\"throw;\"", "\"var path = @\\\"C:\\\\temp\\\";\"")));
 
-        var review = (await _reviewer.ReviewAsync("the diff", [Rethrow])).Result;
+        var review = (await _reviewer.ReviewAsync("the diff", [Rethrow], [])).Result;
 
         // Ordinal: the default comparison ignores the invisible character.
         Assert.DoesNotContain("@octocat", review.Summary, StringComparison.Ordinal);
@@ -174,7 +205,7 @@ public class GeminiReviewerTests
             Usage = new UsageDetails { InputTokenCount = 700, OutputTokenCount = 150 },
         });
 
-        var run = await _reviewer.ReviewAsync("the diff", [Rethrow]);
+        var run = await _reviewer.ReviewAsync("the diff", [Rethrow], []);
 
         Assert.Equal(("gemini-test", 700L, 150L), (run.Model, run.InputTokens, run.OutputTokens));
         Assert.True(run.Duration >= TimeSpan.Zero);

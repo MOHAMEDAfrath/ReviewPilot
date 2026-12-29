@@ -106,4 +106,13 @@ public class PatchLinesTests
     {
         Assert.Empty(PatchLines.ChangedLines(""));
     }
+
+    [Fact]
+    public void Number_puts_the_new_line_number_before_added_and_unchanged_lines()
+    {
+        var numbered = PatchLines.Number("@@ -4,3 +9,3 @@ class A\n int x;\n-int old;\n+int y;\n int z;\n@@ -30 +40 @@\n+int w;");
+
+        Assert.Equal(
+            "@@ -4,3 +9,3 @@ class A\n9  int x;\n-int old;\n10 +int y;\n11  int z;\n@@ -30 +40 @@\n40 +int w;", numbered);
+    }
 }

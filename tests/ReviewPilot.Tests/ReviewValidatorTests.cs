@@ -12,7 +12,7 @@ public class ReviewValidatorTests
         string path = "src/Order.cs", int line = 12, string ruleId = "CA2200", string body = "Use throw; instead.") =>
         new(path, line, ruleId, body, Suggestion: "throw;");
 
-    private static ReviewResult Result(params ReviewComment[] comments) => new("A summary", comments);
+    private static ReviewResult Result(params ReviewComment[] comments) => new("A summary", comments, []);
 
     [Fact]
     public void Keeps_a_comment_that_matches_a_finding()

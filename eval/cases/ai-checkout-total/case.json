@@ -1,0 +1,5 @@
+{
+  "description": "Adds a number nobody explains.",
+  "expected": [],
+  "expectedSuggestions": [ { "lines": [8] } ]
+}

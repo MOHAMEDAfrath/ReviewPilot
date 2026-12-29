@@ -54,7 +54,7 @@ public static class EvalRunner
         // Which prompt produced these numbers.
         var promptVersion = ReviewPrompt.Version;
         Console.WriteLine($"Model {gemini.Model} · prompt {promptVersion} · {cases.Count} cases\n");
-        Console.WriteLine($"{"case",-28} {"found",6} {"covered",8} {"fixes",6} {"concise",8} {"tokens",8} {"s",5}");
+        Console.WriteLine($"{"case",-28} {"found",6} {"covered",8} {"fixes",6} {"concise",8} {"caught",7} {"tokens",8} {"s",5}");
 
         var rows = new List<object>();
         var problems = new List<string>();
@@ -68,10 +68,10 @@ public static class EvalRunner
             var found = EvalScorer.Found(evalCase.Expected, findings);
 
             counting.Reset();
-            ReviewResult review;
+            ReviewRun run;
             try
             {
-                review = (await reviewer.ReviewAsync(evalCase.Diff, findings)).Result;
+                run = await reviewer.ReviewAsync(evalCase.Diff, findings, [file]);
             }
             catch (Exception ex)
             {
@@ -81,19 +81,24 @@ public static class EvalRunner
                 continue;
             }
 
+            var review = run.Result;
             var covered = EvalScorer.Covered(findings, review);
-            var fixes = await EvalScorer.FixesAsync(file, review, roslyn);
+            var fixes = await EvalScorer.FixesAsync(file, review, roslyn, evalCase.FixExpected);
             var concise = EvalScorer.Concise(review, findings);
+            var caught = EvalScorer.Caught(evalCase.ExpectedSuggestions, review.Suggestions);
+            problems.AddRange(run.DroppedSuggestions.Select(s =>
+                $"{evalCase.Name}: {EvalScorer.DescribeDropped(s, file, findings)}"));
             var tokens = counting.InputTokens + counting.OutputTokens;
 
             Console.WriteLine(
-                $"{evalCase.Name,-28} {found,6} {covered,8} {fixes,6} {concise,8} {tokens,8} {counting.Seconds,5:F1}");
-            problems.AddRange(new[] { found, covered, fixes, concise }
+                $"{evalCase.Name,-28} {found,6} {covered,8} {fixes,6} {concise,8} {caught,7} {tokens,8} {counting.Seconds,5:F1}");
+            problems.AddRange(new[] { found, covered, fixes, concise, caught }
                 .SelectMany(check => check.Problems)
                 .Select(p => $"{evalCase.Name}: {p}"));
             rows.Add(new
             {
-                evalCase.Name, Found = found, Covered = covered, Fixes = fixes, Concise = concise,
+                evalCase.Name, Found = found, Covered = covered, Fixes = fixes, Concise = concise, Caught = caught,
+                run.DroppedSuggestions,
                 counting.InputTokens, counting.OutputTokens, counting.Seconds, Review = review,
             });
         }

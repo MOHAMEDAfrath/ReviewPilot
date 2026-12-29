@@ -13,7 +13,7 @@ public class ReviewStoreTests
     private static readonly PullRequestJob Job = new(1, "octo", "shop", 7, "opened", "0123456789abcdef0123456789abcdef01234567");
     private static readonly Finding Rethrow = new("src/Order.cs", 16, "CA2200", "Re-throwing changes stack information");
     private static readonly ReviewRun Run = new(
-        new ReviewResult("A summary.", [new ReviewComment("src/Order.cs", 16, "CA2200", "Use throw;.", null)]),
+        new ReviewResult("A summary.", [new ReviewComment("src/Order.cs", 16, "CA2200", "Use throw;.", null)], []),
         "gemini-test", 700, 150, TimeSpan.FromMilliseconds(2345));
     private static readonly DateTimeOffset Now = new(2026, 12, 25, 10, 0, 0, TimeSpan.Zero);
 

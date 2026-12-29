@@ -44,11 +44,14 @@ public static class EvalScorer
     /// Roslyn grades Gemini: put each suggestion in place of its line and analyse again.
     /// A suggestion passes if its finding is gone and it adds no syntax errors
     /// (otherwise replacing the line with rubbish would also make the finding go away).
+    /// With <paramref name="fixExpected"/>, a comment without a suggestion counts as a failure.
     /// </summary>
-    public static async Task<CheckResult> FixesAsync(SourceFile file, ReviewResult review, IRoslynReviewer roslyn)
+    public static async Task<CheckResult> FixesAsync(
+        SourceFile file, ReviewResult review, IRoslynReviewer roslyn, bool fixExpected = false)
     {
         var withSuggestion = review.Comments.Where(c => !string.IsNullOrWhiteSpace(c.Suggestion)).ToList();
-        var problems = new List<string>();
+        var missing = fixExpected ? review.Comments.Except(withSuggestion).ToList() : [];
+        var problems = missing.Select(c => $"no fix offered for {c.RuleId} on line {c.Line}").ToList();
         var errorsBefore = SyntaxErrors(file.Text);
 
         foreach (var comment in withSuggestion)
@@ -68,7 +71,8 @@ public static class EvalScorer
                 problems.Add($"suggestion for {comment.RuleId} on line {comment.Line} doesn't fix it");
         }
 
-        return new CheckResult(withSuggestion.Count - problems.Count, withSuggestion.Count, problems);
+        var total = withSuggestion.Count + missing.Count;
+        return new CheckResult(total - problems.Count, total, problems);
     }
 
     private static int SyntaxErrors(string text) =>
@@ -97,6 +101,20 @@ public static class EvalScorer
 
         }
         return new CheckResult(passed,review.Comments.Count,problems);
+    }
+
+    /// <summary>Why AiSuggestionValidator most likely dropped this suggestion, for the scorecard.</summary>
+    public static string DescribeDropped(AiSuggestion dropped, SourceFile file, IReadOnlyList<Finding> findings)
+    {
+        var lines = file.Text.Split('\n');
+        var reason =
+            dropped.Path != file.Path ? $"unknown file {dropped.Path}"
+            : dropped.Line < 1 || dropped.Line > lines.Length ? "there is no such line"
+            : lines[dropped.Line - 1].Trim() != dropped.QuotedCode.Trim()
+                ? $"it quotes \"{dropped.QuotedCode.Trim()}\" but the line is \"{lines[dropped.Line - 1].Trim()}\""
+            : findings.Any(f => f.Path == dropped.Path && f.Line == dropped.Line) ? "the line has a Roslyn finding"
+            : "blank, unchanged line, second on its line, or over the limit";
+        return $"dropped suggestion on line {dropped.Line}: {reason}";
     }
 
     /// <summary>

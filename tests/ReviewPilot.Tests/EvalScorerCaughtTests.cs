@@ -1,3 +1,5 @@
+using ReviewPilot.Api.Analysis;
+using ReviewPilot.Api.GitHub;
 using ReviewPilot.Api.Reviews;
 using ReviewPilot.Eval;
 
@@ -54,5 +56,17 @@ public class EvalScorerCaughtTests
     {
         Assert.Empty(Caught([]).Problems);
         Assert.Equal(["extra suggestion on line 9"], Caught([], 9).Problems);
+    }
+
+    [Theory]
+    [InlineData(2, "int B;", "it quotes \"int B;\" but the line is \"int A;\"")]
+    [InlineData(9, "int A;", "there is no such line")]
+    [InlineData(2, "int A;", "the line has a Roslyn finding")]
+    public void Says_why_a_suggestion_was_dropped(int line, string quote, string reason)
+    {
+        var file = new SourceFile("a.cs", "class X {\n  int A;\n}", new HashSet<int> { 1, 2, 3 });
+
+        Assert.Equal($"dropped suggestion on line {line}: {reason}", EvalScorer.DescribeDropped(
+            new AiSuggestion("a.cs", line, quote, "Why?"), file, [new Finding("a.cs", 2, "CA2200", "m")]));
     }
 }

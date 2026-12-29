@@ -31,7 +31,7 @@ public sealed class PullRequestHandler(
         var files = await sourceFiles.GetAsync(job);
         var findings = await roslyn.AnalyzeAsync(files);
         var diff = await diffs.GetAsync(job);
-        var run = await reviewer.ReviewAsync(diff, findings);
+        var run = await reviewer.ReviewAsync(diff, findings, files);
         await reviews.PostAsync(job, run.Result);
 
         // Saved after posting: if saving fails, the review is still on GitHub and the worker

@@ -47,15 +47,15 @@ public class EvalCasesTests
         Assert.Equal("src/demo/Input.cs", evalCase.Path);
     }
 
-    [Fact]
-    public void Expected_suggestions_are_read_and_point_at_real_code()
+    [Theory]
+    [InlineData("ai-order-lookup", 18, "return 0;")]
+    [InlineData("ai-checkout-total", 8, "return discounted + 5;")]
+    public void Expected_suggestions_are_read_and_point_at_real_code(string name, int line, string code)
     {
-        var evalCase = EvalCase.LoadAll().Single(c => c.Name == "ai-order-service");
-        var lines = evalCase.Text.Split('\n');
+        var evalCase = EvalCase.LoadAll().Single(c => c.Name == name);
 
-        Assert.Equal([[16, 18], [21]], evalCase.ExpectedSuggestions.Select(e => e.Lines.ToArray()));
-        Assert.Equal("return 0;", lines[18 - 1].Trim());
-        Assert.Equal("return subtotal + 5;", lines[21 - 1].Trim());
+        Assert.Contains(line, Assert.Single(evalCase.ExpectedSuggestions).Lines);
+        Assert.Equal(code, evalCase.Text.Split('\n')[line - 1].Trim());
     }
 
     [Fact]

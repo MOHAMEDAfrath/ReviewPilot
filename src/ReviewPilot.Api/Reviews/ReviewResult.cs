@@ -10,7 +10,9 @@ public sealed record ReviewResult(
     [property: Description("Two or three sentences: what the change does and how risky it is.")]
     string Summary,
     [property: Description("One comment per finding you were given. Empty if there were no findings.")]
-    IReadOnlyList<ReviewComment> Comments);
+    IReadOnlyList<ReviewComment> Comments,
+    [property: Description("At most 3 design or logic problems you noticed yourself. Empty if the code is fine.")]
+    IReadOnlyList<AiSuggestion> Suggestions);
 
 /// <summary>A review comment on one line, explaining one Roslyn finding.</summary>
 public sealed record ReviewComment(

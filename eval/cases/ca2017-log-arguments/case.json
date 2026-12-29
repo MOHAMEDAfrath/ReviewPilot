@@ -1,1 +1,1 @@
-{ "description": "Logging template has two placeholders but only one argument.", "expected": [ { "ruleId": "CA2017", "line": 9 } ] }
+{ "description": "Logging template has two placeholders but only one argument.", "expected": [ { "ruleId": "CA2017", "line": 9 } ], "fixExpected": true }

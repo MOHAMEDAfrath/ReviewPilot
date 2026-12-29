@@ -5,4 +5,8 @@ namespace ReviewPilot.Api.Reviews;
 /// because that record is the JSON schema Gemini fills in.
 /// </summary>
 public sealed record ReviewRun(
-    ReviewResult Result, string Model, long InputTokens, long OutputTokens, TimeSpan Duration);
+    ReviewResult Result, string Model, long InputTokens, long OutputTokens, TimeSpan Duration)
+{
+    /// <summary>AI suggestions thrown away by <see cref="AiSuggestionValidator"/>.</summary>
+    public IReadOnlyList<AiSuggestion> DroppedSuggestions { get; init; } = [];
+}
