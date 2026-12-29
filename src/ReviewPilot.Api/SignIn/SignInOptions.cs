@@ -19,4 +19,8 @@ public sealed class DashboardOptions
     [Required(ErrorMessage = "Dashboard:PublicUrl is not set.")]
     [Url]
     public string PublicUrl { get; init; } = "";
+
+    /// <summary>Visitors who are not signed in see this GitHub user's reviews, as a demo.</summary>
+    [Required(ErrorMessage = "Dashboard:DemoOwner is not set.")]
+    public string DemoOwner { get; init; } = "";
 }

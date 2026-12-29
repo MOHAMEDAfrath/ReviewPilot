@@ -1,6 +1,9 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using ReviewPilot.Api.Data;
+using ReviewPilot.Api.SignIn;
 
 namespace ReviewPilot.Api.Reviews;
 
@@ -30,6 +33,7 @@ public static class ReviewEndpoints
     }
 
     public static async Task<Results<Ok<ReviewPage>, ValidationProblem>> ListReviewsAsync(
+        ClaimsPrincipal user, IOptions<DashboardOptions> dashboard,
         IDbContextFactory<ReviewPilotDb> dbFactory, CancellationToken cancellationToken,
         int page = 1, int pageSize = 20)
     {
@@ -37,8 +41,8 @@ public static class ReviewEndpoints
             return TypedResults.ValidationProblem(errors);
 
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var query = db.Set<StoredReview>().AsNoTracking();
-
+        var query = db.Set<StoredReview>().AsNoTracking()
+            .VisibleTo(user, dashboard.Value.DemoOwner);
         var total = await query.CountAsync(cancellationToken);
         var rows = await query
             .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
@@ -52,11 +56,12 @@ public static class ReviewEndpoints
 
     /// <summary>One review with its findings and comments, or 404.</summary>
     public static async Task<Results<Ok<ReviewDetail>, NotFound>> GetReviewAsync(
-        long id, IDbContextFactory<ReviewPilotDb> dbFactory, CancellationToken cancellationToken)
+        long id, ClaimsPrincipal user, IOptions<DashboardOptions> dashboard,
+        IDbContextFactory<ReviewPilotDb> dbFactory, CancellationToken cancellationToken)
     {
        await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
-        var query = db.Set<StoredReview>().AsNoTracking();
-
+        var query = db.Set<StoredReview>().AsNoTracking()
+            .VisibleTo(user, dashboard.Value.DemoOwner);
         var data = await query.FirstOrDefaultAsync(x=>x.Id == id,cancellationToken);
 
         if (data == null) return TypedResults.NotFound();

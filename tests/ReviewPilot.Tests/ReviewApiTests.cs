@@ -1,5 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -77,13 +81,13 @@ public class ReviewApiTests
     public async Task List_is_newest_first_and_paged()
     {
         using var client = await ClientWithReviews(
-            Row("old", 1, Day(1)), Row("newest", 3, Day(3)), Row("middle", 2, Day(2)));
+            Row("octo", 1, Day(1)), Row("octo", 3, Day(3)), Row("octo", 2, Day(2)));
 
         var page1 = await client.GetFromJsonAsync<ReviewPage>("/api/reviews?pageSize=2");
         var page2 = await client.GetFromJsonAsync<ReviewPage>("/api/reviews?pageSize=2&page=2");
 
-        Assert.Equal(["newest", "middle"], page1!.Items.Select(i => i.Owner));
-        Assert.Equal(["old"], page2!.Items.Select(i => i.Owner));
+        Assert.Equal([3, 2], page1!.Items.Select(i => i.PullRequestNumber));
+        Assert.Equal([1], page2!.Items.Select(i => i.PullRequestNumber));
         Assert.Equal(3, page1.TotalCount);
     }
 
@@ -128,7 +132,7 @@ public class ReviewApiTests
     };
 
     /// <summary>A fresh test database with these rows, and an API client that reads from it.</summary>
-    private static async Task<HttpClient> ClientWithReviews(params StoredReview[] rows)
+    internal static async Task<HttpClient> ClientWithReviews(params StoredReview[] rows)
     {
         var dbFactory = await TestDatabase.CreateAsync();
         await using (var db = await dbFactory.CreateDbContextAsync())
@@ -138,7 +142,28 @@ public class ReviewApiTests
         }
 
         var factory = new ApiFactory().WithWebHostBuilder(builder =>
-            builder.ConfigureTestServices(services => services.AddSingleton(dbFactory)));
+            builder.ConfigureTestServices(services =>
+            {
+                services.AddSingleton(dbFactory);
+                services.AddSingleton<IStartupFilter, TestUser>();
+            }));
         return factory.CreateClient();
+    }
+
+    internal const string TestUserHeader = "X-Test-User";
+
+    /// <summary>Signs a request in as the name in the test header. Exists only in the tests.</summary>
+    private sealed class TestUser : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use((context, nextStep) =>
+            {
+                if (context.Request.Headers[TestUserHeader].ToString() is { Length: > 0 } name)
+                    context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, name)], "Test"));
+                return nextStep(context);
+            });
+            next(app);
+        };
     }
 }

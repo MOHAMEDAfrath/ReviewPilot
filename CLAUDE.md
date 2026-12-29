@@ -101,7 +101,8 @@ Later weeks: Week 4 polish, README, demo video, and:
 - [ ] Sign in with GitHub; each user sees only their own reviews. Keep
       a public demo view, so employers can look without signing in.
       Steps: (1, done) one address: a Cloudflare Worker passes /api to Render; (2, done on
-      branch `sign-in`) sign in, sign out and GET /api/me in the API; (3) show only the right reviews; (4) sign-in button;
+      branch `sign-in`) sign in, sign out and GET /api/me in the API; (3, done on the branch) show only the
+      right reviews (`ReviewVisibility`); (4) sign-in button;
       (5) go live. "Their own" = the repo owner is their GitHub username. No users table; the
       GitHub token is used once and not kept.
 - [x] "Try again" button and a "server is waking up" message on the list page

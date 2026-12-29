@@ -18,12 +18,15 @@ public class ApiFactory : WebApplicationFactory<Program>
 
     public const string DashboardUrl = "https://dashboard.example";
 
+    public const string DemoOwner = "octo";
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("GitHub:WebhookSecret", WebhookSecret);
         builder.UseSetting("GitHub:ClientId", "test-client-id");
         builder.UseSetting("GitHub:ClientSecret", "test-client-secret");
         builder.UseSetting("Dashboard:PublicUrl", DashboardUrl);
+        builder.UseSetting("Dashboard:DemoOwner", DemoOwner);
         builder.UseSetting("GitHub:PrivateKey", "not-a-real-key");
         builder.UseSetting("Gemini:ApiKey", "not-a-real-key");
         builder.UseSetting("ConnectionStrings:ReviewPilot", "Host=unused"); // never connected to

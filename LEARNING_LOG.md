@@ -750,3 +750,16 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
 ### Mistakes
 - Opened `/api/me` on port 5224 (the API) instead of 5173 (the dashboard).
 - A test caught `:443` in the redirect address, which GitHub would have refused.
+
+## 2026-12-29 - Week 4: sign-in step 3, only your own reviews
+
+### Concepts
+- **IDOR (insecure direct object reference):** changing the number in an address shows someone
+  else's data. Hiding it from the list is not enough: every endpoint must check.
+- **One rule, one place:** the list and the detail endpoint both call `VisibleTo`.
+- **404, not 403:** a 403 would tell a stranger that the review exists.
+- **`IQueryable` + `Where`:** the filter becomes part of the SQL, so other people's reviews
+  never leave the database.
+
+### Mistakes
+- Used the rule in the list but forgot the detail endpoint. The privacy test caught it.
