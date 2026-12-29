@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Moq;
 using ReviewPilot.Api.Analysis;
 using ReviewPilot.Api.Data;
@@ -24,7 +26,9 @@ public class PullRequestHandlerTests
     public PullRequestHandlerTests()
     {
         _handler = new PullRequestHandler(
-            _sourceFiles.Object, _roslyn.Object, _diffs.Object, _reviewer.Object, _reviews.Object, _store.Object);
+            _sourceFiles.Object, _roslyn.Object, _diffs.Object, _reviewer.Object, _reviews.Object, _store.Object,
+            Options.Create(new ReviewLimitOptions { PerOwnerPerDay = 10, TotalPerDay = 50 }),
+            NullLogger<PullRequestHandler>.Instance);
     }
 
     [Fact]
@@ -65,7 +69,28 @@ public class PullRequestHandlerTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => _handler.HandleAsync(job));
 
-        _store.VerifyNoOtherCalls();
+        _store.Verify(s => s.SaveAsync(
+            It.IsAny<PullRequestJob>(), It.IsAny<IReadOnlyList<Finding>>(), It.IsAny<ReviewRun>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(9, 49, true)]   // the last one allowed
+    [InlineData(10, 10, false)] // this owner's limit
+    [InlineData(0, 50, false)]  // everyone's limit
+    public async Task Stops_before_any_work_when_the_daily_limit_is_reached(int forOwner, int total, bool reviewed)
+    {
+        var job = Job("opened");
+        SetUpAnOpenedPullRequest(job);
+        _store.Setup(s => s.CountTodayAsync("octocat")).ReturnsAsync(new ReviewCounts(forOwner, total));
+
+        await _handler.HandleAsync(job);
+
+        _reviews.Verify(r => r.PostAsync(job, Review), reviewed ? Times.Once : Times.Never);
+        if (!reviewed)
+        {
+            _sourceFiles.VerifyNoOtherCalls();
+            _reviewer.VerifyNoOtherCalls();
+        }
     }
 
     private void SetUpAnOpenedPullRequest(PullRequestJob job)

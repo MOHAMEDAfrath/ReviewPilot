@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using ReviewPilot.Api.Analysis;
 using ReviewPilot.Api.Data;
 using ReviewPilot.Api.GitHub;
@@ -15,18 +16,30 @@ public sealed class PullRequestHandler(
     IPullRequestDiffs diffs,
     IPullRequestReviewer reviewer,
     IPullRequestReviews reviews,
-    IReviewStore store) : IPullRequestHandler
+    IReviewStore store,
+    IOptions<ReviewLimitOptions> limits,
+    ILogger<PullRequestHandler> logger) : IPullRequestHandler
 {
     /// <summary>
     /// Reviews a pull request when it is opened: Roslyn finds the issues on changed lines,
     /// one Gemini call explains them, the result is posted as a GitHub review and then stored.
-    /// Does nothing for other actions.
+    /// Does nothing for other actions, or when today's limit is reached.
     /// </summary>
     public async Task HandleAsync(PullRequestJob job)
     {
         // Check first, then do the expensive work.
         if (job.Action != "opened")
             return;
+
+        // The worker runs one job at a time, so no other review can slip in after this check.
+        var today = await store.CountTodayAsync(job.Owner);
+        if (limits.Value.IsReached(today))
+        {
+            logger.LogWarning(
+                "Skipped {Owner}/{Repo}#{Number}: daily limit reached ({ForOwner} for this owner, {Total} in total)",
+                job.Owner, job.Repo, job.Number, today.ForOwner, today.Total);
+            return;
+        }
 
         var files = await sourceFiles.GetAsync(job);
         var findings = await roslyn.AnalyzeAsync(files);

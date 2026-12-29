@@ -8,6 +8,9 @@ public interface IReviewStore
 {
     /// <summary>Stores one posted review: the pull request, the findings, the comments and the cost.</summary>
     Task SaveAsync(PullRequestJob job, IReadOnlyList<Finding> findings, ReviewRun run);
+
+    /// <summary>Counts the reviews stored since midnight UTC, for this owner and in total.</summary>
+    Task<ReviewCounts> CountTodayAsync(string owner);
 }
 
 public sealed class ReviewStore(IDbContextFactory<ReviewPilotDb> dbFactory, TimeProvider time) : IReviewStore
@@ -44,5 +47,17 @@ public sealed class ReviewStore(IDbContextFactory<ReviewPilotDb> dbFactory, Time
         await using var db = await dbFactory.CreateDbContextAsync();
         db.Add(ToStoredReview(job, findings, run, ReviewPrompt.Version, time.GetUtcNow()));
         await db.SaveChangesAsync();
+    }
+
+    public async Task<ReviewCounts> CountTodayAsync(string owner)
+    {
+        var today = new DateTimeOffset(time.GetUtcNow().UtcDateTime.Date, TimeSpan.Zero);
+        await using var db = await dbFactory.CreateDbContextAsync();
+        var todaysReviews = db.reviews.Where(r => r.CreatedAt >= today);
+
+        var forOwner = await todaysReviews.CountAsync(r => r.Owner == owner);
+        var total = await todaysReviews.CountAsync();
+
+        return new ReviewCounts(forOwner, total);
     }
 }

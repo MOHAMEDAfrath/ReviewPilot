@@ -46,6 +46,29 @@ public class ReviewStoreTests
         Assert.Null(Assert.Single(row.Comments).Suggestion);
     }
 
+    [PostgresFact]
+    public async Task Counts_todays_reviews_for_the_owner_and_in_total()
+    {
+        var dbFactory = await TestDatabase.CreateAsync();
+        await using (var db = await dbFactory.CreateDbContextAsync())
+        {
+            var midnight = new DateTimeOffset(2026, 12, 25, 0, 0, 0, TimeSpan.Zero); // Now is 10:00 that day
+            db.AddRange(
+                Row("octo", midnight),                 // today starts exactly at midnight
+                Row("octo", midnight.AddHours(9)),
+                Row("octo", midnight.AddSeconds(-1)),  // yesterday
+                Row("other", midnight.AddHours(1)));   // someone else, only in the total
+            await db.SaveChangesAsync();
+        }
+
+        var counts = await new ReviewStore(dbFactory, new FixedTime(Now)).CountTodayAsync("octo");
+
+        Assert.Equal(new ReviewCounts(ForOwner: 2, Total: 3), counts);
+
+        static StoredReview Row(string owner, DateTimeOffset createdAt) =>
+            new() { Owner = owner, Repo = "shop", PullRequestNumber = 1, CreatedAt = createdAt };
+    }
+
     private sealed class FixedTime(DateTimeOffset now) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;

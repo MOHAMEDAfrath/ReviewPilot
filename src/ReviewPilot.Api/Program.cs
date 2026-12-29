@@ -27,6 +27,11 @@ builder.Services.AddOptions<GeminiOptions>()
     .ValidateDataAnnotations()
     .ValidateOnStart();
 
+builder.Services.AddOptions<ReviewLimitOptions>()
+    .BindConfiguration("ReviewLimits")
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
 builder.Services.AddOptions<DatabaseOptions>()
     .BindConfiguration("ConnectionStrings")
     .ValidateDataAnnotations()
@@ -37,7 +42,7 @@ builder.Services.AddOptions<DatabaseOptions>()
 builder.Services.AddDbContextFactory<ReviewPilotDb>((services, options) =>
     ReviewPilotDb.Configure(options, services.GetRequiredService<IOptions<DatabaseOptions>>().Value.ReviewPilot));
 
-// The dashboard runs on another origin (Vite locally, Static Web Apps when deployed),
+// The dashboard runs on another origin (Vite locally, Cloudflare when deployed),
 // so the browser needs CORS to read the API. Origins come from configuration.
 builder.Services.AddCors(options => options.AddPolicy(ReviewEndpoints.CorsPolicy, policy => policy
     .WithOrigins(builder.Configuration.GetSection("Dashboard:Origins").Get<string[]>() ?? [])
