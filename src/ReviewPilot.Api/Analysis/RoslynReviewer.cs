@@ -43,12 +43,16 @@ public sealed class RoslynReviewer(
             .WithSpecificDiagnosticOptions(
                 ruleIds?.ToDictionary(id => id, _ => ReportDiagnostic.Warn) ?? []);
 
+    /// <summary>Every rule ReviewPilot reports: the built-in ones and our own.</summary>
+    public static readonly IReadOnlySet<string> DefaultRuleIds =
+        new HashSet<string>(NetAnalyzerRules.RuleIds) { EmptyCatchAnalyzer.RuleId, AsyncVoidAnalyzer.RuleId };
+
     /// <summary>The analyzers and rules ReviewPilot runs on every pull request.</summary>
     public static RoslynReviewer CreateDefault(ILogger<RoslynReviewer> logger) =>
         new(
             [new EmptyCatchAnalyzer(), new AsyncVoidAnalyzer(), .. NetAnalyzerRules.Load()],
             logger,
-            new HashSet<string>(NetAnalyzerRules.RuleIds) { EmptyCatchAnalyzer.RuleId, AsyncVoidAnalyzer.RuleId });
+            DefaultRuleIds);
 
     public async Task<IReadOnlyList<Finding>> AnalyzeAsync(
         IReadOnlyList<SourceFile> files, CancellationToken cancellationToken = default)
