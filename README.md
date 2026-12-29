@@ -85,7 +85,7 @@ branch, and the results are in [LEARNING_LOG.md](LEARNING_LOG.md).
 
 - It reviews C# files when a pull request is **opened**, not on later pushes.
 - Each account gets 10 reviews a day, and there are 50 a day for everyone together.
-- It runs on free hosting that sleeps when idle, so the first pull request after a quiet period can be missed.
+- It runs on free hosting that sleeps when idle, so the first pull request after a quiet period gets its review a little later. When the app wakes up, it asks GitHub to resend any webhook it missed, and it never reviews the same pull request twice.
 - Sign in to the dashboard with GitHub to see the reviews of your own repos. Repos that belong to an organisation are reviewed too, but don't show in the dashboard yet.
 
 ## Built with

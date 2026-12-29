@@ -816,3 +816,31 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
 ### Mistakes
 - The `Concise` scorer counted the dot in `Stream.Read` as the end of a sentence, so a good
   comment failed. A failing score can be the scorer's fault: read the output first.
+
+## 2026-12-29 - Week 4: missed webhooks
+
+### Concepts
+- **GitHub never retries a webhook.** It gives up after 10 seconds, and Render needs longer than
+  that to wake up. The app can list its deliveries and ask for a resend, for 3 days.
+- **Idempotent:** doing something twice has the same result as doing it once. A resend can be a
+  duplicate, so `HasReviewAsync` had to come before the resend feature.
+- **`AnyAsync`** becomes SQL `EXISTS`: it answers yes or no without loading the review.
+- **`GroupBy`, then `Where` on the group,** is like SQL `GROUP BY ... HAVING`. One event can have
+  several attempts, so judge the group, not the row.
+- **A pure function** (`MissedDeliveries.Select`) needs no GitHub, so its tests take milliseconds.
+- **An exception that escapes a `BackgroundService`** stops the whole app: catch and log it.
+
+### Live test
+- PR #14, opened while Render was asleep, got one review after 52 seconds. The log also said
+  "Skipped ... it already has a review", so the event arrived twice.
+- Render probably held the first request and passed it on after waking (not confirmed in the
+  logs). If so, the resend was only a safety net here, and the duplicate check did the real work.
+
+### Mistakes
+- Used `Any` instead of `AnyAsync`: it works, but blocks the thread, and the compiler says nothing.
+- Grouped by `Id` (different for every attempt) instead of `Guid` (the same for one event).
+- Wrote "any attempt succeeded" where the rule was "no attempt succeeded": a missing `!`.
+
+### Quiz
+- Not answered yet: what `Select` returns for a 504 followed by a 202, and when a PR would get
+  two reviews without `HasReviewAsync`.

@@ -85,9 +85,10 @@ Design decisions so far:
   "type not found" errors. Never build or run PR code: it is untrusted.
 - Comments are grounded: only comments matching a Roslyn finding (path, line,
   rule) are posted. ReviewPilot only comments; it never approves or blocks.
-- Render's free plan sleeps after 15 idle minutes and takes about a minute to
-  wake, but GitHub gives up on a webhook after 10 seconds: the first PR after a
-  quiet period can be missed and needs redelivering from the GitHub App settings.
+- Render's free plan sleeps after 15 idle minutes and takes about a minute to wake, but GitHub
+  gives up on a webhook after 10 seconds and never retries. So `MissedDeliveryChecker` asks
+  GitHub to resend missed `opened` events when the app starts (not in Development), and
+  `HasReviewAsync` stops the same PR being reviewed twice.
 
 Later weeks: Week 4 polish, README, demo video, and:
 - [x] AI suggestions: tried, measured and NOT shipped (2026-12-29). Asking Gemini for its
@@ -112,4 +113,7 @@ Later weeks: Week 4 polish, README, demo video, and:
 - [x] Findings list on the review page
 - [x] More rules: 26 in total (RP0001, RP0002 `async void`, 24 CA rules), 4 more eval cases.
       The eval numbers on the login page and in the README come from `eval/results/baseline.json`.
+- [x] Missed webhooks are resent when the app wakes up; a PR is never reviewed twice
+- [ ] Severity for each finding (a fixed table per rule, not chosen by Gemini)
+- [ ] Custom rules: hardcoded credentials (RP0003), a local disposable without `using` (RP0004)
 - [ ] Paging on the review list
