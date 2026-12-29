@@ -12,8 +12,10 @@ public interface IReviewStore
     /// <summary>Counts the reviews stored since midnight UTC, for this owner and in total.</summary>
     Task<ReviewCounts> CountTodayAsync(string owner);
 
-    /// <summary>True if this pull request already has a stored review.</summary>
-    Task<bool> HasReviewAsync(string owner, string repo, int number);
+    /// <summary>
+    /// The commit (HeadSha) of this pull request's newest review, or null if it was never reviewed.
+    /// </summary>
+    Task<string?> LastReviewedShaAsync(string owner, string repo, int number);
 }
 
 public sealed class ReviewStore(IDbContextFactory<ReviewPilotDb> dbFactory, TimeProvider time) : IReviewStore
@@ -64,9 +66,10 @@ public sealed class ReviewStore(IDbContextFactory<ReviewPilotDb> dbFactory, Time
         return new ReviewCounts(forOwner, total);
     }
 
-    public async Task<bool> HasReviewAsync(string owner, string repo, int number)
+    public async Task<string?> LastReviewedShaAsync(string owner, string repo, int number)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        return await db.reviews.AnyAsync(x=>x.Owner == owner && x.Repo == repo && x.PullRequestNumber == number);
+        var result = await db.reviews.Where(x => x.Owner == owner && x.Repo == repo && x.PullRequestNumber == number).OrderByDescending(x=>x.CreatedAt).Select(x=>x.HeadSha).FirstOrDefaultAsync();
+        return result;
     }
 }

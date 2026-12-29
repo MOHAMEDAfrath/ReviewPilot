@@ -70,16 +70,32 @@ public class ReviewStoreTests
     }
 
     [PostgresFact]
-    public async Task Knows_which_pull_requests_already_have_a_review()
+    public async Task Finds_the_commit_of_the_newest_review()
     {
         var dbFactory = await TestDatabase.CreateAsync();
-        var store = new ReviewStore(dbFactory, new FixedTime(Now));
-        await store.SaveAsync(Job, [Rethrow], Run); // octo/shop#7
+        // Not saved in order of time, so the query has to sort.
+        await SaveAsync(Job with { HeadSha = "first" }, Now);
+        await SaveAsync(Job with { HeadSha = "third" }, Now.AddHours(2));
+        await SaveAsync(Job with { HeadSha = "second" }, Now.AddHours(1));
+        // Newer, but not this pull request.
+        await SaveAsync(Job with { HeadSha = "other number", Number = 8 }, Now.AddHours(3));
+        await SaveAsync(Job with { HeadSha = "other repo", Repo = "blog" }, Now.AddHours(3));
+        await SaveAsync(Job with { HeadSha = "other owner", Owner = "other" }, Now.AddHours(3));
 
-        Assert.True(await store.HasReviewAsync("octo", "shop", 7));
-        Assert.False(await store.HasReviewAsync("octo", "shop", 8));
-        Assert.False(await store.HasReviewAsync("octo", "blog", 7));
-        Assert.False(await store.HasReviewAsync("other", "shop", 7));
+        var sha = await new ReviewStore(dbFactory, new FixedTime(Now)).LastReviewedShaAsync("octo", "shop", 7);
+
+        Assert.Equal("third", sha);
+
+        Task SaveAsync(PullRequestJob job, DateTimeOffset at) =>
+            new ReviewStore(dbFactory, new FixedTime(at)).SaveAsync(job, [Rethrow], Run);
+    }
+
+    [PostgresFact]
+    public async Task A_pull_request_without_a_review_has_no_last_commit()
+    {
+        var dbFactory = await TestDatabase.CreateAsync();
+
+        Assert.Null(await new ReviewStore(dbFactory, new FixedTime(Now)).LastReviewedShaAsync("octo", "shop", 7));
     }
 
     private sealed class FixedTime(DateTimeOffset now) : TimeProvider

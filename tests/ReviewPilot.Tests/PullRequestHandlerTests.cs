@@ -115,7 +115,7 @@ public class PullRequestHandlerTests
     {
         var job = Job("opened");
         SetUpAnOpenedPullRequest(job);
-        _store.Setup(s => s.HasReviewAsync("octocat", "test-repo", 42)).ReturnsAsync(true);
+        _store.Setup(s => s.LastReviewedShaAsync("octocat", "test-repo", 42)).ReturnsAsync("abc123");
 
         await _handler.HandleAsync(job);
 

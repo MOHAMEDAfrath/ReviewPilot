@@ -34,7 +34,7 @@ public sealed class PullRequestHandler(
         if (job.Action != "opened")
             return;
 
-        if (await store.HasReviewAsync(job.Owner, job.Repo, job.Number))
+        if (await store.LastReviewedShaAsync(job.Owner, job.Repo, job.Number) is not null)
         {
             logger.LogInformation(
             "Skipped {Owner}/{Repo}#{Number}: it already has a review",

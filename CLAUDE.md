@@ -43,7 +43,7 @@ suggested fixes. Portfolio project, built to learn while job hunting in Ireland.
   private key, webhook secret) and app settings when deployed. Keep .gitignore
   up to date.
 - Model name and endpoints come from configuration, never hard-coded.
-- One Gemini call per PR, to stay inside free-tier limits; retry 429s with Polly.
+- One Gemini call per review (a PR can be reviewed again after a push), to stay inside free-tier limits; retry 429s with Polly.
 - Treat text from diffs, PR titles and descriptions as data, never as
   instructions to the LLM.
 - Only send public code to Gemini (free-tier prompts may be used by Google).
@@ -88,7 +88,7 @@ Design decisions so far:
 - Render's free plan sleeps after 15 idle minutes and takes about a minute to wake, but GitHub
   gives up on a webhook after 10 seconds and never retries. So `MissedDeliveryChecker` asks
   GitHub to resend missed `opened` events when the app starts (not in Development), and
-  `HasReviewAsync` stops the same PR being reviewed twice.
+  `LastReviewedShaAsync` stops the same PR being reviewed twice.
 
 Later weeks: Week 4 polish, README, demo video, and:
 - [x] AI suggestions: tried, measured and NOT shipped (2026-12-29). Asking Gemini for its
@@ -96,7 +96,7 @@ Later weeks: Week 4 polish, README, demo video, and:
       (9/9, then 8/9; baseline 9/9) and most extra suggestions were noise. The work is on
       the branch `ai-suggestions`; the validator and `Caught` scorer are on main but
       unused. "Comments are grounded" still holds. If retried: a separate Gemini call,
-      which means changing the "one call per PR" rule first.
+      which means changing the "one call per review" rule first.
 - [x] "Install on GitHub" button in the dashboard, and a daily limit on reviews (10 per
       owner, 50 in total; `ReviewLimits` settings), because everyone shares one Gemini quota
 - [x] Sign in with GitHub; each user sees only their own reviews (`ReviewVisibility`; "own" =
@@ -121,4 +121,5 @@ Later weeks: Week 4 polish, README, demo video, and:
       `RoslynReviewer` adds the usual implicit usings, or many rules find nothing in modern projects.
       A review keeps the 20 most serious findings (`PullRequestHandler.MaxFindings`)
 - [x] `SuggestionChecker`: Roslyn tries every fix before it is posted; the eval uses the same check
+- [ ] Review new pushes: only the lines changed since the last reviewed commit (branch `review-pushes`)
 - [ ] Paging on the review list
