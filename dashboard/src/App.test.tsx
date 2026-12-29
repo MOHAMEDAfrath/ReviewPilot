@@ -143,6 +143,9 @@ test('shows every comment of a review', async () => {
 
   expect(await screen.findByText('First problem.')).toBeInTheDocument()
   expect(screen.getByText('Second problem.')).toBeInTheDocument()
+  // The findings list is on the page, and the link leads to a comment that exists.
+  const href = screen.getByRole('link', { name: 'Line 9 RP0001' }).getAttribute('href')!
+  expect(document.getElementById(decodeURIComponent(href.slice(1)))).toHaveTextContent('Second problem.')
   expect(screen.queryByText('No problems found')).not.toBeInTheDocument()
 })
 

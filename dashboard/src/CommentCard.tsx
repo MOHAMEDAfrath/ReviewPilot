@@ -1,9 +1,10 @@
 import type { CommentDto } from './api/types'
 import { CopyButton } from './CopyButton'
+import { findingId } from './findingId'
 
 export function CommentCard({ comment }: { comment: CommentDto }) {
   return (
-    <article className="comment">
+    <article className="comment" id={findingId(comment)}>
       <h3>{comment.ruleId}</h3>
       <p>{comment.path}:{comment.line}</p>
       <p>{comment.body}</p>

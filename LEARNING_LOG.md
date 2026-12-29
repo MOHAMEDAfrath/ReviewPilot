@@ -708,3 +708,16 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
 - **`string | number`:** the value can be either type.
 - **`<dl>`, `<dt>`, `<dd>`:** HTML for a list of labels and their values.
 - **`slice(0, 7)`:** the first 7 characters, like `Substring(0, 7)`.
+
+## 2026-12-29 - Week 4: findings list on the review page
+
+### Concepts
+- **`map(f => f.path)`** is `Select(f => f.Path)`, and **`filter`** is `Where`.
+- **`[...new Set(list)]`** removes duplicates, like `Distinct().ToList()`.
+- **`href="#abc"`** jumps to the element with `id="abc"`. The link and the comment both call
+  `findingId`, so the names always match.
+- **Test the pieces and the page:** the list's own tests can pass while the page never uses it.
+
+### Mistakes
+- Wrote `map(f => f)`, which keeps the whole finding, instead of `map(f => f.path)`.
+  TypeScript said so: "Type 'FindingDto' is not assignable to type 'string'".

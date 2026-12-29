@@ -3,6 +3,8 @@ import { useParams } from 'react-router'
 import type { ReviewDetail } from './api/types'
 import { CommentCard } from './CommentCard'
 import { DetailBanner } from './DetailBanner'
+import { findingId } from './findingId'
+import { FindingsList } from './FindingsList'
 
 export function ReviewDetailPage() {
     const { id } = useParams()
@@ -25,11 +27,16 @@ export function ReviewDetailPage() {
     return (
         <>
             <DetailBanner review={review} />
-            <h2>Comments</h2>
             {review.findings.length === 0 && <p>No problems found</p>}
-            {review.findings.length > 0 && review.comments.length === 0 &&
-                <p>Problems were found, but no comments were written</p>}
-            {review.comments.map(c => (<CommentCard key={`${c.path}:${c.line}:${c.ruleId}`} comment={c} />))}
+            {review.findings.length > 0 && (
+                <div className="review-body">
+                    <FindingsList findings={review.findings} comments={review.comments} />
+                    <div>
+                        {review.comments.length === 0 && <p>Problems were found, but no comments were written</p>}
+                        {review.comments.map(c => <CommentCard key={findingId(c)} comment={c} />)}
+                    </div>
+                </div>
+            )}
         </>
     )
 }

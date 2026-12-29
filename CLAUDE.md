@@ -104,4 +104,5 @@ Later weeks: Week 4 polish, README, demo video, and:
 - [x] Copy button on suggested fixes
 - [x] Review list grouped by day
 - [x] Banner on the review page
-- [ ] Rest of the dashboard design: findings sidebar on the review page; also paging
+- [x] Findings list on the review page
+- [ ] Paging on the review list

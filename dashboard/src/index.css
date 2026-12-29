@@ -143,6 +143,73 @@ th {
   font-weight: 600;
 }
 
+/* The review page under the banner: findings on the left, comments on the right.
+   On small screens the findings go above the comments. */
+.review-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* long code scrolls in its box, not the page */
+  gap: 1rem 3rem;
+}
+
+@media (min-width: 56rem) {
+  .review-body {
+    grid-template-columns: 17rem minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .findings {
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+
+.findings {
+  padding-top: 1.5rem;
+}
+
+.findings h2 {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.findings h3 {
+  margin: 1.25rem 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.findings ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finding {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.6rem 1rem;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+a.finding:hover {
+  background: var(--panel);
+}
+
+.finding code {
+  color: var(--muted);
+  font: 0.8125rem/1.8 'Geist Mono', ui-monospace, Consolas, monospace;
+}
+
+/* The comment someone jumped to from the findings list. */
+.comment:target h3 {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* One review comment. */
 .comment {
   padding: 1.5rem 0;
