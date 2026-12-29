@@ -1,6 +1,4 @@
 using System.Text.RegularExpressions;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using ReviewPilot.Api.Analysis;
 using ReviewPilot.Api.GitHub;
 using ReviewPilot.Api.Reviews;
@@ -42,40 +40,17 @@ public static class EvalScorer
     }
 
     /// <summary>
-    /// Roslyn grades Gemini: put each suggestion in place of its line and analyse again.
-    /// A suggestion passes if its finding is gone and it adds no syntax errors
-    /// (otherwise replacing the line with rubbish would also make the finding go away).
+    /// Roslyn grades Gemini, with the same check the live app uses before it posts a fix.
+    /// This scores Gemini's own answer: the app would leave the failing fixes out.
     /// </summary>
     public static async Task<CheckResult> FixesAsync(SourceFile file, ReviewResult review, IRoslynReviewer roslyn)
     {
-        var withSuggestion = review.Comments.Where(c => !string.IsNullOrWhiteSpace(c.Suggestion)).ToList();
-        var problems = new List<string>();
-        var errorsBefore = SyntaxErrors(file.Text);
+        var total = review.Comments.Count(c => !string.IsNullOrWhiteSpace(c.Suggestion));
+        var problems = await SuggestionChecker.FindProblemsAsync(review.Comments, [file], roslyn);
 
-        foreach (var comment in withSuggestion)
-        {
-            var lines = file.Text.Split('\n');
-            lines[comment.Line - 1] = comment.Suggestion!;
-            var fixedText = string.Join("\n", lines);
-
-            if (SyntaxErrors(fixedText) > errorsBefore)
-            {
-                problems.Add($"suggestion for {comment.RuleId} on line {comment.Line} breaks the syntax");
-                continue;
-            }
-
-            var after = await roslyn.AnalyzeAsync([file with { Text = fixedText }]);
-            if (after.Any(f => f.RuleId == comment.RuleId && f.Line == comment.Line))
-                problems.Add($"suggestion for {comment.RuleId} on line {comment.Line} doesn't fix it");
-        }
-
-        return new CheckResult(withSuggestion.Count - problems.Count, withSuggestion.Count, problems);
+        return new CheckResult(total - problems.Count, total,
+            [.. problems.Select(p => $"suggestion for {p.Key.RuleId} on line {p.Key.Line} {p.Value}")]);
     }
-
-    private static int SyntaxErrors(string text) =>
-        CSharpSyntaxTree.ParseText(text, new CSharpParseOptions(LanguageVersion.Latest))
-            .GetDiagnostics()
-            .Count(d => d.Severity == DiagnosticSeverity.Error);
 
     /// <summary>
     /// Is every comment body short and in its own words? A body passes if it has at most

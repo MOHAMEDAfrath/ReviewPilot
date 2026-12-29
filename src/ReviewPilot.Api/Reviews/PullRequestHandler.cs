@@ -25,7 +25,7 @@ public sealed class PullRequestHandler(
 
     /// <summary>
     /// Reviews a pull request when it is opened: Roslyn finds the issues on changed lines,
-    /// one Gemini call explains them, the result is posted as a GitHub review and then stored.
+    /// one Gemini call explains them, Roslyn checks the suggested fixes, the result is posted as a GitHub review and then stored.
     /// Does nothing for other actions, or when today's limit is reached.
     /// </summary>
     public async Task HandleAsync(PullRequestJob job)
@@ -56,6 +56,11 @@ public sealed class PullRequestHandler(
         var findings = MostSerious(await roslyn.AnalyzeAsync(files));
         var diff = await diffs.GetAsync(job);
         var run = await reviewer.ReviewAsync(diff, findings);
+
+        // One click on GitHub puts a fix into the code, so only post fixes that work.
+        var checkedReview = await SuggestionChecker.RemoveBrokenAsync(run.Result, files, roslyn);
+        run = run with { Result = checkedReview };
+
         await reviews.PostAsync(job, run.Result);
 
         // Saved after posting: if saving fails, the review is still on GitHub and the worker

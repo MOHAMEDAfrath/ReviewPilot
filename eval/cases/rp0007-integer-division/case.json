@@ -1,0 +1,4 @@
+{
+  "description": "A percentage that is almost always 0, because whole numbers are divided first.",
+  "expected": [ { "ruleId": "RP0007", "line": 7 } ]
+}

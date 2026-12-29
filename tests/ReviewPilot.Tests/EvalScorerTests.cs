@@ -7,10 +7,10 @@ namespace ReviewPilot.Tests;
 
 public class EvalScorerTests
 {
-    private static readonly Finding Rethrow = new("src/demo/Input.cs", 16, "CA2200", "Re-throwing caught exception changes stack information");
+    private static readonly Finding Rethrow = new("src/ca2200-rethrow/Input.cs", 16, "CA2200", "Re-throwing caught exception changes stack information");
 
     private static ReviewComment Comment(string body = "Use throw; to keep the stack trace.", string? suggestion = null, int line = 16) =>
-        new("src/demo/Input.cs", line, "CA2200", body, suggestion);
+        new("src/ca2200-rethrow/Input.cs", line, "CA2200", body, suggestion);
 
     private static ReviewResult Review(params ReviewComment[] comments) => new("A summary.", comments);
 

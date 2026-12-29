@@ -61,6 +61,23 @@ public class PullRequestHandlerTests
     }
 
     [Fact]
+    public async Task Posts_and_stores_a_comment_without_its_broken_fix()
+    {
+        var job = Job("opened");
+        SetUpAnOpenedPullRequest(job);
+        var broken = new ReviewComment("src/Order.cs", 1, "CA2200", "Explanation", "class Order {{{");
+        var expected = broken with { Suggestion = null };
+        _reviewer.Setup(r => r.ReviewAsync("the diff", It.IsAny<IReadOnlyList<Finding>>()))
+            .ReturnsAsync(Run with { Result = new ReviewResult("A summary", [broken]) });
+
+        await _handler.HandleAsync(job);
+
+        _reviews.Verify(r => r.PostAsync(job, It.Is<ReviewResult>(x => x.Comments.Single() == expected)));
+        _store.Verify(s => s.SaveAsync(job, It.IsAny<IReadOnlyList<Finding>>(),
+            It.Is<ReviewRun>(x => x.Result.Comments.Single().Suggestion == null)));
+    }
+
+    [Fact]
     public async Task Stores_nothing_when_posting_fails()
     {
         var job = Job("opened");

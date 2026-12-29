@@ -1,0 +1,4 @@
+{
+  "description": "An Entity Framework query built from text.",
+  "expected": [ { "ruleId": "RP0009", "line": 7 } ]
+}
