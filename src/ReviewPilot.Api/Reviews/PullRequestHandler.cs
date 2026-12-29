@@ -20,6 +20,9 @@ public sealed class PullRequestHandler(
     IOptions<ReviewLimitOptions> limits,
     ILogger<PullRequestHandler> logger) : IPullRequestHandler
 {
+    /// <summary>More comments than this would hide the important ones, and make Gemini's answer too long.</summary>
+    public const int MaxFindings = 20;
+
     /// <summary>
     /// Reviews a pull request when it is opened: Roslyn finds the issues on changed lines,
     /// one Gemini call explains them, the result is posted as a GitHub review and then stored.
@@ -50,7 +53,7 @@ public sealed class PullRequestHandler(
         }
 
         var files = await sourceFiles.GetAsync(job);
-        var findings = await roslyn.AnalyzeAsync(files);
+        var findings = MostSerious(await roslyn.AnalyzeAsync(files));
         var diff = await diffs.GetAsync(job);
         var run = await reviewer.ReviewAsync(diff, findings);
         await reviews.PostAsync(job, run.Result);
@@ -58,5 +61,13 @@ public sealed class PullRequestHandler(
         // Saved after posting: if saving fails, the review is still on GitHub and the worker
         // logs the error. No retry, so a pull request is never reviewed twice.
         await store.SaveAsync(job, findings, run);
+    }
+
+    /// <summary>The most serious findings, at most <see cref="MaxFindings"/>, in their original order.</summary>
+    public static IReadOnlyList<Finding> MostSerious(IReadOnlyList<Finding> findings)
+    {
+        // OrderByDescending is stable: equally serious findings keep the order of the files.
+        var keep = findings.OrderByDescending(f => RuleSeverity.For(f.RuleId)).Take(MaxFindings).ToHashSet();
+        return [.. findings.Where(keep.Contains)];
     }
 }

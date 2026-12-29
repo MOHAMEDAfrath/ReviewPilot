@@ -34,6 +34,20 @@ public sealed class RoslynReviewer(
 
     private static readonly CSharpParseOptions ParseOptions = new(LanguageVersion.Latest);
 
+    // Modern projects switch on "implicit usings", so their files don't say "using System;".
+    // Without these lines Roslyn doesn't know what Task or Exception is, and many rules find nothing.
+    private static readonly SyntaxTree ImplicitUsings = CSharpSyntaxTree.ParseText(
+        string.Concat(new[]
+        {
+            "System", "System.Collections.Generic", "System.IO", "System.Linq", "System.Net.Http",
+            "System.Net.Http.Json", "System.Threading", "System.Threading.Tasks",
+            "Microsoft.AspNetCore.Builder", "Microsoft.AspNetCore.Hosting", "Microsoft.AspNetCore.Http",
+            "Microsoft.AspNetCore.Routing", "Microsoft.Extensions.Configuration",
+            "Microsoft.Extensions.DependencyInjection", "Microsoft.Extensions.Hosting", "Microsoft.Extensions.Logging",
+        }.Select(name => $"global using {name};\n")),
+        ParseOptions,
+        path: "ReviewPilot.ImplicitUsings.cs");
+
     private readonly ImmutableArray<DiagnosticAnalyzer> _analyzers = [.. analyzers];
 
     // Like "dotnet_diagnostic.CA2200.severity = warning" in .editorconfig: many CA rules
@@ -48,12 +62,15 @@ public sealed class RoslynReviewer(
         new HashSet<string>(NetAnalyzerRules.RuleIds)
         {
             EmptyCatchAnalyzer.RuleId, AsyncVoidAnalyzer.RuleId, HardcodedSecretAnalyzer.RuleId,
-        };
+        }
+        .Union(CompilerRules.RuleIds)
+        .Union(CustomRules.All.Select(rule => rule.RuleId))
+        .ToHashSet();
 
     /// <summary>The analyzers and rules ReviewPilot runs on every pull request.</summary>
     public static RoslynReviewer CreateDefault(ILogger<RoslynReviewer> logger) =>
         new(
-            [new EmptyCatchAnalyzer(), new AsyncVoidAnalyzer(), new HardcodedSecretAnalyzer(), .. NetAnalyzerRules.Load()],
+            [new EmptyCatchAnalyzer(), new AsyncVoidAnalyzer(), new HardcodedSecretAnalyzer(), .. CustomRules.All, .. NetAnalyzerRules.Load()],
             logger,
             DefaultRuleIds);
 
@@ -69,15 +86,20 @@ public sealed class RoslynReviewer(
 
         var compilation = CSharpCompilation.Create(
             "ReviewPilotAnalysis",
-            trees,
+            trees.Append(ImplicitUsings),
             References.Value,
             _options);
 
-        // Analyzer diagnostics only: compiler errors like "type not found" are expected,
+        // Compiler errors are left out: errors like "type not found" are expected,
         // because we only have the changed files, not the whole project.
         var diagnostics = await compilation
             .WithAnalyzers(_analyzers)
             .GetAnalyzerDiagnosticsAsync(cancellationToken);
+
+        // The compiler's own warnings, but only the ones we picked (CompilerRules).
+        if (ruleIds is not null)
+            diagnostics = diagnostics.AddRange(compilation.GetDiagnostics(cancellationToken)
+                .Where(d => d.Id.StartsWith("CS", StringComparison.Ordinal) && ruleIds.Contains(d.Id)));
 
         var changedLines = files.ToDictionary(f => f.Path, f => f.ChangedLines);
         var findings = new List<Finding>();
@@ -107,6 +129,6 @@ public sealed class RoslynReviewer(
             }
         }
 
-        return [.. findings.OrderBy(f => f.Path, StringComparer.Ordinal).ThenBy(f => f.Line)];
+        return [.. findings.Distinct().OrderBy(f => f.Path, StringComparer.Ordinal).ThenBy(f => f.Line)];
     }
 }

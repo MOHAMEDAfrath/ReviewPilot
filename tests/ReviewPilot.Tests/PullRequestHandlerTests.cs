@@ -160,6 +160,19 @@ public class PullRequestHandlerTests
         _reviews.VerifyNoOtherCalls();
     }
 
+    [Fact]
+    public void Keeps_the_most_serious_findings_when_there_are_too_many()
+    {
+        var low = Enumerable.Range(1, 30).Select(line => new Finding("A.cs", line, "CA1869", "Low"));
+        var critical = new Finding("Z.cs", 1, "CA2100", "Critical");
+
+        var kept = PullRequestHandler.MostSerious([.. low, critical]);
+
+        Assert.Equal(PullRequestHandler.MaxFindings, kept.Count);
+        Assert.Equal(critical, kept[^1]);                                   // kept, still in its place
+        Assert.Equal(Enumerable.Range(1, 19), kept.SkipLast(1).Select(f => f.Line)); // then the first ones
+    }
+
     private static PullRequestJob Job(string action) =>
         new(987, "octocat", "test-repo", 42, action, "abc123");
 }

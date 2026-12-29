@@ -41,6 +41,50 @@ public static class NetAnalyzerRules
         "CA2100", // SQL built from text: possible SQL injection
         "CA5350", // weak cryptography, like SHA1
         "CA5351", // broken cryptography, like MD5
+        "CA1065", // exception thrown where nobody expects one, like a property or ToString
+        "CA1069", // two enum members with the same value
+        "CA1827", // Count() > 0: use Any()
+        "CA1828", // CountAsync() > 0: use AnyAsync()
+        "CA1829", // Count() on a list: use its Count property
+        "CA1841", // Keys.Contains: use ContainsKey
+        "CA1851", // an IEnumerable read twice may run its query twice
+        "CA1853", // ContainsKey before Remove is not needed
+        "CA1864", // ContainsKey then Add: use TryAdd
+        "CA1868", // Contains before a set's Add or Remove is not needed
+        "CA1871", // ThrowIfNull boxes a nullable struct
+        "CA2000", // disposable object that is never disposed
+        "CA2002", // lock on this, a type or a string, which other code can lock too
+        "CA2011", // property that sets itself forever
+        "CA2018", // Buffer.BlockCopy counts bytes, not items
+        "CA2019", // ThreadStatic field with an initial value only one thread sees
+        "CA2023", // broken braces in a logging template
+        "CA2024", // EndOfStream blocks in async code
+        "CA2025", // object disposed while a task still uses it
+        "CA2027", // Task.Delay keeps running after WhenAny
+        "CA2028", // Regex.IsMatch before Regex.Match is not needed
+        "CA2213", // disposable field that Dispose forgets
+        "CA2214", // virtual method called in a constructor
+        "CA2215", // Dispose does not call the base class
+        "CA2244", // same key twice in an initializer: the first value is lost
+        "CA2246", // object and its member assigned in one statement
+        "CA2248", // HasFlag with another enum always throws
+        "CA2259", // ThreadStatic on a non-static field does nothing
+        "CA2261", // SuppressThrowing on a Task with a result throws
+        "CA2264", // null check on a value that can never be null
+        "CA2265", // Span compared with null
+        "CA2300", // BinaryFormatter: attackers can run code
+        "CA2350", // DataTable.ReadXml with untrusted data
+        "CA3006", // user input used to start a program
+        "CA5358", // unsafe cipher mode, like ECB
+        "CA5364", // outdated security protocol, like SSL 3
+        "CA5379", // password hashing with a weak algorithm
+        "CA5380", // certificate added to the trusted root store
+        "CA5387", // password hashing with too few rounds
+        "CA5389", // zip entry can write outside its folder
+        "CA5390", // encryption key in the code
+        "CA5397", // outdated TLS version
+        "CA5404", // token check switched off, like expiry
+        "CA5405", // token check that always passes
     };
 
     private static readonly Lazy<IReadOnlyList<DiagnosticAnalyzer>> Analyzers = new(LoadAnalyzers);
