@@ -59,14 +59,19 @@ th {
 
 /* The dark bar at the top of every page. */
 .top-bar {
-  padding: 1rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  /* Full width, but the contents line up with <main> (75rem wide) on big screens. */
+  padding: 0.75rem max(1.25rem, calc((100% - 75rem) / 2));
   color: #fff;
   background: var(--ink);
 }
 
 .top-bar h1 {
-  max-width: 75rem;
-  margin: 0 auto;
+  margin: 0;
   font-size: 1.0625rem;
   font-weight: 600;
 }
@@ -80,6 +85,13 @@ th {
   text-decoration: none;
   background: var(--ink);
   border-radius: 6px;
+}
+
+/* On the dark bar the colours swap, so the button stands out. */
+.top-bar .button {
+  padding: 0.4rem 1rem;
+  color: var(--ink);
+  background: #fff;
 }
 
 /* The review's details: side by side, wrapping on small screens. */
