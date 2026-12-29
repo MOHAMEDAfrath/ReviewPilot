@@ -10,13 +10,12 @@ namespace ReviewPilot.Api.Reviews;
 /// <summary>Read-only API for the dashboard.</summary>
 public static class ReviewEndpoints
 {
-    public const string CorsPolicy = "dashboard";
     public const int MaxPageSize = 100;
 
     public static void MapReviewApi(this IEndpointRouteBuilder app)
     {
         // A group: shared prefix and settings, like [Route("api/reviews")] on a controller.
-        var reviews = app.MapGroup("/api/reviews").RequireCors(CorsPolicy);
+        var reviews = app.MapGroup("/api/reviews");
         reviews.MapGet("/", ListReviewsAsync);
         reviews.MapGet("/{id:long}", GetReviewAsync);
     }

@@ -68,6 +68,8 @@ branch, and the results are in [LEARNING_LOG.md](LEARNING_LOG.md).
 - **Private repositories are skipped.** Google may use free-tier prompts, so only public code is sent to Gemini.
 - **Text from a pull request is data, not instructions.** The prompt says so, and the validator limits what a trick could achieve.
 - **It only comments.** It never approves or blocks a pull request.
+- **You only see your own reviews.** The API checks this for every request, and answers 404 for anyone else's review.
+- **The GitHub token is thrown away after sign-in.** It is used once, to ask who you are. After that, an `HttpOnly` cookie does the job.
 - **One Gemini call per pull request,** repeated only if Gemini is busy or doesn't answer, to stay within the free quota.
 
 ## Good to know before you install it
@@ -75,7 +77,7 @@ branch, and the results are in [LEARNING_LOG.md](LEARNING_LOG.md).
 - It reviews C# files when a pull request is **opened**, not on later pushes.
 - Each account gets 10 reviews a day, and there are 50 a day for everyone together.
 - It runs on free hosting that sleeps when idle, so the first pull request after a quiet period can be missed.
-- Reviews appear on a public dashboard.
+- Sign in to the dashboard with GitHub to see the reviews of your own repos. Repos that belong to an organisation are reviewed too, but don't show in the dashboard yet.
 
 ## Built with
 

@@ -98,13 +98,11 @@ Later weeks: Week 4 polish, README, demo video, and:
       which means changing the "one call per PR" rule first.
 - [x] "Install on GitHub" button in the dashboard, and a daily limit on reviews (10 per
       owner, 50 in total; `ReviewLimits` settings), because everyone shares one Gemini quota
-- [ ] Sign in with GitHub; each user sees only their own reviews. Keep
-      a public demo view, so employers can look without signing in.
-      Steps: (1, done) one address: a Cloudflare Worker passes /api to Render; (2, done on
-      branch `sign-in`) sign in, sign out and GET /api/me in the API; (3, done on the branch) show only the
-      right reviews (`ReviewVisibility`); (4, done on the branch) sign-in button;
-      (5) go live. "Their own" = the repo owner is their GitHub username. No users table; the
-      GitHub token is used once and not kept.
+- [x] Sign in with GitHub; each user sees only their own reviews (`ReviewVisibility`; "own" =
+      the repo owner is their GitHub username). Visitors see the demo owner's reviews. A
+      Cloudflare Worker passes /api to Render, so there is one address and no CORS. No users
+      table; the GitHub token is used once and not kept.
+- [x] Login page at `/` (the list is at `/reviews`), logo, "This is a demo" message
 - [x] "Try again" button and a "server is waking up" message on the list page
 - [x] Copy button on suggested fixes
 - [x] Review list grouped by day

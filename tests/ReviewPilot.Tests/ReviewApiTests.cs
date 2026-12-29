@@ -60,21 +60,17 @@ public class ReviewApiTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    [Theory]
-    [InlineData("http://localhost:5173", true)]   // the Vite dev server, from appsettings.Development.json
-    [InlineData("https://evil.example", false)]
-    public async Task Only_the_dashboard_origin_may_read_the_api(string origin, bool allowed)
+    [Fact]
+    public async Task No_other_site_may_read_the_api()
     {
         using var factory = new ApiFactory();
-        // A CORS "preflight": the browser asks first whether this origin may send a GET.
-        var request = new HttpRequestMessage(HttpMethod.Options, "/api/reviews");
-        request.Headers.Add("Origin", origin);
-        request.Headers.Add("Access-Control-Request-Method", "GET");
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/reviews?pageSize=500");
+        request.Headers.Add("Origin", "https://evil.example");
 
         var response = await factory.CreateClient().SendAsync(request);
 
-        Assert.Equal(allowed, response.Headers.TryGetValues("Access-Control-Allow-Origin", out var values)
-            && values.Single() == origin);
+        // Without this header, the browser hides the answer from the other site's code.
+        Assert.False(response.Headers.Contains("Access-Control-Allow-Origin"));
     }
 
     [PostgresFact]
