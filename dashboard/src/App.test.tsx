@@ -79,9 +79,13 @@ test.each([
 })
 
 test('tries again when the button is clicked', async () => {
-  const fakeFetch = vi.fn()
-    .mockRejectedValueOnce(new TypeError('Failed to fetch')) // asleep the first time
-    .mockResolvedValueOnce(Response.json(page))              // awake the second time
+  let listCalls = 0
+  const fakeFetch = vi.fn(async (url: string) => {
+    if (url === '/api/me') return new Response(null, { status: 401 })
+    listCalls++
+    if (listCalls === 1) throw new TypeError('Failed to fetch') // asleep the first time
+    return Response.json(page)                                  // awake the second time
+  })
   vi.stubGlobal('fetch', fakeFetch)
   renderAt('/')
 
@@ -91,7 +95,24 @@ test('tries again when the button is clicked', async () => {
   expect(screen.getByText('Loading reviews…')).toBeInTheDocument()
   expect(screen.queryByText('Reviews could not be loaded')).not.toBeInTheDocument()
   expect(await screen.findByText('test-owner/test-repo #42')).toBeInTheDocument()
-  expect(fakeFetch).toHaveBeenCalledTimes(2)
+  expect(listCalls).toBe(2)
+})
+
+test('shows who is signed in at the top of the page', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+    Response.json(url === '/api/me' ? { login: 'octocat' } : page)))
+
+  renderAt('/')
+
+  expect(await screen.findByText('octocat')).toBeInTheDocument()
+})
+
+test('says so when signing in failed', () => {
+  vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+
+  renderAt('/?signin=failed')
+
+  expect(screen.getByRole('alert')).toHaveTextContent('Sign-in did not work')
 })
 
 const detail: ReviewDetail = {

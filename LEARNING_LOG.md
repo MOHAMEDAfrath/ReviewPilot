@@ -763,3 +763,15 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
 
 ### Mistakes
 - Used the rule in the list but forgot the detail endpoint. The privacy test caught it.
+
+## 2026-12-29 - Week 4: sign-in step 4, the button
+
+### Concepts
+- **Relative addresses:** `/api/me` uses the address the page is on, so the same code works
+  locally and on the live site.
+- **`onClick={signOut}`** gives React the function to run later; `signOut()` runs it at once.
+- **`<a>` leaves the page, `<Link>` stays inside React.** Signing in has to leave the page.
+- **Hiding a button is not security:** the API's `VisibleTo` rule does the protecting.
+
+### Mistakes
+- Called `/api/auth/login` (starts a sign-in) instead of `/api/me` (asks who is signed in).

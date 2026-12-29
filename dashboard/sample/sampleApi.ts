@@ -33,8 +33,23 @@ export function sampleApi(): Plugin {
     name: 'sample-api',
     apply: 'serve', // never in a build
     configureServer(server) {
+      let signedIn = false // a pretend sign-in, so both versions of the page can be tried
       server.middlewares.use((request, response, next) => {
         if (!request.url?.startsWith('/api/')) return next()
+        if (request.url === '/api/auth/login') {
+          signedIn = true
+          response.writeHead(302, { Location: '/' })
+          return response.end()
+        }
+        if (request.url === '/api/auth/logout') {
+          signedIn = false
+          response.statusCode = 204
+          return response.end()
+        }
+        if (request.url === '/api/me') {
+          response.writeHead(signedIn ? 200 : 401, { 'Content-Type': 'application/json' })
+          return response.end(JSON.stringify(signedIn ? { login: 'octo' } : null))
+        }
         const body = answer(request.url)
         response.statusCode = body ? 200 : 404
         response.setHeader('Content-Type', 'application/json')

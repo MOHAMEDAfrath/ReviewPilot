@@ -1,6 +1,11 @@
 // The JSON the API returns. Keep in step with
 // src/ReviewPilot.Api/Reviews/ReviewDtos.cs.
 
+/** Who is signed in: the answer from GET /api/me. */
+export type Me = {
+  login: string
+}
+
 /** One row in the review list. */
 export type ReviewSummary = {
   id: number
