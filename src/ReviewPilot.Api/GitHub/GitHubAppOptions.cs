@@ -11,4 +11,8 @@ public sealed class GitHubAppOptions
     /// <summary>The full text of the .pem file GitHub generates.</summary>
     [Required]
     public string PrivateKey { get; init; } = "";
+
+    /// <summary>GitHub's REST API, ending in a slash.</summary>
+    [Required]
+    public string ApiUrl { get; init; } = "";
 }

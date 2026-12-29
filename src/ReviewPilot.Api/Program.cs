@@ -73,6 +73,17 @@ builder.Services.AddSingleton<IPullRequestHandler, PullRequestHandler>();
 builder.Services.AddSingleton<ReviewQueue>();
 builder.Services.AddHostedService<ReviewWorker>();
 
+builder.Services.AddHttpClient<IWebhookDeliveries, GitHubWebhookDeliveries>((services, http) =>
+{
+    http.BaseAddress = new Uri(services.GetRequiredService<IOptions<GitHubAppOptions>>().Value.ApiUrl);
+    http.DefaultRequestHeaders.Add("User-Agent", "ReviewPilot"); // GitHub refuses requests without one
+    http.DefaultRequestHeaders.Add("Accept", "application/vnd.github+json");
+    http.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2026-03-10");
+});
+// Not on a laptop: it uses the same GitHub App, so it would trigger real webhooks to the live site.
+if (!builder.Environment.IsDevelopment())
+    builder.Services.AddHostedService<MissedDeliveryChecker>();
+
 var app = builder.Build();
 
 app.UseGitHubSignIn();
