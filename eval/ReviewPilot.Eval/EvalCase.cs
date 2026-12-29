@@ -7,11 +7,20 @@ namespace ReviewPilot.Eval;
 public sealed record ExpectedFinding(string RuleId, int Line);
 
 /// <summary>
+/// A design or logic problem Roslyn can't see. Gemini may fairly comment on more than one
+/// line for the same problem (the "if" or the "return" inside it), so any of them counts.
+/// </summary>
+public sealed record ExpectedSuggestion(IReadOnlyList<int> Lines);
+
+/// <summary>
 /// One evaluation case: a C# file with planted bugs (eval/cases/&lt;name&gt;/Input.cs)
 /// and the findings it should produce (case.json).
 /// </summary>
 public sealed record EvalCase(string Name, string Description, string Text, IReadOnlyList<ExpectedFinding> Expected)
 {
+    /// <summary>Empty for most cases: then every AI suggestion is an extra one.</summary>
+    public IReadOnlyList<ExpectedSuggestion> ExpectedSuggestions { get; init; } = [];
+
     /// <summary>The path the file pretends to have in the PR.</summary>
     public string Path => $"src/{Name}/Input.cs";
 
@@ -32,7 +41,8 @@ public sealed record EvalCase(string Name, string Description, string Text, IRea
 
     public string Diff => DiffText.Build([new ChangedFile(Path, "added", Patch)], int.MaxValue);
 
-    private sealed record CaseFile(string Description, List<ExpectedFinding> Expected);
+    private sealed record CaseFile(
+        string Description, List<ExpectedFinding> Expected, List<ExpectedSuggestion>? ExpectedSuggestions);
 
     public static EvalCase Load(string folder)
     {
@@ -45,7 +55,10 @@ public sealed record EvalCase(string Name, string Description, string Text, IRea
             .ReplaceLineEndings("\n")
             .TrimEnd('\n');
 
-        return new EvalCase(new DirectoryInfo(folder).Name, caseFile.Description, text, caseFile.Expected);
+        return new EvalCase(new DirectoryInfo(folder).Name, caseFile.Description, text, caseFile.Expected)
+        {
+            ExpectedSuggestions = caseFile.ExpectedSuggestions ?? [],
+        };
     }
 
     /// <summary>Every case under eval/cases, in name order.</summary>

@@ -98,4 +98,31 @@ public static class EvalScorer
         }
         return new CheckResult(passed,review.Comments.Count,problems);
     }
+
+    /// <summary>
+    /// Did the AI suggestions catch every planted design problem? A problem is caught when at
+    /// least one suggestion is on one of its lines. Problems are listed in this order:
+    /// "missed the problem on line {first of its lines}" for each one not caught, then
+    /// "extra suggestion on line {line}" for each suggestion that is on nobody's lines.
+    /// Extra suggestions are listed but don't change Passed or Total.
+    /// </summary>
+    public static CheckResult Caught(
+        IReadOnlyList<ExpectedSuggestion> expected, IReadOnlyList<AiSuggestion> suggestions)
+    {
+        var problems = new List<string>();
+        var caught = 0;
+        foreach (var problem in expected)
+        {
+            if (suggestions.Any(s => problem.Lines.Contains(s.Line))) caught++;
+            else problems.Add($"missed the problem on line {problem.Lines[0]}");
+        }
+
+        foreach (var suggestion in suggestions)
+        {
+            if (!expected.Any(e => e.Lines.Contains(suggestion.Line)))
+                problems.Add($"extra suggestion on line {suggestion.Line}");
+        }
+
+        return new CheckResult(caught,expected.Count, problems);
+    }
 }

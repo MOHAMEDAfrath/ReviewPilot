@@ -46,4 +46,19 @@ public class EvalCasesTests
         Assert.Equal(new[] { 1, 2, 3 }, evalCase.ToSourceFile().ChangedLines.Order());
         Assert.Equal("src/demo/Input.cs", evalCase.Path);
     }
+
+    [Fact]
+    public void Expected_suggestions_are_read_and_point_at_real_code()
+    {
+        var evalCase = EvalCase.LoadAll().Single(c => c.Name == "ai-order-service");
+        var lines = evalCase.Text.Split('\n');
+
+        Assert.Equal([[16, 18], [21]], evalCase.ExpectedSuggestions.Select(e => e.Lines.ToArray()));
+        Assert.Equal("return 0;", lines[18 - 1].Trim());
+        Assert.Equal("return subtotal + 5;", lines[21 - 1].Trim());
+    }
+
+    [Fact]
+    public void Expected_suggestions_are_optional() =>
+        Assert.Empty(EvalCase.LoadAll().Single(c => c.Name == "clean-no-findings").ExpectedSuggestions);
 }
