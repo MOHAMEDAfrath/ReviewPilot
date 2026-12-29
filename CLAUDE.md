@@ -90,13 +90,12 @@ Design decisions so far:
   quiet period can be missed and needs redelivering from the GitHub App settings.
 
 Later weeks: Week 4 polish, README, demo video, and:
-- [ ] AI suggestions (first, once the deploy is done; plan it together): Gemini may add
-      up to 3 design/logic suggestions of its own, in the same single call. Label them
-      "AI suggestion", keep them apart from Roslyn findings, and drop any whose path,
-      line and quoted code don't match a changed line, or whose line already has a
-      Roslyn comment. No one-click fixes at first. Add eval cases (OrderService with
-      `return 0` and `+ 5`, and clean code that must get none). Changes the "comments
-      are grounded" decision above, so update it then.
+- [x] AI suggestions: tried, measured and NOT shipped (2026-12-29). Asking Gemini for its
+      own design/logic suggestions in the same call made the Roslyn fixes less reliable
+      (9/9, then 8/9; baseline 9/9) and most extra suggestions were noise. The work is on
+      the local branch `ai-suggestions`; the validator and `Caught` scorer are on main but
+      unused. "Comments are grounded" still holds. If retried: a separate Gemini call,
+      which means changing the "one call per PR" rule first.
 - [ ] "Install on GitHub" button in the dashboard
 - [ ] Sign in with GitHub; each user sees only their own reviews. Limit usage per
       user, because everyone shares one free Gemini quota.

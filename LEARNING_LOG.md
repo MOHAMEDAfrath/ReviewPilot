@@ -602,3 +602,39 @@
   the database tests are skipped, not failed, so CI looks fine without testing them.
 - **`VITE_API_BASE_URL` changed but not rebuilt: which address is used?** Not sure.
   The old one: it was copied into the JavaScript when the site was built.
+
+## 2026-12-29 - Week 4: AI suggestions, tried and not shipped
+
+### What I built
+- `AiSuggestionValidator`: a suggestion must quote a whole changed line exactly. This
+  proves the code exists, not that the opinion is right.
+- `EvalScorer.Caught`: were the planted design problems found, and what was extra?
+
+### Results (Flash-Lite)
+| Prompt | Fixes | Caught | Extra suggestions |
+|---|---|---|---|
+| Original (live) | 9/9 | - | - |
+| Two jobs, numbered lines | 7/9 | 1/2 | 6 |
+| + less noise, "always give the fix" | 8/9, 8/9 | 1/2, 1/2 | 2, 1 |
+| + "one-line fix still counts" | 9/9, 8/9 | 1/2, 1/2 | 2, 2 |
+
+Clean code never got a suggestion. I had set the bar before the last rounds (fixes 9/9,
+clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
+
+### Concepts
+- **Test both directions:** planted problems and clean code. Otherwise a model that
+  complains about everything gets a perfect score.
+- **Don't leak the answer:** no hints in comments, file names or the prompt.
+- **Let code do what code can:** numbering the diff lines beat asking for careful counting.
+- **A bigger model isn't a fix for a prompt problem:** same result, about 10x slower.
+- **Two jobs in one prompt** can make the first job worse.
+- **Run it more than once:** the same prompt scored 9/9 and then 8/9.
+- **A scorer has blind spots:** a missing fix showed as "-", "the warning is gone" isn't
+  "the problem is fixed", and `Concise` counts the dots in `Task.Delay` as sentences.
+- **`HashSet.Add`** returns false if the item was already there.
+
+### Mistakes
+- `&&` instead of `||`: "skip if either is blank" needs "or".
+- Created the set inside the loop, so it forgot everything each time.
+- Printed a list instead of its first item, and used `problems.Count` as the total.
+- Ran the tests without saving the file, or while the build was failing.
