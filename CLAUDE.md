@@ -72,10 +72,10 @@ and deployment; CI with GitHub Actions.
 - [x] List page design: sample data (`npm run dev:sample`), banner, bar chart,
       rows with finding marks (design in dashboard/design/)
 - [x] Don't review private repos: their code must never reach Gemini (done in week 2)
-- [ ] Deploy: API to Render (Docker; test with a 512 MB limit locally first),
+- [x] Deploy: API to Render (Docker; test with a 512 MB limit locally first),
       dashboard to Cloudflare Pages, database on Neon; GitHub Actions builds,
-      tests and deploys
-- [ ] Checkpoint: a PR on the test repo is reviewed by the deployed app (no
+      tests; Render deploys after CI passes, Cloudflare runs the tests in its build
+- [x] Checkpoint: a PR on the test repo is reviewed by the deployed app (no
       tunnel), appears in the dashboard, and the eval scorecard runs
 
 Items that don't fit move to Week 4.

@@ -575,3 +575,30 @@
 - Pasted a broken connection string into Render: `/health` was fine, but
   `/api/reviews` gave 500. The log named the exact problem.
 - Copying a command replaced the connection string on the clipboard.
+
+## 2026-12-28 - Week 3: Cloudflare Pages, CORS and CI
+
+### Concepts
+- **Build-time settings:** Vite copies `VITE_` values into the JavaScript when it
+  builds, so a change needs a new build, and they can never be secrets.
+- **CORS:** the API answered 200, but the browser hid the answer from the page until
+  the API allowed the dashboard's address (`Dashboard__Origins__0` on Render).
+- **Host for the API:** Render keeps the container running after the webhook's 202,
+  so the background worker can finish. A function host like Vercel may pause it.
+- **GitHub Actions:** a workflow has jobs, each on a fresh machine and running at
+  the same time; steps run in order and stop at the first failure.
+- **Service container:** a temporary PostgreSQL that exists only for the CI run.
+- **Tests before deploy:** Render waits for CI; Cloudflare runs the tests in its
+  build command, joined with `&&`.
+- **Console errors:** check where one comes from. "message channel closed" is
+  usually a browser extension, not the app.
+
+### Checkpoint
+- PR #11 was reviewed by the deployed app (CA2200 and RP0001) and saved. The eval
+  scorecard matches the baseline: every check passed.
+
+### Quiz
+- **Without the connection string in `ci.yml`, is CI red or green?** Not sure. Green:
+  the database tests are skipped, not failed, so CI looks fine without testing them.
+- **`VITE_API_BASE_URL` changed but not rebuilt: which address is used?** Not sure.
+  The old one: it was copied into the JavaScript when the site was built.
