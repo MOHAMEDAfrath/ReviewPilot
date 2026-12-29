@@ -12,6 +12,8 @@
 
   <ItemGroup>
     <PackageReference Include="EFCore.NamingConventions" Version="10.0.1" />
+    <!-- Keeps the keys that protect the sign-in cookie in the database. Same version as EF Core Design. -->
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="10.0.15" />
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
     <!-- Only for EF Core Design (migrations): keeps its Roslyn on the same version as ours. -->

@@ -1,14 +1,19 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace ReviewPilot.Api.Data;
 
-public class ReviewPilotDb(DbContextOptions<ReviewPilotDb> options) : DbContext(options)
+public class ReviewPilotDb(DbContextOptions<ReviewPilotDb> options) : DbContext(options), IDataProtectionKeyContext
 {
     /// <summary>Provider and naming, shared by the app, the tests and migrations.</summary>
     public static DbContextOptionsBuilder Configure(DbContextOptionsBuilder options, string connectionString) =>
         options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention();
 
     public DbSet<StoredReview> reviews { get; set; }
+
+    /// <summary>The keys that protect the sign-in cookie.</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         var review = modelBuilder.Entity<StoredReview>();

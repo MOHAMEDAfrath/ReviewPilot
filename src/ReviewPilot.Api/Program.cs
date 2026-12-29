@@ -9,6 +9,7 @@ using ReviewPilot.Api.Analysis;
 using ReviewPilot.Api.Data;
 using ReviewPilot.Api.GitHub;
 using ReviewPilot.Api.Reviews;
+using ReviewPilot.Api.SignIn;
 using ReviewPilot.Api.Webhooks;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -41,6 +42,8 @@ builder.Services.AddOptions<DatabaseOptions>()
 // context per review.
 builder.Services.AddDbContextFactory<ReviewPilotDb>((services, options) =>
     ReviewPilotDb.Configure(options, services.GetRequiredService<IOptions<DatabaseOptions>>().Value.ReviewPilot));
+
+builder.Services.AddGitHubSignIn();
 
 // The dashboard runs on another origin (Vite locally, Cloudflare when deployed),
 // so the browser needs CORS to read the API. Origins come from configuration.
@@ -79,9 +82,11 @@ builder.Services.AddHostedService<ReviewWorker>();
 var app = builder.Build();
 
 app.UseCors();
+app.UseGitHubSignIn();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.MapGitHubWebhook();
 app.MapReviewApi();
+app.MapSignIn();
 
 app.Run();

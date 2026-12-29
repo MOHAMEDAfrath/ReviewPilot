@@ -97,12 +97,14 @@ npm run dev:sample
 
 1. Create a GitHub App with *Contents: read* and *Pull requests: read and write*, subscribed to
    the *Pull request* event. Its webhook needs a public address that forwards to port 5224, such
-   as a dev tunnel, followed by `/webhooks/github`.
+   as a dev tunnel, followed by `/webhooks/github`. For sign-in, add the redirect URI (callback
+   URL) `http://localhost:5173/api/auth/callback` and generate a client secret.
 2. Store the settings outside the repo (PowerShell):
 
    ```
    cd src/ReviewPilot.Api
    dotnet user-secrets set "GitHub:ClientId" "..."
+   dotnet user-secrets set "GitHub:ClientSecret" "..."
    dotnet user-secrets set "GitHub:WebhookSecret" "..."
    @{ "GitHub:PrivateKey" = [IO.File]::ReadAllText("C:\path\to\key.pem") } | ConvertTo-Json | dotnet user-secrets set
    dotnet user-secrets set "Gemini:ApiKey" "..."

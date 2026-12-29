@@ -733,3 +733,20 @@ clean code empty, extras mostly useful). It wasn't met, so it isn't shipped.
   needs this, because the person has to go to GitHub, not the Worker.
 - **Only pass on what is needed:** the Worker refuses everything outside `/api/`, so the
   webhook can't be reached through it.
+
+## 2026-12-29 - Week 4: sign-in step 2, the API
+
+### Concepts
+- **OAuth code flow:** GitHub sends the person back with a one-time code; the API swaps the
+  code and the client secret for a token, and uses it once to ask who they are.
+- **Cookie vs JWT header:** the browser sends the cookie by itself, and `HttpOnly` keeps it
+  away from JavaScript.
+- **Claims:** facts about the signed-in person. `user.Identity?.Name` is the name claim.
+- **401 vs 403:** "I don't know who you are" vs "I know, but you're not allowed".
+- **Data Protection keys:** they protect the cookie. Kept in PostgreSQL, so people stay
+  signed in when the API restarts. Stored unencrypted: fine for reviews of public code.
+- **The redirect URI must match exactly,** so the code can't be sent to another site.
+
+### Mistakes
+- Opened `/api/me` on port 5224 (the API) instead of 5173 (the dashboard).
+- A test caught `:443` in the redirect address, which GitHub would have refused.
