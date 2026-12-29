@@ -47,6 +47,7 @@ public class SecretTextTests
     [InlineData("xxxxxxxx")]
     [InlineData("Password")]          // only the name of a field
     [InlineData("client_secret")]
+    [InlineData("user_token")]
     public void Harmless_text_is_not_a_real_value(string value)
     {
         Assert.False(SecretText.IsRealValue(value));

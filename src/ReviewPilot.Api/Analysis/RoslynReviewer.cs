@@ -45,12 +45,15 @@ public sealed class RoslynReviewer(
 
     /// <summary>Every rule ReviewPilot reports: the built-in ones and our own.</summary>
     public static readonly IReadOnlySet<string> DefaultRuleIds =
-        new HashSet<string>(NetAnalyzerRules.RuleIds) { EmptyCatchAnalyzer.RuleId, AsyncVoidAnalyzer.RuleId };
+        new HashSet<string>(NetAnalyzerRules.RuleIds)
+        {
+            EmptyCatchAnalyzer.RuleId, AsyncVoidAnalyzer.RuleId, HardcodedSecretAnalyzer.RuleId,
+        };
 
     /// <summary>The analyzers and rules ReviewPilot runs on every pull request.</summary>
     public static RoslynReviewer CreateDefault(ILogger<RoslynReviewer> logger) =>
         new(
-            [new EmptyCatchAnalyzer(), new AsyncVoidAnalyzer(), .. NetAnalyzerRules.Load()],
+            [new EmptyCatchAnalyzer(), new AsyncVoidAnalyzer(), new HardcodedSecretAnalyzer(), .. NetAnalyzerRules.Load()],
             logger,
             DefaultRuleIds);
 

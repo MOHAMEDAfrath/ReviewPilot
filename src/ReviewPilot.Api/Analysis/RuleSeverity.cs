@@ -24,6 +24,7 @@ public static class RuleSeverity
 {
     public static readonly IReadOnlyDictionary<string, Severity> Levels = new Dictionary<string, Severity>
     {
+        [HardcodedSecretAnalyzer.RuleId] = Severity.Critical, // a password or key in the code
         ["CA2100"] = Severity.Critical, // SQL built from text: possible SQL injection
         ["CA5351"] = Severity.Critical, // broken cryptography, like MD5
 
