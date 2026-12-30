@@ -16,17 +16,17 @@ public class PullRequestReviewsTests
     [Fact]
     public void Request_is_a_comment_only_review_on_the_head_commit()
     {
-        var request = OctokitPullRequestReviews.BuildRequest(Job, Review);
+        var request = OctokitPullRequestReviews.BuildRequest(Job, Review, false);
 
         Assert.Equal("abc123", request.CommitId);
         Assert.Equal("COMMENT", request.Event); // never APPROVE or REQUEST_CHANGES
-        Assert.Equal(ReviewFormatter.ReviewBody(Review), request.Body);
+        Assert.Equal(ReviewFormatter.ReviewBody(Review, false), request.Body);
     }
 
     [Fact]
     public void Each_comment_goes_on_its_line_in_the_new_file()
     {
-        var comment = Assert.Single(OctokitPullRequestReviews.BuildRequest(Job, Review).Comments);
+        var comment = Assert.Single(OctokitPullRequestReviews.BuildRequest(Job, Review, false).Comments);
 
         Assert.Equal(
             new ReviewRequestComment("src/Order.cs", 18, "RIGHT", ReviewFormatter.CommentBody(Review.Comments[0])),
@@ -37,7 +37,7 @@ public class PullRequestReviewsTests
     public void Octokit_sends_the_field_names_GitHub_expects()
     {
         // The same serializer Octokit's Connection uses for request bodies.
-        var json = new SimpleJsonSerializer().Serialize(OctokitPullRequestReviews.BuildRequest(Job, Review));
+        var json = new SimpleJsonSerializer().Serialize(OctokitPullRequestReviews.BuildRequest(Job, Review, false));
 
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;

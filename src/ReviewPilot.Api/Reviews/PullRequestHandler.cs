@@ -91,7 +91,7 @@ public sealed class PullRequestHandler(
         LogDroppedFixes(job, run.Result, checkedReview);
         run = run with { Result = checkedReview };
 
-        await reviews.PostAsync(job, run.Result);
+        await reviews.PostAsync(job, run.Result, isFollowUp: lastSha is not null);
 
         // Saved after posting: if saving fails, the review is still on GitHub and the worker
         // logs the error. No retry, so a pull request is never reviewed twice.

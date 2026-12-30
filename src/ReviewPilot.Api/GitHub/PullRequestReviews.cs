@@ -6,7 +6,8 @@ namespace ReviewPilot.Api.GitHub;
 public interface IPullRequestReviews
 {
     /// <summary>Posts the review: its body plus one inline comment per finding.</summary>
-    Task PostAsync(PullRequestJob job, ReviewResult review);
+    /// <param name="isFollowUp">True if the pull request was reviewed before, so this covers only new lines.</param>
+    Task PostAsync(PullRequestJob job, ReviewResult review, bool isFollowUp);
 }
 
 /// <summary>
@@ -21,18 +22,18 @@ public sealed record ReviewRequestComment(string Path, int Line, string Side, st
 
 public sealed class OctokitPullRequestReviews(GitHubAppAuth auth) : IPullRequestReviews
 {
-    public static ReviewRequest BuildRequest(PullRequestJob job, ReviewResult review) =>
+    public static ReviewRequest BuildRequest(PullRequestJob job, ReviewResult review, bool isFollowUp) =>
         new(
             // The commit the lines belong to. If the author pushed since, GitHub still
             // knows where these lines were.
             CommitId: job.HeadSha,
             // COMMENT only: ReviewPilot never approves a PR or requests changes.
             Event: "COMMENT",
-            Body: ReviewFormatter.ReviewBody(review),
+            Body: ReviewFormatter.ReviewBody(review, isFollowUp),
             Comments: [.. review.Comments.Select(c =>
                 new ReviewRequestComment(c.Path, c.Line, "RIGHT", ReviewFormatter.CommentBody(c)))]);
 
-    public async Task PostAsync(PullRequestJob job, ReviewResult review)
+    public async Task PostAsync(PullRequestJob job, ReviewResult review, bool isFollowUp)
     {
         var client = await auth.CreateInstallationClientAsync(job.InstallationId);
 
@@ -41,7 +42,7 @@ public sealed class OctokitPullRequestReviews(GitHubAppAuth auth) : IPullRequest
         // ourselves through Octokit's connection: same auth, same JSON conventions.
         await client.Connection.Post<PullRequestReview>(
             ApiUrls.PullRequestReviews(job.Owner, job.Repo, job.Number),
-            BuildRequest(job, review),
+            BuildRequest(job, review, isFollowUp),
             "application/vnd.github+json",
             "application/json",
             new Dictionary<string, string>(),

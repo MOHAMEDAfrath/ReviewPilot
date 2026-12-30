@@ -62,6 +62,28 @@ public class ReviewFormatterTests
         var review = new ReviewResult(
             "Adds order saving.", Enumerable.Repeat(Comment("throw;"), count).ToList());
 
-        Assert.Equal("Adds order saving.\n\n" + countLine, ReviewFormatter.ReviewBody(review));
+        Assert.Equal("Adds order saving.\n\n" + countLine, ReviewFormatter.ReviewBody(review, isFollowUp: false));
+    }
+
+    [Theory]
+    [InlineData(0, "ReviewPilot found no new issues since the last review.")]
+    [InlineData(1, "ReviewPilot found 1 new issue since the last review.")]
+    [InlineData(3, "ReviewPilot found 3 new issues since the last review.")]
+    public void After_a_push_the_body_counts_only_new_issues(int count, string countLine)
+    {
+        var review = new ReviewResult(
+            "Adds order saving.", Enumerable.Repeat(Comment("throw;"), count).ToList());
+
+        Assert.Equal("Adds order saving.\n\n" + countLine, ReviewFormatter.ReviewBody(review, isFollowUp: true));
+    }
+
+    [Fact]
+    public void Limit_message_says_what_happened_and_when_reviews_start_again()
+    {
+        Assert.Equal(
+            "ReviewPilot has reached its daily limit, so this commit wasn't reviewed.\n\n" +
+            "Pushes after 00:00 UTC are reviewed again, including the changes in this one.\n\n" +
+            "<!-- reviewpilot:daily-limit -->",
+            ReviewFormatter.LimitBody());
     }
 }

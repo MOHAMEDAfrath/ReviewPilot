@@ -25,10 +25,10 @@ public static class ReviewFormatter
     {
         var footer = $"<sub>{RuleSeverity.For(comment.RuleId)} · {comment.RuleId} · ReviewPilot</sub>";
         bool hasSuggestions = !string.IsNullOrWhiteSpace(comment.Suggestion) && !comment.Suggestion.Contains("```");
-        if (hasSuggestions) 
+        if (hasSuggestions)
         {
-            return comment.Body + "\n\n"+ "```suggestion\n"+ comment.Suggestion+ "\n```"+ "\n\n"+footer;
-               
+            return comment.Body + "\n\n" + "```suggestion\n" + comment.Suggestion + "\n```" + "\n\n" + footer;
+
         }
         return comment.Body + "\n\n" + footer;
     }
@@ -38,10 +38,32 @@ public static class ReviewFormatter
     /// "ReviewPilot found no issues on the changed lines." /
     /// "ReviewPilot found 1 issue on the changed lines." /
     /// "ReviewPilot found {n} issues on the changed lines."
+    /// A follow-up review, after a push, says "{n} new issues since the last review." instead.
     /// </summary>
-    public static string ReviewBody(ReviewResult review)
+    public static string ReviewBody(ReviewResult review, bool isFollowUp)
     {
-        var countLine = $"ReviewPilot found {((review.Comments.Count == 0) ? "no": review.Comments.Count)} {((review.Comments.Count == 1) ? "issue" : "issues")} on the changed lines.";
+        var count = review.Comments.Count == 0 ? "no" : review.Comments.Count.ToString();
+        var issues = review.Comments.Count == 1 ? "issue" : "issues";
+        var countLine = isFollowUp
+            ? $"ReviewPilot found {count} new {issues} since the last review."
+            : $"ReviewPilot found {count} {issues} on the changed lines.";
         return review.Summary + "\n\n" + countLine;
+    }
+
+    /// <summary>
+    /// Hidden in the limit message: GitHub doesn't show HTML comments, but the app can find it
+    /// again, so it doesn't post the same message twice on one day.
+    /// </summary>
+    public const string LimitMarker = "<!-- reviewpilot:daily-limit -->";
+
+    /// <summary>
+    /// The message for a pull request that isn't reviewed because of the daily limit:
+    /// what happened, a blank line, when reviews start again, a blank line, the marker.
+    /// </summary>
+    public static string LimitBody()
+    {
+        return "ReviewPilot has reached its daily limit, so this commit wasn't reviewed.\n\n" +
+            "Pushes after 00:00 UTC are reviewed again, including the changes in this one.\n\n" +
+            LimitMarker;
     }
 }

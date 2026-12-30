@@ -43,7 +43,7 @@ public class PullRequestHandlerTests
 
         await _handler.HandleAsync(job);
 
-        _reviews.Verify(r => r.PostAsync(job, Review), Times.Once);
+        _reviews.Verify(r => r.PostAsync(job, Review, false), Times.Once);
         _reviews.VerifyNoOtherCalls();
     }
 
@@ -53,7 +53,7 @@ public class PullRequestHandlerTests
         var job = Job("opened");
         SetUpAnOpenedPullRequest(job);
         var steps = new List<string>();
-        _reviews.Setup(r => r.PostAsync(job, Review)).Callback(() => steps.Add("post")).Returns(Task.CompletedTask);
+        _reviews.Setup(r => r.PostAsync(job, Review, false)).Callback(() => steps.Add("post")).Returns(Task.CompletedTask);
         _store.Setup(s => s.SaveAsync(job, new[] { Finding }, Run)).Callback(() => steps.Add("save")).Returns(Task.CompletedTask);
 
         await _handler.HandleAsync(job);
@@ -73,7 +73,7 @@ public class PullRequestHandlerTests
 
         await _handler.HandleAsync(job);
 
-        _reviews.Verify(r => r.PostAsync(job, It.Is<ReviewResult>(x => x.Comments.Single() == expected)));
+        _reviews.Verify(r => r.PostAsync(job, It.Is<ReviewResult>(x => x.Comments.Single() == expected), false));
         _store.Verify(s => s.SaveAsync(job, It.IsAny<IReadOnlyList<Finding>>(),
             It.Is<ReviewRun>(x => x.Result.Comments.Single().Suggestion == null)));
     }
@@ -83,7 +83,7 @@ public class PullRequestHandlerTests
     {
         var job = Job("opened");
         SetUpAnOpenedPullRequest(job);
-        _reviews.Setup(r => r.PostAsync(job, Review)).ThrowsAsync(new InvalidOperationException("GitHub is down"));
+        _reviews.Setup(r => r.PostAsync(job, Review, false)).ThrowsAsync(new InvalidOperationException("GitHub is down"));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => _handler.HandleAsync(job));
 
@@ -103,7 +103,7 @@ public class PullRequestHandlerTests
 
         await _handler.HandleAsync(job);
 
-        _reviews.Verify(r => r.PostAsync(job, Review), reviewed ? Times.Once : Times.Never);
+        _reviews.Verify(r => r.PostAsync(job, Review, false), reviewed ? Times.Once : Times.Never);
         if (!reviewed)
         {
             _sourceFiles.VerifyNoOtherCalls();
@@ -212,13 +212,13 @@ public class PullRequestHandlerTests
     private static Dictionary<string, IReadOnlySet<int>> Lines(string path, params int[] lines) =>
         new() { [path] = lines.ToHashSet() };
 
-    private async Task AssertPushIsReviewedAsync(bool reviewed)
+    private async Task AssertPushIsReviewedAsync(bool reviewed, bool isFollowUp = true)
     {
         await _handler.HandleAsync(PushJob);
 
         var times = reviewed ? Times.Once() : Times.Never();
         _reviewer.Verify(r => r.ReviewAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Finding>>()), times);
-        _reviews.Verify(r => r.PostAsync(PushJob, Review), times);
+        _reviews.Verify(r => r.PostAsync(PushJob, Review, isFollowUp), times);
         _store.Verify(s => s.SaveAsync(PushJob, It.IsAny<IReadOnlyList<Finding>>(), Run), times);
     }
 
@@ -239,7 +239,7 @@ public class PullRequestHandlerTests
     {
         SetUpAPush(lastSha: null);
 
-        await AssertPushIsReviewedAsync(true);
+        await AssertPushIsReviewedAsync(true, isFollowUp: false);
     }
 
     [Fact]
