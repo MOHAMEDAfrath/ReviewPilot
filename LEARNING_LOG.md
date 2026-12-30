@@ -929,3 +929,25 @@ Claude wrote these rules.
   Fixed by comparing with the event's `before` commit.
 
 I wrote the query and the change to `MissedDeliveries`. Claude wrote the GitHub class and the handler.
+
+## 2026-12-30 - Week 4: the daily limit message
+
+### Concepts
+- **Silence looks like a bug:** the first pushes on PR #20 got no review, and we searched for an error.
+  It was only the daily limit. Now ReviewPilot says so on the pull request.
+- **A hidden marker:** GitHub doesn't show `<!-- ... -->`, but the app can find it again. So it knows
+  that the message is already there, without a database table.
+- **A constant for a shared value:** the text that is posted and the text that is searched must be
+  the same, so the marker is written once.
+- **`try/catch` only where a failure doesn't matter:** a failed message is logged, a failed review
+  still goes to the worker.
+
+### Mistakes
+- Me: `Body == LimitMarker` instead of `Body.Contains(LimitMarker)`. It was always false, so the
+  message would have been posted after every push.
+- Me: `.Date` ignores the time zone. `.UtcDateTime.Date` is the day in UTC, which is what the limit counts.
+- Me: a missing `;`. Running `dotnet build` first shows such errors with the line number.
+- Claude: guessed twice why PR #20 had no review (deploy too slow, then a missing permission) before
+  checking the daily count. Check the simple, visible facts first.
+
+I wrote `LimitBody` and `PostedToday`. Claude wrote the GitHub part and the handler.

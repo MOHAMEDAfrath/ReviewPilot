@@ -125,4 +125,6 @@ Later weeks: Week 4 polish, README, demo video, and:
       A review keeps the 20 most serious findings (`PullRequestHandler.MaxFindings`)
 - [x] `SuggestionChecker`: Roslyn tries every fix before it is posted; the eval uses the same check
 - [x] Review new pushes: only the lines changed since the last reviewed commit; dropped fixes are logged
+- [x] Limit message: when the daily limit is reached, the PR gets one message a day (`LimitNotice`).
+      The app finds its own message by a hidden marker on GitHub, so there is no database table
 - [ ] Paging on the review list

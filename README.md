@@ -94,7 +94,7 @@ branch, and the results are in [LEARNING_LOG.md](LEARNING_LOG.md).
 - A rebase or force push isn't reviewed, because old and new lines can't be told apart. Normal pushes after it are.
 - A review has at most 20 comments, and the most serious findings are kept.
 - It sees only the changed files, so it can miss problems that depend on the rest of the project.
-- Each account gets 10 reviews a day, and there are 50 a day for everyone together.
+- Each account gets 10 reviews a day, and there are 50 a day for everyone together. When the limit is reached, ReviewPilot says so on the pull request, at most once a day. The count starts again at 00:00 UTC.
 - It runs on free hosting that sleeps when idle, so the first pull request after a quiet period gets its review a little later. When the app wakes up, it asks GitHub to resend any webhook it missed, and it never reviews the same commit twice.
 - Sign in to the dashboard with GitHub to see the reviews of your own repos. Repos that belong to an organisation are reviewed too, but don't show in the dashboard yet.
 
