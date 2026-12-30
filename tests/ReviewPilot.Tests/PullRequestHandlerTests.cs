@@ -104,11 +104,38 @@ public class PullRequestHandlerTests
         await _handler.HandleAsync(job);
 
         _reviews.Verify(r => r.PostAsync(job, Review, false), reviewed ? Times.Once : Times.Never);
+        _reviews.Verify(r => r.PostLimitNoticeAsync(job), reviewed ? Times.Never : Times.Once);
         if (!reviewed)
         {
             _sourceFiles.VerifyNoOtherCalls();
             _reviewer.VerifyNoOtherCalls();
         }
+    }
+
+    [Fact]
+    public async Task A_failed_limit_message_does_no_harm()
+    {
+        var job = Job("opened");
+        _store.Setup(s => s.CountTodayAsync("octocat")).ReturnsAsync(new ReviewCounts(10, 10));
+        _reviews.Setup(r => r.PostLimitNoticeAsync(job)).ThrowsAsync(new InvalidOperationException("GitHub is down"));
+
+        await _handler.HandleAsync(job); // doesn't throw
+
+        _reviewer.VerifyNoOtherCalls();
+        _store.Verify(s => s.SaveAsync(
+            It.IsAny<PullRequestJob>(), It.IsAny<IReadOnlyList<Finding>>(), It.IsAny<ReviewRun>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task A_push_over_the_limit_gets_the_limit_message()
+    {
+        SetUpAPush();
+        SetUpChangesSince("old", Lines("src/Order.cs", 1));
+        _store.Setup(s => s.CountTodayAsync("octocat")).ReturnsAsync(new ReviewCounts(10, 10));
+
+        await AssertPushIsReviewedAsync(false);
+
+        _reviews.Verify(r => r.PostLimitNoticeAsync(PushJob), Times.Once);
     }
 
     [Fact]

@@ -61,6 +61,7 @@ public sealed class PullRequestHandler(
             logger.LogWarning(
                 "Skipped {Owner}/{Repo}#{Number}: daily limit reached ({ForOwner} for this owner, {Total} in total)",
                 job.Owner, job.Repo, job.Number, today.ForOwner, today.Total);
+            await PostLimitNoticeAsync(job);
             return;
         }
 
@@ -120,6 +121,21 @@ public sealed class PullRequestHandler(
                 ? f.ChangedLines.Intersect(lines).ToHashSet()
                 : new HashSet<int>(),
         })];
+
+    /// <summary>Without this message, a skipped pull request looks as if the app were broken.</summary>
+    private async Task PostLimitNoticeAsync(PullRequestJob job)
+    {
+        try
+        {
+            await reviews.PostLimitNoticeAsync(job);
+        }
+        // Only a courtesy: the pull request is skipped either way.
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Could not post the limit message on {Owner}/{Repo}#{Number}",
+                job.Owner, job.Repo, job.Number);
+        }
+    }
 
     private void LogSkipped(PullRequestJob job, string reason) =>
         logger.LogInformation(
