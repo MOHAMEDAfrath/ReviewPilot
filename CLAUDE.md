@@ -92,6 +92,8 @@ Design decisions so far:
 - After a push, a line is reviewed only if it changed since the last reviewed commit AND is in the PR's
   own diff (merging main brings in other people's code). Nothing found = no Gemini call, no review.
   A force push is skipped; pushes after it are compared with the event's `before` commit.
+- What is fixed is counted per rule in the whole PR (`FixProgress`): line numbers move, so they can't be
+  compared. No message when the PR has 20 or more C# files, because we read only 20.
 
 Later weeks: Week 4 polish, README, demo video, and:
 - [x] AI suggestions: tried, measured and NOT shipped (2026-12-29). Asking Gemini for its
@@ -127,5 +129,7 @@ Later weeks: Week 4 polish, README, demo video, and:
 - [x] Review new pushes: only the lines changed since the last reviewed commit; dropped fixes are logged
 - [x] Limit message: when the daily limit is reached, the PR gets one message a day (`LimitNotice`).
       The app finds its own message by a hidden marker on GitHub, so there is no database table
+- [x] Say what was fixed after a push: `FixProgress`, `FixedSentence`, and a hidden marker so it isn't repeated
+      (`FixNotice`). No Gemini call, not saved as a review
 - [x] Paging on the review list: a "Show more" button (`addPage` leaves out repeated reviews). The numbers
       at the top come from the API and count all reviews; the chart shows the newest 20

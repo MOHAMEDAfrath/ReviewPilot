@@ -90,7 +90,8 @@ branch, and the results are in [LEARNING_LOG.md](LEARNING_LOG.md).
 
 ## Good to know before you install it
 
-- It reviews C# files when a pull request is **opened**, and after each **push** only the lines that are new since the last review. If it finds nothing in them, it stays silent.
+- It reviews C# files when a pull request is **opened**, and after each **push** only the lines that are new since the last review. If it finds nothing in them, it writes no review.
+- After a push it also says what is **fixed**, for example "2 of 3 reported issues are fixed", without using the AI. "Fixed" means that Roslyn no longer finds the issue. It says this once, not after every push.
 - A rebase or force push isn't reviewed, because old and new lines can't be told apart. Normal pushes after it are.
 - A review has at most 20 comments, and the most serious findings are kept.
 - It sees only the changed files, so it can miss problems that depend on the rest of the project.

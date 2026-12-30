@@ -993,3 +993,20 @@ I wrote `addPage`, `showMore`, the button and its states. Claude wrote the total
 - All tests: from 73 seconds to 23-28, with the same 475 tests.
 
 Claude wrote this change.
+
+## 2026-12-30 - Week 4: say what was fixed
+
+### Concepts
+- **Compare by counting:** lines move with every push, so "line 14" doesn't identify an issue. Per rule,
+  reported minus found now is what is fixed.
+- **`GroupBy` + `Sum`:** one group per rule, one number per group, then the total.
+- **`Math.Max(0, x)`:** a rule found more often than before must not cancel the fix of another one.
+- **`switch` expression:** the first line that fits wins, so the order matters. `{ Fixed: 0 }` compares a
+  property with a fixed value; `when` is for everything else.
+- **Say nothing when you can't be sure:** in a very large pull request some files aren't read, and an
+  issue in one of them would look fixed.
+
+### Limits
+- "Fixed" means "no longer found". Deleting the code counts too.
+
+Claude showed me `Compare` and filled in `FixedSentence`. Claude also wrote the handler and the GitHub part.
