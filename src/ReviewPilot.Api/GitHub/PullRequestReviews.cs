@@ -8,6 +8,12 @@ public interface IPullRequestReviews
     /// <summary>Posts the review: its body plus one inline comment per finding.</summary>
     /// <param name="isFollowUp">True if the pull request was reviewed before, so this covers only new lines.</param>
     Task PostAsync(PullRequestJob job, ReviewResult review, bool isFollowUp);
+
+    /// <summary>
+    /// Says on the pull request that the daily limit is reached. Does nothing if the message
+    /// was already posted there today.
+    /// </summary>
+    Task PostLimitNoticeAsync(PullRequestJob job);
 }
 
 /// <summary>
@@ -20,7 +26,7 @@ public sealed record ReviewRequest(
 /// <param name="Side">"RIGHT" is the new version of the file, where Roslyn's lines are.</param>
 public sealed record ReviewRequestComment(string Path, int Line, string Side, string Body);
 
-public sealed class OctokitPullRequestReviews(GitHubAppAuth auth) : IPullRequestReviews
+public sealed class OctokitPullRequestReviews(GitHubAppAuth auth, TimeProvider time) : IPullRequestReviews
 {
     public static ReviewRequest BuildRequest(PullRequestJob job, ReviewResult review, bool isFollowUp) =>
         new(
@@ -36,13 +42,36 @@ public sealed class OctokitPullRequestReviews(GitHubAppAuth auth) : IPullRequest
     public async Task PostAsync(PullRequestJob job, ReviewResult review, bool isFollowUp)
     {
         var client = await auth.CreateInstallationClientAsync(job.InstallationId);
+        await SendAsync(client, job, BuildRequest(job, review, isFollowUp));
+    }
 
+    public async Task PostLimitNoticeAsync(PullRequestJob job)
+    {
+        var client = await auth.CreateInstallationClientAsync(job.InstallationId);
+        var posted = await GetPostedAsync(client, job);
+        if (LimitNotice.PostedToday(posted, await auth.GetBotLoginAsync(), time.GetUtcNow()))
+            return;
+
+        // A review with only a text: the app needs no extra permission for it.
+        await SendAsync(client, job, new ReviewRequest(job.HeadSha, "COMMENT", ReviewFormatter.LimitBody(), []));
+    }
+
+    /// <summary>All reviews on the pull request, by anyone.</summary>
+    public static async Task<IReadOnlyList<PostedReview>> GetPostedAsync(IGitHubClient client, PullRequestJob job)
+    {
+        var reviews = await client.PullRequest.Review.GetAll(job.Owner, job.Repo, job.Number);
+        // GitHub has no user for a deleted account, and no text for an approval without a comment.
+        return [.. reviews.Select(r => new PostedReview(r.User?.Login ?? "", r.Body ?? "", r.SubmittedAt))];
+    }
+
+    private static async Task SendAsync(IGitHubClient client, PullRequestJob job, ReviewRequest request)
+    {
         // Octokit's DraftPullRequestReviewComment only supports the old "position" (an
         // offset inside the diff). GitHub now recommends line + side, so we post the request
         // ourselves through Octokit's connection: same auth, same JSON conventions.
         await client.Connection.Post<PullRequestReview>(
             ApiUrls.PullRequestReviews(job.Owner, job.Repo, job.Number),
-            BuildRequest(job, review, isFollowUp),
+            request,
             "application/vnd.github+json",
             "application/json",
             new Dictionary<string, string>(),

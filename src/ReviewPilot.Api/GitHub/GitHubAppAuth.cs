@@ -38,12 +38,15 @@ public sealed class GitHubAppAuth(IOptions<GitHubAppOptions> options, TimeProvid
     /// <summary>Step 2: swap the JWT for a 1-hour token limited to one installation.</summary>
     public async Task<IGitHubClient> CreateInstallationClientAsync(long installationId)
     {
-        var appClient = new GitHubClient(UserAgent)
-        {
-            Credentials = new Credentials(CreateAppJwt(), AuthenticationType.Bearer)
-        };
-        var token = await appClient.GitHubApps.CreateInstallationToken(installationId);
+        var token = await CreateAppClient().GitHubApps.CreateInstallationToken(installationId);
 
         return new GitHubClient(UserAgent) { Credentials = new Credentials(token.Token) };
     }
+
+    /// <summary>The name GitHub shows for what the app posts, for example "my-app[bot]".</summary>
+    public async Task<string> GetBotLoginAsync() =>
+        (await CreateAppClient().GitHubApps.GetCurrent()).Slug + "[bot]";
+
+    private GitHubClient CreateAppClient() =>
+        new(UserAgent) { Credentials = new Credentials(CreateAppJwt(), AuthenticationType.Bearer) };
 }
