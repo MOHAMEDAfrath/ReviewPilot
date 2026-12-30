@@ -127,4 +127,5 @@ Later weeks: Week 4 polish, README, demo video, and:
 - [x] Review new pushes: only the lines changed since the last reviewed commit; dropped fixes are logged
 - [x] Limit message: when the daily limit is reached, the PR gets one message a day (`LimitNotice`).
       The app finds its own message by a hidden marker on GitHub, so there is no database table
-- [ ] Paging on the review list
+- [x] Paging on the review list: a "Show more" button (`addPage` leaves out repeated reviews). The numbers
+      at the top come from the API and count all reviews; the chart shows the newest 20

@@ -951,3 +951,29 @@ I wrote the query and the change to `MissedDeliveries`. Claude wrote the GitHub 
   checking the daily count. Check the simple, visible facts first.
 
 I wrote `LimitBody` and `PostedToday`. Claude wrote the GitHub part and the handler.
+
+## 2026-12-30 - Week 4: paging on the review list
+
+### Concepts
+- **Loading on a click:** `useEffect` runs when the page appears (like `ngOnInit`), a handler such as
+  `showMore` runs when someone clicks (like `(click)`).
+- **A new list for React:** React compares the old and new list. `push` keeps the same list, so nothing
+  is drawn again. `[...shown, ...newOnes]` makes a new one.
+- **`filter` and `some`** are `Where` and `Any`. They return a result and don't change the list.
+- **One state, one question:** `loadingMore` answers "is the next page on its way?". The first load
+  has its own `loading` and `failed`.
+- **Pages can move:** a new review pushes everything down one place, so page 2 can repeat a review.
+  `addPage` compares the ids.
+- **Totals come from the database:** the page can't count reviews it hasn't loaded. EF Core counts
+  inside the `jsonb` column.
+
+### Mistakes
+- Me: `fetch('/api/reviews')` without `?page=`, so the click loaded page 1 again.
+- Me: called `addPage(...)` without using its result. It needs `setReviews(addPage(...))`.
+- Me: `disabled={reviews.length == 0}` is never true there. The right question is `loadingMore`.
+- Claude: showed the button while fewer reviews were loaded than exist. If a review arrives while
+  you read, that never ends. The right question is "was that the last page?".
+- Claude: the chart started at the oldest bars and hid the newest. The tests were green; only a
+  picture showed it.
+
+I wrote `addPage`, `showMore`, the button and its states. Claude wrote the totals, styles and sample data.
