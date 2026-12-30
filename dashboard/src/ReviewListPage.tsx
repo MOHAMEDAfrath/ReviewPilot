@@ -43,6 +43,7 @@ export function ReviewListPage() {
       {!loading && !failed && reviews.length === 0 && <p>No reviews yet</p>}
       {reviews.length > 0 && totals && <ReviewOverview reviews={reviews} totals={totals} />}
       {reviews.length > 0 && <ReviewList reviews={reviews} />}
+      {totals && totals.totalCount>reviews.length&&<button className="button">Show more</button>}
     </>
   )
 }
