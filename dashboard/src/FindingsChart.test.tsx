@@ -19,17 +19,16 @@ function bars() {
   }))
 }
 
-test('draws one bar per review, oldest first, with the biggest highlighted', () => {
+test('draws one bar per review, with the biggest highlighted', () => {
   const newestFirst = [review(3, 2), review(2, 4), review(1, 0)]
 
   render(<FindingsChart reviews={newestFirst} />)
 
   expect(bars()).toEqual([
-    { count: '0', height: '0%', highest: false },
-    { count: '4', height: '85%', highest: true },
     { count: '2', height: '42.5%', highest: false },
+    { count: '4', height: '85%', highest: true },
+    { count: '0', height: '0%', highest: false },
   ])
-  expect(newestFirst.map(r => r.pullRequestNumber)).toEqual([3, 2, 1]) // not changed
 })
 
 test('works when every review is clean', () => {

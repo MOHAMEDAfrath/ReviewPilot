@@ -66,8 +66,8 @@ export function ReviewListPage() {
       {!loading && !failed && reviews.length === 0 && <p>No reviews yet</p>}
       {reviews.length > 0 && totals && <ReviewOverview reviews={reviews} totals={totals} />}
       {reviews.length > 0 && <ReviewList reviews={reviews} />}
-      {totals && page * totals.pageSize < totals.totalCount && <button className="button" onClick={showMore} disabled={loadingMore}>{loadingMore ? 'Loading…' : 'Show more'}</button> }
-      {moreFailed && <p>More reviews could not be loaded</p>} 
+      {totals && page * totals.pageSize < totals.totalCount && <button className="button show-more" onClick={showMore} disabled={loadingMore}>{loadingMore ? 'Loading…' : 'Show more'}</button> }
+      {moreFailed && <p className="show-more-error">More reviews could not be loaded</p>} 
     </>
   )
 }

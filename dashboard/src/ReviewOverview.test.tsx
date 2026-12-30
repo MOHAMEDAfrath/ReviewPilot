@@ -37,8 +37,8 @@ test('the chart stays at the newest 20 when more reviews are loaded', () => {
 
   const bars = screen.getAllByRole('listitem')
   expect(bars).toHaveLength(20)
-  expect(bars[0]).toHaveTextContent('#6')   // the oldest of the newest 20
-  expect(bars[19]).toHaveTextContent('#25')
+  expect(bars[0]).toHaveTextContent('#25')
+  expect(bars[19]).toHaveTextContent('#6') // the oldest of the newest 20
   expect(screen.getByRole('heading', { name: 'Findings per review, newest 20' })).toBeInTheDocument()
 })
 

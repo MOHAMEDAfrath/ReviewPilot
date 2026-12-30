@@ -1,12 +1,12 @@
 import type { ReviewSummary } from './api/types'
 
+/** `reviews` must be newest first. The style puts the newest on the right. */
 export function FindingsChart({ reviews }: { reviews: ReviewSummary[] }) {
   const highest = Math.max(1, ...reviews.map(r => r.findingCount))
-  const oldestFirst = reviews.toReversed()
 
   return (
     <ul className="chart">
-      {oldestFirst.map(r => (
+      {reviews.map(r => (
         <li key={r.id}>
           <div className="bar-area">
             <strong>{r.findingCount}</strong>

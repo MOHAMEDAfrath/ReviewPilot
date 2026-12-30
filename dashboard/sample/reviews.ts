@@ -55,8 +55,7 @@ function review(
   }
 }
 
-/** Newest first, like the real API. */
-export const sampleReviews: ReviewDetail[] = [
+const newest: ReviewDetail[] = [
   review('billing-api', 308, '2026-12-23T10:12:00Z', 2600,
     'Adds an invoice export. One exception loses its stack trace.',
     [['CA2200', 'src/Export/InvoiceExporter.cs', 73]]),
@@ -90,3 +89,14 @@ export const sampleReviews: ReviewDetail[] = [
     [['CA2016', 'src/Orders/OrderRepository.cs', 42], ['CA2200', 'src/Orders/OrderService.cs', 58],
       ['RP0001', 'src/Orders/OrderService.cs', 91]]),
 ].reverse()
+
+// Older, simpler ones, three a day, so that there is a second page to load.
+const older = Array.from({ length: 18 }, (_, i) => {
+  const day = 22 - Math.floor(i / 3)
+  const hour = 16 - (i % 3) * 3
+  return review(['shop', 'billing-api', 'identity'][i % 3], 60 + 18 - i, `2026-12-${day}T${hour}:15:00Z`, 1500,
+    'An older review.', i % 4 === 0 ? [] : [['CA2016', 'src/Older/Store.cs', 20 + i]])
+})
+
+/** Newest first, like the real API. */
+export const sampleReviews: ReviewDetail[] = [...newest, ...older]
