@@ -77,6 +77,20 @@ public class ReviewFormatterTests
         Assert.Equal("Adds order saving.\n\n" + countLine, ReviewFormatter.ReviewBody(review, isFollowUp: true));
     }
 
+    [Theory]
+    [InlineData(0, 0, null)]
+    [InlineData(0, 1, null)]
+    [InlineData(0, 4, null)]
+    [InlineData(1, 1, "The reported issue is fixed.")]
+    [InlineData(1, 4, "1 of 4 reported issues is fixed.")]
+    [InlineData(2, 4, "2 of 4 reported issues are fixed.")]
+    [InlineData(2, 2, "All 2 reported issues are fixed.")]
+    [InlineData(4, 4, "All 4 reported issues are fixed.")]
+    public void Says_how_many_reported_issues_are_fixed(int isFixed, int reported, string? expected)
+    {
+        Assert.Equal(expected, ReviewFormatter.FixedSentence(new FixProgress(isFixed, reported)));
+    }
+
     [Fact]
     public void Limit_message_says_what_happened_and_when_reviews_start_again()
     {

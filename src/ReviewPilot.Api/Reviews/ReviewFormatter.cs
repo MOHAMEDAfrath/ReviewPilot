@@ -51,6 +51,23 @@ public static class ReviewFormatter
     }
 
     /// <summary>
+    /// How many of the reported issues are fixed, in one sentence. Null if none are:
+    /// there is no good news to tell.
+    /// </summary>
+    public static string? FixedSentence(FixProgress progress)
+    {
+        // The first line that fits wins, so the order matters.
+        return progress switch
+        {
+            { Fixed: 0 } => null,
+            { Reported: 1 } => "The reported issue is fixed.",
+            _ when progress.Fixed == progress.Reported => $"All {progress.Reported} reported issues are fixed.",
+            { Fixed: 1 } => $"1 of {progress.Reported} reported issues is fixed.",
+            _ => $"{progress.Fixed} of {progress.Reported} reported issues are fixed."
+        };
+    }
+
+    /// <summary>
     /// Hidden in the limit message: GitHub doesn't show HTML comments, but the app can find it
     /// again, so it doesn't post the same message twice on one day.
     /// </summary>
