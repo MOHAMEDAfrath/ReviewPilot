@@ -91,6 +91,21 @@ public class ReviewStoreTests
     }
 
     [PostgresFact]
+    public async Task Lists_the_reported_rules_of_all_reviews_of_a_pull_request()
+    {
+        var store = new ReviewStore(await TestDatabase.CreateAsync(), new FixedTime(Now));
+        Finding Of(string rule) => Rethrow with { RuleId = rule };
+        await store.SaveAsync(Job, [Of("CA2200"), Of("RP0006")], Run);
+        await store.SaveAsync(Job, [], Run);
+        await store.SaveAsync(Job, [Of("CA2200")], Run);
+        await store.SaveAsync(Job with { Number = 8 }, [Of("RP0001")], Run); // another pull request
+        await store.SaveAsync(Job with { Owner = "other" }, [Of("RP0002")], Run);
+
+        Assert.Equal(["CA2200", "CA2200", "RP0006"], (await store.ReportedRulesAsync("octo", "shop", 7)).Order());
+        Assert.Empty(await store.ReportedRulesAsync("octo", "shop", 9));
+    }
+
+    [PostgresFact]
     public async Task A_pull_request_without_a_review_has_no_last_commit()
     {
         var dbFactory = await TestDatabase.CreateAsync();

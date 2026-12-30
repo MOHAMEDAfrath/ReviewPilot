@@ -16,6 +16,12 @@ public interface IReviewStore
     /// The commit (HeadSha) of this pull request's newest review, or null if it was never reviewed.
     /// </summary>
     Task<string?> LastReviewedShaAsync(string owner, string repo, int number);
+
+    /// <summary>
+    /// The rule id of every finding reported on this pull request so far, in all its reviews.
+    /// A rule that was reported twice is in the list twice.
+    /// </summary>
+    Task<IReadOnlyList<string>> ReportedRulesAsync(string owner, string repo, int number);
 }
 
 public sealed class ReviewStore(IDbContextFactory<ReviewPilotDb> dbFactory, TimeProvider time) : IReviewStore
@@ -64,6 +70,16 @@ public sealed class ReviewStore(IDbContextFactory<ReviewPilotDb> dbFactory, Time
         var total = await todaysReviews.CountAsync();
 
         return new ReviewCounts(forOwner, total);
+    }
+
+    public async Task<IReadOnlyList<string>> ReportedRulesAsync(string owner, string repo, int number)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        return await db.reviews
+            .Where(r => r.Owner == owner && r.Repo == repo && r.PullRequestNumber == number)
+            .SelectMany(r => r.Findings)
+            .Select(f => f.RuleId)
+            .ToListAsync();
     }
 
     public async Task<string?> LastReviewedShaAsync(string owner, string repo, int number)
