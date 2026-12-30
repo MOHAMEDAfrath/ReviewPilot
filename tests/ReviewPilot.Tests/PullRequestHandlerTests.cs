@@ -26,6 +26,7 @@ public class PullRequestHandlerTests
 
     public PullRequestHandlerTests()
     {
+        _store.Setup(s => s.ReportedRulesAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<int>())).ReturnsAsync([]);
         _handler = new PullRequestHandler(
             _sourceFiles.Object, _changes.Object, _roslyn.Object, _diffs.Object, _reviewer.Object, _reviews.Object, _store.Object,
             Options.Create(new ReviewLimitOptions { PerOwnerPerDay = 10, TotalPerDay = 50 }),
@@ -43,7 +44,7 @@ public class PullRequestHandlerTests
 
         await _handler.HandleAsync(job);
 
-        _reviews.Verify(r => r.PostAsync(job, Review, false), Times.Once);
+        _reviews.Verify(r => r.PostAsync(job, Review, false, null), Times.Once);
         _reviews.VerifyNoOtherCalls();
     }
 
@@ -53,7 +54,7 @@ public class PullRequestHandlerTests
         var job = Job("opened");
         SetUpAnOpenedPullRequest(job);
         var steps = new List<string>();
-        _reviews.Setup(r => r.PostAsync(job, Review, false)).Callback(() => steps.Add("post")).Returns(Task.CompletedTask);
+        _reviews.Setup(r => r.PostAsync(job, Review, false, null)).Callback(() => steps.Add("post")).Returns(Task.CompletedTask);
         _store.Setup(s => s.SaveAsync(job, new[] { Finding }, Run)).Callback(() => steps.Add("save")).Returns(Task.CompletedTask);
 
         await _handler.HandleAsync(job);
@@ -73,7 +74,7 @@ public class PullRequestHandlerTests
 
         await _handler.HandleAsync(job);
 
-        _reviews.Verify(r => r.PostAsync(job, It.Is<ReviewResult>(x => x.Comments.Single() == expected), false));
+        _reviews.Verify(r => r.PostAsync(job, It.Is<ReviewResult>(x => x.Comments.Single() == expected), false, null));
         _store.Verify(s => s.SaveAsync(job, It.IsAny<IReadOnlyList<Finding>>(),
             It.Is<ReviewRun>(x => x.Result.Comments.Single().Suggestion == null)));
     }
@@ -83,7 +84,7 @@ public class PullRequestHandlerTests
     {
         var job = Job("opened");
         SetUpAnOpenedPullRequest(job);
-        _reviews.Setup(r => r.PostAsync(job, Review, false)).ThrowsAsync(new InvalidOperationException("GitHub is down"));
+        _reviews.Setup(r => r.PostAsync(job, Review, false, null)).ThrowsAsync(new InvalidOperationException("GitHub is down"));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => _handler.HandleAsync(job));
 
@@ -103,7 +104,7 @@ public class PullRequestHandlerTests
 
         await _handler.HandleAsync(job);
 
-        _reviews.Verify(r => r.PostAsync(job, Review, false), reviewed ? Times.Once : Times.Never);
+        _reviews.Verify(r => r.PostAsync(job, Review, false, null), reviewed ? Times.Once : Times.Never);
         _reviews.Verify(r => r.PostLimitNoticeAsync(job), reviewed ? Times.Never : Times.Once);
         if (!reviewed)
         {
@@ -245,7 +246,7 @@ public class PullRequestHandlerTests
 
         var times = reviewed ? Times.Once() : Times.Never();
         _reviewer.Verify(r => r.ReviewAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Finding>>()), times);
-        _reviews.Verify(r => r.PostAsync(PushJob, Review, isFollowUp), times);
+        _reviews.Verify(r => r.PostAsync(PushJob, Review, isFollowUp, It.IsAny<FixProgress?>()), times);
         _store.Verify(s => s.SaveAsync(PushJob, It.IsAny<IReadOnlyList<Finding>>(), Run), times);
     }
 
@@ -307,17 +308,58 @@ public class PullRequestHandlerTests
     }
 
     [Fact]
-    public void Only_lines_that_are_new_and_in_the_pull_request_are_kept()
+    public void Only_findings_on_new_lines_are_kept()
     {
-        var order = new SourceFile("Order.cs", "text", new HashSet<int> { 1, 2, 3 });
-        var basket = new SourceFile("Basket.cs", "text", new HashSet<int> { 1 });
+        Finding At(string path, int line) => Finding with { Path = path, Line = line };
 
-        // Lines 8 and 9 came with a merge of main.
-        var files = PullRequestHandler.OnlyNewLines([order, basket], Lines("Order.cs", 2, 3, 8, 9));
+        var kept = PullRequestHandler.OnNewLines(
+            [At("Order.cs", 1), At("Order.cs", 2), At("Basket.cs", 2)], Lines("Order.cs", 2, 3));
 
-        Assert.Equal(["Order.cs", "Basket.cs"], files.Select(f => f.Path));
-        Assert.Equal([2, 3], files[0].ChangedLines.Order());
-        Assert.Empty(files[1].ChangedLines);
+        Assert.Equal([At("Order.cs", 2)], kept);
+    }
+
+    // ---- What is fixed. Roslyn still finds one CA2200, on line 1. ----
+
+    private void SetUpReportedRules(params string[] rules) =>
+        _store.Setup(s => s.ReportedRulesAsync("octocat", "test-repo", 42)).ReturnsAsync(rules);
+
+    [Fact]
+    public async Task A_push_that_only_fixes_things_gets_the_numbers_without_a_review()
+    {
+        SetUpAPush();
+        SetUpChangesSince("old", Lines("src/Order.cs", 2));
+        SetUpReportedRules("CA2200", "RP0001", "RP0006");
+
+        await AssertPushIsReviewedAsync(false); // no Gemini call, nothing saved
+
+        _reviews.Verify(r => r.PostProgressAsync(PushJob, new FixProgress(2, 3)), Times.Once);
+    }
+
+    [Fact]
+    public async Task A_review_after_a_push_has_the_numbers_too()
+    {
+        SetUpAPush();
+        SetUpChangesSince("old", Lines("src/Order.cs", 1)); // CA2200 is new
+        SetUpReportedRules("RP0001");
+
+        await _handler.HandleAsync(PushJob);
+
+        _reviews.Verify(r => r.PostAsync(PushJob, Review, true, new FixProgress(1, 2)), Times.Once);
+        _reviews.Verify(r => r.PostProgressAsync(It.IsAny<PullRequestJob>(), It.IsAny<FixProgress>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Says_nothing_about_fixes_when_some_files_may_be_missing()
+    {
+        SetUpAPush();
+        SetUpChangesSince("old", Lines("src/Order.cs", 2));
+        SetUpReportedRules("RP0001");
+        _sourceFiles.Setup(s => s.GetAsync(PushJob)).ReturnsAsync(
+            [.. Enumerable.Range(1, OctokitPullRequestSourceFiles.MaxFiles).Select(i => File with { Path = $"{i}.cs" })]);
+
+        await AssertPushIsReviewedAsync(false);
+
+        _reviews.VerifyNoOtherCalls();
     }
 
     private static PullRequestJob Job(string action) =>

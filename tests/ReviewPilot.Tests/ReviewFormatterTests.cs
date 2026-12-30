@@ -92,6 +92,18 @@ public class ReviewFormatterTests
     }
 
     [Fact]
+    public void A_review_after_a_push_ends_with_what_is_fixed()
+    {
+        var review = new ReviewResult("Adds order saving.", [Comment("throw;")]);
+        const string withoutFixes = "Adds order saving.\n\nReviewPilot found 1 new issue since the last review.";
+
+        Assert.Equal(
+            withoutFixes + "\n\n2 of 4 reported issues are fixed.\n\n<!-- reviewpilot:fixed 2/4 -->",
+            ReviewFormatter.ReviewBody(review, isFollowUp: true, new FixProgress(2, 4)));
+        Assert.Equal(withoutFixes, ReviewFormatter.ReviewBody(review, isFollowUp: true, new FixProgress(0, 4)));
+    }
+
+    [Fact]
     public void Limit_message_says_what_happened_and_when_reviews_start_again()
     {
         Assert.Equal(

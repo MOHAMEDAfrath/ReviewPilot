@@ -66,21 +66,27 @@ public sealed class PullRequestHandler(
         }
 
         var files = await sourceFiles.GetAsync(job);
+        IReadOnlyDictionary<string, IReadOnlySet<int>>? newLines = null;
         if (lastSha is not null)
         {
-            if (await NewLinesAsync(job, lastSha) is not { } newLines)
+            newLines = await NewLinesAsync(job, lastSha);
+            if (newLines is null)
             {
                 LogSkipped(job, "its history was rewritten, so new lines can't be told from old ones");
                 return;
             }
-
-            files = OnlyNewLines(files, newLines);
         }
 
-        var findings = MostSerious(await roslyn.AnalyzeAsync(files));
-        if (lastSha is not null && findings.Count == 0)
+        // Everything in the pull request: after a push, the old lines show what is fixed.
+        var allFindings = await roslyn.AnalyzeAsync(files);
+        var findings = MostSerious(newLines is null ? allFindings : OnNewLines(allFindings, newLines));
+        var progress = newLines is null ? null : await FixProgressAsync(job, files, allFindings, findings);
+
+        if (newLines is not null && findings.Count == 0)
         {
             LogSkipped(job, "nothing found in the new lines");
+            if (progress is not null)
+                await reviews.PostProgressAsync(job, progress);
             return;
         }
 
@@ -92,7 +98,7 @@ public sealed class PullRequestHandler(
         LogDroppedFixes(job, run.Result, checkedReview);
         run = run with { Result = checkedReview };
 
-        await reviews.PostAsync(job, run.Result, isFollowUp: lastSha is not null);
+        await reviews.PostAsync(job, run.Result, isFollowUp: lastSha is not null, progress);
 
         // Saved after posting: if saving fails, the review is still on GitHub and the worker
         // logs the error. No retry, so a pull request is never reviewed twice.
@@ -109,18 +115,30 @@ public sealed class PullRequestHandler(
         ?? (job.Before is null ? null : await changes.GetChangedLinesAsync(job, job.Before));
 
     /// <summary>
-    /// Keeps the lines that are new and also part of the pull request. A push can bring in other
-    /// people's code, by merging main into the branch: that code isn't part of the pull request.
+    /// The findings on lines that are new. Roslyn reports only on the pull request's own lines, so
+    /// other people's code, brought in by merging main into the branch, isn't in the list at all.
     /// </summary>
-    public static IReadOnlyList<SourceFile> OnlyNewLines(
-        IReadOnlyList<SourceFile> files, IReadOnlyDictionary<string, IReadOnlySet<int>> newLines) =>
-        [.. files.Select(f => f with
-        {
-            // Files without new lines stay, because the others may use their types.
-            ChangedLines = newLines.TryGetValue(f.Path, out var lines)
-                ? f.ChangedLines.Intersect(lines).ToHashSet()
-                : new HashSet<int>(),
-        })];
+    public static IReadOnlyList<Finding> OnNewLines(
+        IReadOnlyList<Finding> findings, IReadOnlyDictionary<string, IReadOnlySet<int>> newLines) =>
+        [.. findings.Where(f => newLines.TryGetValue(f.Path, out var lines) && lines.Contains(f.Line))];
+
+    /// <summary>
+    /// How many of the reported issues are fixed, counting this review's new ones as reported.
+    /// Null if the pull request may have more files than we read: an issue in a file that
+    /// was left out would look fixed.
+    /// </summary>
+    private async Task<FixProgress?> FixProgressAsync(
+        PullRequestJob job, IReadOnlyList<SourceFile> files,
+        IReadOnlyList<Finding> allFindings, IReadOnlyList<Finding> newFindings)
+    {
+        if (files.Count >= OctokitPullRequestSourceFiles.MaxFiles)
+            return null;
+
+        var before = await store.ReportedRulesAsync(job.Owner, job.Repo, job.Number);
+        return FixProgress.Compare(
+            [.. before, .. newFindings.Select(f => f.RuleId)],
+            [.. allFindings.Select(f => f.RuleId)]);
+    }
 
     /// <summary>Without this message, a skipped pull request looks as if the app were broken.</summary>
     private async Task PostLimitNoticeAsync(PullRequestJob job)

@@ -38,16 +38,18 @@ public static class ReviewFormatter
     /// "ReviewPilot found no issues on the changed lines." /
     /// "ReviewPilot found 1 issue on the changed lines." /
     /// "ReviewPilot found {n} issues on the changed lines."
-    /// A follow-up review, after a push, says "{n} new issues since the last review." instead.
+    /// A follow-up review, after a push, says "{n} new issues since the last review." instead,
+    /// and then what is fixed, if anything is.
     /// </summary>
-    public static string ReviewBody(ReviewResult review, bool isFollowUp)
+    public static string ReviewBody(ReviewResult review, bool isFollowUp, FixProgress? progress = null)
     {
         var count = review.Comments.Count == 0 ? "no" : review.Comments.Count.ToString();
         var issues = review.Comments.Count == 1 ? "issue" : "issues";
         var countLine = isFollowUp
             ? $"ReviewPilot found {count} new {issues} since the last review."
             : $"ReviewPilot found {count} {issues} on the changed lines.";
-        return review.Summary + "\n\n" + countLine;
+        var fixedBody = progress is null ? null : FixedBody(progress);
+        return review.Summary + "\n\n" + countLine + (fixedBody is null ? "" : "\n\n" + fixedBody);
     }
 
     /// <summary>
@@ -66,6 +68,17 @@ public static class ReviewFormatter
             _ => $"{progress.Fixed} of {progress.Reported} reported issues are fixed."
         };
     }
+
+    /// <summary>The start of the hidden marker in every message about fixed issues.</summary>
+    public const string FixedMarkerStart = "<!-- reviewpilot:fixed ";
+
+    /// <summary>The numbers, hidden, so the app can see what it said last.</summary>
+    public static string FixedMarker(FixProgress progress) =>
+        $"{FixedMarkerStart}{progress.Fixed}/{progress.Reported} -->";
+
+    /// <summary>The sentence and its marker, or null if nothing is fixed.</summary>
+    public static string? FixedBody(FixProgress progress) =>
+        FixedSentence(progress) is { } sentence ? sentence + "\n\n" + FixedMarker(progress) : null;
 
     /// <summary>
     /// Hidden in the limit message: GitHub doesn't show HTML comments, but the app can find it

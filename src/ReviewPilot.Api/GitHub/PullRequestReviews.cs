@@ -7,7 +7,14 @@ public interface IPullRequestReviews
 {
     /// <summary>Posts the review: its body plus one inline comment per finding.</summary>
     /// <param name="isFollowUp">True if the pull request was reviewed before, so this covers only new lines.</param>
-    Task PostAsync(PullRequestJob job, ReviewResult review, bool isFollowUp);
+    /// <param name="progress">What is fixed of the issues reported before. Null if that isn't known.</param>
+    Task PostAsync(PullRequestJob job, ReviewResult review, bool isFollowUp, FixProgress? progress);
+
+    /// <summary>
+    /// Says on the pull request how many issues are fixed. Does nothing if none are,
+    /// or if the last message had the same numbers.
+    /// </summary>
+    Task PostProgressAsync(PullRequestJob job, FixProgress progress);
 
     /// <summary>
     /// Says on the pull request that the daily limit is reached. Does nothing if the message
@@ -28,21 +35,35 @@ public sealed record ReviewRequestComment(string Path, int Line, string Side, st
 
 public sealed class OctokitPullRequestReviews(GitHubAppAuth auth, TimeProvider time) : IPullRequestReviews
 {
-    public static ReviewRequest BuildRequest(PullRequestJob job, ReviewResult review, bool isFollowUp) =>
+    public static ReviewRequest BuildRequest(
+        PullRequestJob job, ReviewResult review, bool isFollowUp, FixProgress? progress = null) =>
         new(
             // The commit the lines belong to. If the author pushed since, GitHub still
             // knows where these lines were.
             CommitId: job.HeadSha,
             // COMMENT only: ReviewPilot never approves a PR or requests changes.
             Event: "COMMENT",
-            Body: ReviewFormatter.ReviewBody(review, isFollowUp),
+            Body: ReviewFormatter.ReviewBody(review, isFollowUp, progress),
             Comments: [.. review.Comments.Select(c =>
                 new ReviewRequestComment(c.Path, c.Line, "RIGHT", ReviewFormatter.CommentBody(c)))]);
 
-    public async Task PostAsync(PullRequestJob job, ReviewResult review, bool isFollowUp)
+    public async Task PostAsync(PullRequestJob job, ReviewResult review, bool isFollowUp, FixProgress? progress)
     {
         var client = await auth.CreateInstallationClientAsync(job.InstallationId);
-        await SendAsync(client, job, BuildRequest(job, review, isFollowUp));
+        await SendAsync(client, job, BuildRequest(job, review, isFollowUp, progress));
+    }
+
+    public async Task PostProgressAsync(PullRequestJob job, FixProgress progress)
+    {
+        if (ReviewFormatter.FixedBody(progress) is not { } body)
+            return;
+
+        var client = await auth.CreateInstallationClientAsync(job.InstallationId);
+        var posted = await GetPostedAsync(client, job);
+        if (FixNotice.AlreadySaid(posted, await auth.GetBotLoginAsync(), progress))
+            return;
+
+        await SendAsync(client, job, new ReviewRequest(job.HeadSha, "COMMENT", body, []));
     }
 
     public async Task PostLimitNoticeAsync(PullRequestJob job)
