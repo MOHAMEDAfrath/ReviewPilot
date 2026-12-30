@@ -977,3 +977,19 @@ I wrote `LimitBody` and `PostedToday`. Claude wrote the GitHub part and the hand
   picture showed it.
 
 I wrote `addPage`, `showMore`, the button and its states. Claude wrote the totals, styles and sample data.
+
+## 2026-12-30 - Week 4: faster tests
+
+### Concepts
+- **Measure first:** the test report has the time of every test. 18 of 475 tests took three quarters
+  of the time.
+- **The cause:** when the API starts, it loads the keys for the sign-in cookies from the database.
+  Tests without a database waited about 10 seconds before the API gave up.
+- **A fake:** `KeysInMemory` keeps the keys in a list. It's like a mock, but written by hand.
+- **Fix the test setup, not the app:** the live app still needs its keys in the database, or every
+  restart would sign everyone out.
+
+### Result
+- All tests: from 73 seconds to 23-28, with the same 475 tests.
+
+Claude wrote this change.

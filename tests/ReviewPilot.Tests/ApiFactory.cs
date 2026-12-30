@@ -1,4 +1,6 @@
-using Microsoft.AspNetCore.DataProtection;
+using System.Xml.Linq;
+using Microsoft.AspNetCore.DataProtection.KeyManagement;
+using Microsoft.AspNetCore.DataProtection.Repositories;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -34,7 +36,27 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.ConfigureTestServices(services =>
         {
             services.Remove(services.Single(s => s.ImplementationType == typeof(ReviewWorker)));
-            services.AddDataProtection().UseEphemeralDataProtectionProvider(); // cookie keys in memory
+
+            // The API loads its cookie keys when it starts. From the database that doesn't exist here,
+            // that took about 10 seconds per test before it gave up.
+            services.Configure<KeyManagementOptions>(options => options.XmlRepository = new KeysInMemory());
         });
+    }
+
+    private sealed class KeysInMemory : IXmlRepository
+    {
+        private readonly List<XElement> _keys = [];
+
+        public IReadOnlyCollection<XElement> GetAllElements()
+        {
+            lock (_keys)
+                return [.. _keys];
+        }
+
+        public void StoreElement(XElement element, string friendlyName)
+        {
+            lock (_keys)
+                _keys.Add(element);
+        }
     }
 }
