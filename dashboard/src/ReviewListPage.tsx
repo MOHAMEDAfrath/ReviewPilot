@@ -13,6 +13,8 @@ export function ReviewListPage() {
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [page, setPage] = useState(1)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [moreFailed, setMoreFailed] = useState(false)
 
   function tryAgain() {
     setFailed(false)
@@ -21,17 +23,21 @@ export function ReviewListPage() {
   }
 
   function showMore() {
-    const next = page+1
+    const next = page + 1
+    setLoadingMore(true);
+    setMoreFailed(false);
     fetch(`/api/reviews?page=${next}`)
       .then(response => {
         if (!response.ok) throw new Error(`API returned ${response.status}`)
         return response.json()
       })
       .then((data: ReviewPage) => {
-        setReviews(addPage(reviews,data.items))
+        setReviews(addPage(reviews, data.items))
         setTotals(data)
         setPage(next)
       })
+      .catch(() => setMoreFailed(true))
+      .finally(() => setLoadingMore(false))
   }
 
   useEffect(() => {
@@ -60,7 +66,8 @@ export function ReviewListPage() {
       {!loading && !failed && reviews.length === 0 && <p>No reviews yet</p>}
       {reviews.length > 0 && totals && <ReviewOverview reviews={reviews} totals={totals} />}
       {reviews.length > 0 && <ReviewList reviews={reviews} />}
-      {totals && page * totals.pageSize < totals.totalCount && <button className="button" onClick={showMore}>Show more</button>}
+      {totals && page * totals.pageSize < totals.totalCount && <button className="button" onClick={showMore} disabled={loadingMore}>{loadingMore ? 'Loading…' : 'Show more'}</button> }
+      {moreFailed && <p>More reviews could not be loaded</p>} 
     </>
   )
 }

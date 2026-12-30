@@ -98,3 +98,52 @@ test('a review that arrives while you read is not shown twice, and is counted', 
   await reviewLink(1)
   expect(screen.queryByRole('button', { name: 'Show more' })).not.toBeInTheDocument()
 })
+
+// ---- 4c: while it loads, and when it fails ----
+
+const failureMessage = 'More reviews could not be loaded'
+
+test('the button cannot be clicked twice while the next page is loading', async () => {
+  let arrive = () => {}
+  const page2 = new Promise<Response>(resolve => {
+    arrive = () => resolve(Response.json(pageOf([3, 2], 5, 2)))
+  })
+  vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+    url.includes('page=2') ? page2 : Response.json(pageOf([5, 4], 5))))
+  renderPage()
+
+  await clickShowMore()
+
+  expect(screen.getByRole('button', { name: 'Loading…' })).toBeDisabled()
+  expect(shownReviews()).toHaveLength(2) // the list stays
+
+  arrive()
+
+  expect(await screen.findByRole('button', { name: 'Show more' })).toBeEnabled()
+  expect(shownReviews()).toHaveLength(4)
+})
+
+test.each([
+  ['does not answer', async () => { throw new TypeError('Failed to fetch') }],
+  ['returns a 500', async () => new Response('{}', { status: 500 })],
+])('keeps the list and can try again when the API %s', async (_, failure) => {
+  let calls = 0
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+    if (!url.includes('page=2')) return Response.json(pageOf([5, 4], 5))
+    calls++
+    return calls === 1 ? failure() : Response.json(pageOf([3, 2], 5, 2))
+  }))
+  renderPage()
+
+  await clickShowMore()
+
+  expect(await screen.findByText(failureMessage)).toBeInTheDocument()
+  expect(screen.queryByText('Reviews could not be loaded')).not.toBeInTheDocument()
+  expect(shownReviews()).toHaveLength(2)
+
+  await clickShowMore()
+
+  expect(screen.queryByText(failureMessage)).not.toBeInTheDocument() // gone straight after the click
+  await reviewLink(2)
+  expect(shownReviews()).toHaveLength(4)
+})
