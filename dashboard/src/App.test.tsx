@@ -14,6 +14,8 @@ const page: ReviewPage = {
   page: 1,
   pageSize: 20,
   totalCount: 1,
+  totalWithFindings: 1,
+  totalFindings: 3,
 }
 
 afterEach(() => {

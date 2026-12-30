@@ -42,7 +42,10 @@ public static class ReviewEndpoints
         await using var db = await dbFactory.CreateDbContextAsync(cancellationToken);
         var query = db.Set<StoredReview>().AsNoTracking()
             .VisibleTo(user, dashboard.Value.DemoOwner);
+        // Counted by PostgreSQL inside the jsonb column, so the findings themselves aren't loaded.
         var total = await query.CountAsync(cancellationToken);
+        var withFindings = await query.CountAsync(r => r.Findings.Any(), cancellationToken);
+        var findings = await query.SumAsync(r => r.Findings.Count, cancellationToken);
         var rows = await query
             .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
             .Skip((page - 1) * pageSize)
@@ -50,7 +53,8 @@ public static class ReviewEndpoints
             .ToListAsync(cancellationToken);
 
         // Mapped in memory: at most 100 rows, so counting the jsonb lists needs no special SQL.
-        return TypedResults.Ok(new ReviewPage([.. rows.Select(ReviewSummary.From)], page, pageSize, total));
+        return TypedResults.Ok(new ReviewPage(
+            [.. rows.Select(ReviewSummary.From)], page, pageSize, total, withFindings, findings));
     }
 
     /// <summary>One review with its findings and comments, or 404.</summary>

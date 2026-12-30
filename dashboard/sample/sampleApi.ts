@@ -21,6 +21,8 @@ export function answer(url: string): ReviewPage | ReviewDetail | null {
     return {
       items: sampleReviews.slice(start, start + pageSize).map(toSummary),
       page, pageSize, totalCount: sampleReviews.length,
+      totalWithFindings: sampleReviews.filter(r => r.findings.length > 0).length,
+      totalFindings: sampleReviews.reduce((sum, r) => sum + r.findings.length, 0),
     }
   }
   const id = /^\/api\/reviews\/(\d+)$/.exec(pathname)?.[1]

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import type { ReviewPage, ReviewSummary } from './api/types'
+import type { ReviewPage, ReviewSummary, ReviewTotals } from './api/types'
 import { ReviewList } from './ReviewList'
 import { ReviewOverview } from './ReviewOverview'
 import { LoadingMessage } from './LoadingMessage'
 
 export function ReviewListPage() {
   const [reviews, setReviews] = useState<ReviewSummary[]>([])
+  const [totals, setTotals] = useState<ReviewTotals | null>(null)
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -22,7 +23,10 @@ export function ReviewListPage() {
         if (!response.ok) throw new Error(`API returned ${response.status}`)
         return response.json()
       })
-      .then((data: ReviewPage) => setReviews(data.items))
+      .then((data: ReviewPage) => {
+        setReviews(data.items)
+        setTotals(data)
+      })
       .catch(() => setFailed(true))
       .finally(() => setLoading(false))
   }, [attempt])
@@ -37,7 +41,7 @@ export function ReviewListPage() {
         </>
       }
       {!loading && !failed && reviews.length === 0 && <p>No reviews yet</p>}
-      {reviews.length > 0 && <ReviewOverview reviews={reviews} />}
+      {reviews.length > 0 && totals && <ReviewOverview reviews={reviews} totals={totals} />}
       {reviews.length > 0 && <ReviewList reviews={reviews} />}
     </>
   )

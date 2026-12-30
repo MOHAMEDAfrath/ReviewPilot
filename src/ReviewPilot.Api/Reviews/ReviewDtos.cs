@@ -17,8 +17,13 @@ public sealed record ReviewSummary(
         r.Findings.Count, r.Comments.Count, r.InputTokens, r.OutputTokens, r.DurationMs);
 }
 
-/// <summary>A page of the review list, newest first.</summary>
-public sealed record ReviewPage(IReadOnlyList<ReviewSummary> Items, int Page, int PageSize, int TotalCount);
+/// <summary>
+/// A page of the review list, newest first. The totals count every review the user may see,
+/// not only the ones on this page.
+/// </summary>
+public sealed record ReviewPage(
+    IReadOnlyList<ReviewSummary> Items, int Page, int PageSize,
+    int TotalCount, int TotalWithFindings, int TotalFindings);
 
 public sealed record FindingDto(string Path, int Line, string RuleId, Severity Severity, string Message);
 

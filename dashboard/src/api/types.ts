@@ -29,7 +29,12 @@ export type ReviewPage = {
   page: number
   pageSize: number
   totalCount: number
+  totalWithFindings: number
+  totalFindings: number
 }
+
+/** The numbers about all reviews, not only the loaded ones. */
+export type ReviewTotals = Pick<ReviewPage, 'totalCount' | 'totalWithFindings' | 'totalFindings'>
 
 /** How serious a finding is. The API sends the C# enum's name as text. */
 export type Severity = 'Low' | 'Medium' | 'High' | 'Critical'

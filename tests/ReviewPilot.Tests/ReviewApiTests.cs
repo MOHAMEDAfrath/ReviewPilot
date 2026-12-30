@@ -99,6 +99,31 @@ public class ReviewApiTests
     }
 
     [PostgresFact]
+    public async Task Totals_count_every_page_but_only_your_reviews()
+    {
+        var clean = Row("octo", 2, Day(2));
+        clean.Findings.Clear();
+        using var client = await ClientWithReviews(
+            Row("octo", 1, Day(1)), clean, Row("octo", 3, Day(3)), Row("other", 4, Day(4))); // 2 findings each
+
+        var page = await client.GetFromJsonAsync<ReviewPage>("/api/reviews?pageSize=1");
+        var afterTheEnd = await client.GetFromJsonAsync<ReviewPage>("/api/reviews?page=9");
+
+        Assert.Equal((3, 2, 4), (page!.TotalCount, page.TotalWithFindings, page.TotalFindings));
+        Assert.Equal((3, 2, 4), (afterTheEnd!.TotalCount, afterTheEnd.TotalWithFindings, afterTheEnd.TotalFindings));
+    }
+
+    [PostgresFact]
+    public async Task Totals_are_zero_without_reviews()
+    {
+        using var client = await ClientWithReviews();
+
+        var page = await client.GetFromJsonAsync<ReviewPage>("/api/reviews");
+
+        Assert.Equal((0, 0, 0), (page!.TotalCount, page.TotalWithFindings, page.TotalFindings));
+    }
+
+    [PostgresFact]
     public async Task Detail_returns_the_review_with_its_findings_and_comments()
     {
         using var client = await ClientWithReviews(Row("octo", 7, Day(1)));
