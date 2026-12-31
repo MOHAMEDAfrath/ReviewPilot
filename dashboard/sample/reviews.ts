@@ -90,6 +90,13 @@ const newest: ReviewDetail[] = [
       ['RP0001', 'src/Orders/OrderService.cs', 91]]),
 ].reverse()
 
+// Pull requests that got a push after their review: partly fixed, fixed, and nothing fixed yet.
+const fixedCounts: Record<number, number> = { 128: 2, 127: 1, 311: 0, 310: 2 }
+for (const r of newest) {
+  const fixed = fixedCounts[r.pullRequestNumber]
+  if (fixed !== undefined) r.fixes = { fixed, reported: r.findings.length }
+}
+
 // Older, simpler ones, three a day, so that there is a second page to load.
 const older = Array.from({ length: 18 }, (_, i) => {
   const day = 22 - Math.floor(i / 3)

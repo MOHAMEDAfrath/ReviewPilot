@@ -8,6 +8,7 @@ function toSummary(r: ReviewDetail): ReviewSummary {
     headSha: r.headSha, model: r.model, createdAt: r.createdAt,
     findingCount: r.findings.length, commentCount: r.comments.length,
     inputTokens: r.inputTokens, outputTokens: r.outputTokens, durationMs: r.durationMs,
+    fixes: r.fixes,
   }
 }
 

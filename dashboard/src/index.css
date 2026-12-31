@@ -137,6 +137,10 @@ tbody tr:not(.day):hover {
   border-radius: 99px;
 }
 
+.label + .label {
+  margin-left: 0.4rem;
+}
+
 .label.clean {
   color: #17693f;
   background: #e2f6ea;

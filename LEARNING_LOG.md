@@ -1027,3 +1027,22 @@ Claude showed me `Compare` and filled in `FixedSentence`. Claude also wrote the 
   after the "@". It would have failed with correct code. It needs `StringComparison.Ordinal`.
 
 I wrote `FallbackReview.From`. Claude wrote the handler and the tests.
+
+## 2026-12-31 - Week 4: show in the dashboard what is fixed
+
+### Concepts
+- **What isn't saved can't be shown:** the app said "3 of 3 fixed" on GitHub but didn't store it, so the
+  dashboard still showed the old problems. I noticed this by asking how a fixed pull request looks.
+- **`ExecuteUpdateAsync`:** one SQL `UPDATE` for many rows, without loading them first.
+- **Nullable columns:** null means "not known", which is different from 0 fixed. Old rows need no value,
+  so the migration is safe for existing data.
+- **Database first, then code:** new code reads the new columns, so they must exist before the deploy.
+  Old code doesn't mind extra columns.
+- **`return null` in React:** the component draws nothing, like a false `@if` in Angular.
+- **`!fixes`** is true for both `null` and `undefined`.
+
+### Mistakes
+- Claude: ran two halves of the tests at once, and both used the same test database, so good code looked
+  broken. Tests that share a database must run one after the other.
+
+I had the idea and wrote `FixLabel`. Claude wrote the database, handler, API and the rest of the dashboard.

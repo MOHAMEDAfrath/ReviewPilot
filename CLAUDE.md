@@ -135,3 +135,6 @@ Later weeks: Week 4 polish, README, demo video, and:
       at the top come from the API and count all reviews; the chart shows the newest 20
 - [x] Gemini fails after its retries: `FallbackReview` posts Roslyn's own messages, saved with the model "Roslyn only".
       The handler does this, not `GeminiReviewer`, so the eval still sees Gemini's failures
+- [x] Dashboard shows what is fixed (`FixLabel`): the numbers of the whole PR are saved on each of its reviews
+      (`SaveProgressAsync`), and cleared when they can't be counted. The app doesn't run migrations: apply
+      them to Neon by hand BEFORE pushing code that needs them

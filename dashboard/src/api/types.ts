@@ -6,6 +6,12 @@ export type Me = {
   login: string
 }
 
+/** How many of the issues reported on the whole pull request are fixed. */
+export type FixProgress = {
+  fixed: number
+  reported: number
+}
+
 /** One row in the review list. */
 export type ReviewSummary = {
   id: number
@@ -21,6 +27,8 @@ export type ReviewSummary = {
   inputTokens: number
   outputTokens: number
   durationMs: number
+  /** Missing or null: not known, for example because nothing was pushed after the review. */
+  fixes?: FixProgress | null
 }
 
 /** A page of the review list, newest first. */
@@ -71,6 +79,8 @@ export type ReviewDetail = {
   inputTokens: number
   outputTokens: number
   durationMs: number
+  /** Missing or null: not known, for example because nothing was pushed after the review. */
+  fixes?: FixProgress | null
   findings: FindingDto[]
   comments: CommentDto[]
 }

@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import type { ReviewDetail } from './api/types'
 import { Fact } from './Fact'
+import { FixLabel } from './FixLabel'
 import { dayName } from './groupByDay'
 
 export function DetailBanner({ review }: { review: ReviewDetail }) {
@@ -14,7 +15,7 @@ export function DetailBanner({ review }: { review: ReviewDetail }) {
       <div className="banner-top">
         <div>
           <h1>{review.owner}/{review.repo} <span>#{review.pullRequestNumber}</span></h1>
-          <p className="muted">Reviewed {dayName(review.createdAt)} at {time}</p>
+          <p className="muted">Reviewed {dayName(review.createdAt)} at {time} <FixLabel fixes={review.fixes} /></p>
         </div>
         <a className="button" href={review.pullRequestUrl}>Open on GitHub</a>
       </div>
