@@ -32,7 +32,7 @@ public sealed record ReviewPage(
 public sealed record FindingDto(string Path, int Line, string RuleId, Severity Severity, string Message);
 
 public sealed record CommentDto(
-    string Path, int Line, string RuleId, Severity Severity, string Body, string? Suggestion);
+    string Path, int Line, string RuleId, Severity Severity, string Body, string? Suggestion, string? DocsUrl);
 
 /// <summary>One review with everything in it.</summary>
 public sealed record ReviewDetail(
@@ -49,5 +49,5 @@ public sealed record ReviewDetail(
         [.. r.Findings.Select(f => new FindingDto(
             f.Path, f.Line, f.RuleId, RuleSeverity.For(f.RuleId), f.Message))],
         [.. r.Comments.Select(c => new CommentDto(
-            c.Path, c.Line, c.RuleId, RuleSeverity.For(c.RuleId), c.Body, c.Suggestion))]);
+            c.Path, c.Line, c.RuleId, RuleSeverity.For(c.RuleId), c.Body, c.Suggestion, RuleDocs.UrlFor(c.RuleId)))]);
 }

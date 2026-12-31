@@ -19,7 +19,7 @@ public class ReviewFormatterTests
             "throw;\n" +
             "```\n" +
             "\n" +
-            "<sub>Medium · CA2200 · ReviewPilot</sub>",
+            "<sub>Medium · CA2200 · [Learn more](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2200) · ReviewPilot</sub>",
             body);
     }
 
@@ -40,7 +40,7 @@ public class ReviewFormatterTests
     {
         var body = ReviewFormatter.CommentBody(Comment(suggestion));
 
-        Assert.Equal("throw ex; resets the stack trace.\n\n<sub>Medium · CA2200 · ReviewPilot</sub>", body);
+        Assert.Equal("throw ex; resets the stack trace.\n\n<sub>Medium · CA2200 · [Learn more](https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2200) · ReviewPilot</sub>", body);
     }
 
     [Fact]

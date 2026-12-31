@@ -15,7 +15,7 @@ public static class ReviewFormatter
     /// {Suggestion}
     /// ```
     ///
-    /// &lt;sub&gt;{Severity} · {RuleId} · ReviewPilot&lt;/sub&gt;
+    /// &lt;sub&gt;{Severity} · {RuleId} · [Learn more]({official page}) · ReviewPilot&lt;/sub&gt;
     /// </code>
     /// The suggestion block is left out when there is no suggestion (null or blank), or when the
     /// suggestion contains ``` (it would close the block early). The suggestion is never trimmed:
@@ -23,7 +23,8 @@ public static class ReviewFormatter
     /// </summary>
     public static string CommentBody(ReviewComment comment)
     {
-        var footer = $"<sub>{RuleSeverity.For(comment.RuleId)} · {comment.RuleId} · ReviewPilot</sub>";
+        var learnMore = RuleDocs.UrlFor(comment.RuleId) is { } url ? $" · [Learn more]({url})" : "";
+        var footer = $"<sub>{RuleSeverity.For(comment.RuleId)} · {comment.RuleId}{learnMore} · ReviewPilot</sub>";
         bool hasSuggestions = !string.IsNullOrWhiteSpace(comment.Suggestion) && !comment.Suggestion.Contains("```");
         if (hasSuggestions)
         {

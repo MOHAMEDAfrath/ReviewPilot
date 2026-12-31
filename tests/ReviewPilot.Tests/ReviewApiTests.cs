@@ -32,7 +32,8 @@ public class ReviewDtoTests
         var detail = ReviewDetail.From(ReviewApiTests.Row("octo", 7, DateTimeOffset.UnixEpoch));
 
         Assert.Equal("https://github.com/octo/shop/pull/7", detail.PullRequestUrl);
-        Assert.Equal(new CommentDto("src/Order.cs", 16, "CA2200", Severity.Medium, "Use throw;.", "            throw;"), Assert.Single(detail.Comments));
+        Assert.Equal(new CommentDto("src/Order.cs", 16, "CA2200", Severity.Medium, "Use throw;.", "            throw;",
+            "https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2200"), Assert.Single(detail.Comments));
         Assert.Equal(2, detail.Findings.Count);
     }
 
