@@ -351,6 +351,7 @@ public class PullRequestHandlerTests
         await AssertPushIsReviewedAsync(false); // no Gemini call, nothing saved
 
         _reviews.Verify(r => r.PostProgressAsync(PushJob, new FixProgress(2, 3)), Times.Once);
+        _store.Verify(s => s.SaveProgressAsync(PushJob, new FixProgress(2, 3)), Times.Once);
     }
 
     [Fact]
@@ -359,10 +360,16 @@ public class PullRequestHandlerTests
         SetUpAPush();
         SetUpChangesSince("old", Lines("src/Order.cs", 1)); // CA2200 is new
         SetUpReportedRules("RP0001");
+        var steps = new List<string>();
+        _store.Setup(s => s.SaveAsync(PushJob, It.IsAny<IReadOnlyList<Finding>>(), Run))
+            .Callback(() => steps.Add("review")).Returns(Task.CompletedTask);
+        _store.Setup(s => s.SaveProgressAsync(PushJob, new FixProgress(1, 2)))
+            .Callback(() => steps.Add("numbers")).Returns(Task.CompletedTask);
 
         await _handler.HandleAsync(PushJob);
 
         _reviews.Verify(r => r.PostAsync(PushJob, Review, true, new FixProgress(1, 2)), Times.Once);
+        Assert.Equal(["review", "numbers"], steps); // the other way round, the new review would have no numbers
         _reviews.Verify(r => r.PostProgressAsync(It.IsAny<PullRequestJob>(), It.IsAny<FixProgress>()), Times.Never);
     }
 
@@ -378,6 +385,7 @@ public class PullRequestHandlerTests
         await AssertPushIsReviewedAsync(false);
 
         _reviews.VerifyNoOtherCalls();
+        _store.Verify(s => s.SaveProgressAsync(PushJob, null), Times.Once); // old numbers may be wrong now
     }
 
     private static PullRequestJob Job(string action) =>

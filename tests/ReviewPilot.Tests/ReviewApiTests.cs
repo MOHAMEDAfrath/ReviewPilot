@@ -36,6 +36,19 @@ public class ReviewDtoTests
         Assert.Equal(2, detail.Findings.Count);
     }
 
+    [Fact]
+    public void What_is_fixed_is_sent_only_when_it_is_known()
+    {
+        var row = ReviewApiTests.Row("octo", 7, DateTimeOffset.UnixEpoch);
+        Assert.Null(ReviewSummary.From(row).Fixes);
+        Assert.Null(ReviewDetail.From(row).Fixes);
+
+        (row.FixedCount, row.ReportedCount) = (0, 2); // 0 is known, too
+        Assert.Equal(new FixProgress(0, 2), ReviewSummary.From(row).Fixes);
+        Assert.Contains("\"fixes\":{\"fixed\":0,\"reported\":2}",
+            JsonSerializer.Serialize(ReviewDetail.From(row), JsonSerializerOptions.Web));
+    }
+
     [Theory]
     [InlineData(1, 20, true)]
     [InlineData(1, 100, true)]

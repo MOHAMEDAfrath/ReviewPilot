@@ -62,6 +62,10 @@ namespace ReviewPilot.Api.Data.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("duration_ms");
 
+                    b.Property<int?>("FixedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("fixed_count");
+
                     b.Property<string>("HeadSha")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -103,6 +107,10 @@ namespace ReviewPilot.Api.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("repo");
+
+                    b.Property<int?>("ReportedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("reported_count");
 
                     b.Property<string>("Summary")
                         .IsRequired()

@@ -106,6 +106,30 @@ public class ReviewStoreTests
     }
 
     [PostgresFact]
+    public async Task Stores_what_is_fixed_on_every_review_of_the_pull_request()
+    {
+        var dbFactory = await TestDatabase.CreateAsync();
+        var store = new ReviewStore(dbFactory, new FixedTime(Now));
+        await store.SaveAsync(Job, [Rethrow], Run);
+        await store.SaveAsync(Job, [Rethrow], Run);
+        await store.SaveAsync(Job with { Number = 8 }, [Rethrow], Run); // not this pull request
+        await store.SaveAsync(Job with { Repo = "blog" }, [Rethrow], Run);
+        await store.SaveAsync(Job with { Owner = "other" }, [Rethrow], Run);
+
+        await store.SaveProgressAsync(Job, new FixProgress(1, 2));
+        Assert.Equal([(1, 2), (1, 2), (null, null), (null, null), (null, null)], await NumbersAsync());
+
+        await store.SaveProgressAsync(Job, null); // unknown: the old numbers go away
+        Assert.All(await NumbersAsync(), numbers => Assert.Equal((null, null), numbers));
+
+        async Task<(int?, int?)[]> NumbersAsync()
+        {
+            await using var db = await dbFactory.CreateDbContextAsync();
+            return [.. (await db.reviews.OrderBy(r => r.Id).ToListAsync()).Select(r => (r.FixedCount, r.ReportedCount))];
+        }
+    }
+
+    [PostgresFact]
     public async Task A_pull_request_without_a_review_has_no_last_commit()
     {
         var dbFactory = await TestDatabase.CreateAsync();

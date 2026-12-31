@@ -14,6 +14,14 @@ public class StoredReview
     public long OutputTokens { get; set; }
     public long DurationMs { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>
+    /// How many of the issues reported on the whole pull request are fixed. Every review of one
+    /// pull request has the same two numbers. Null until a push after the first review, or if unknown.
+    /// </summary>
+    public int? FixedCount { get; set; }
+    public int? ReportedCount { get; set; }
+
     public List<StoredFinding> Findings { get; set; } = [];
     public List<StoredComment> Comments { get; set; } = [];
 

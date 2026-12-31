@@ -22,6 +22,12 @@ public interface IReviewStore
     /// A rule that was reported twice is in the list twice.
     /// </summary>
     Task<IReadOnlyList<string>> ReportedRulesAsync(string owner, string repo, int number);
+
+    /// <summary>
+    /// Stores how much is fixed, on every review of this pull request, so the dashboard can show it.
+    /// Null means unknown, and removes the old numbers: they may no longer be true.
+    /// </summary>
+    Task SaveProgressAsync(PullRequestJob job, FixProgress? progress);
 }
 
 public sealed class ReviewStore(IDbContextFactory<ReviewPilotDb> dbFactory, TimeProvider time) : IReviewStore
@@ -80,6 +86,18 @@ public sealed class ReviewStore(IDbContextFactory<ReviewPilotDb> dbFactory, Time
             .SelectMany(r => r.Findings)
             .Select(f => f.RuleId)
             .ToListAsync();
+    }
+
+    public async Task SaveProgressAsync(PullRequestJob job, FixProgress? progress)
+    {
+        int? fixedCount = progress?.Fixed, reportedCount = progress?.Reported;
+        await using var db = await dbFactory.CreateDbContextAsync();
+        // One UPDATE statement, without loading the reviews first.
+        await db.reviews
+            .Where(r => r.Owner == job.Owner && r.Repo == job.Repo && r.PullRequestNumber == job.Number)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(r => r.FixedCount, fixedCount)
+                .SetProperty(r => r.ReportedCount, reportedCount));
     }
 
     public async Task<string?> LastReviewedShaAsync(string owner, string repo, int number)

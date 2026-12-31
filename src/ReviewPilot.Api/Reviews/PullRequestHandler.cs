@@ -88,6 +88,7 @@ public sealed class PullRequestHandler(
             LogSkipped(job, "nothing found in the new lines");
             if (progress is not null)
                 await reviews.PostProgressAsync(job, progress);
+            await store.SaveProgressAsync(job, progress);
             return;
         }
 
@@ -104,6 +105,8 @@ public sealed class PullRequestHandler(
         // Saved after posting: if saving fails, the review is still on GitHub and the worker
         // logs the error. No retry, so a pull request is never reviewed twice.
         await store.SaveAsync(job, findings, run);
+        if (newLines is not null)
+            await store.SaveProgressAsync(job, progress); // after saving, so the new review gets the numbers too
     }
 
     /// <summary>
