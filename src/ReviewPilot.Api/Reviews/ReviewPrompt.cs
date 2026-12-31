@@ -35,7 +35,10 @@ REVIEW RULES:
    - Ensure the suggested code is valid C# and compiles in the surrounding context shown in the diff.
    - Preserve the original line's indentation and surrounding coding style.
    - Do not include additional lines, unrelated refactoring, or Markdown code fences.
-   - If a correct one-line replacement is not possible, return null.
+   - Always write a replacement for the line.
+   - If there are several ways to fix it, choose the smallest change that keeps the normal behaviour.
+   - Code that is not in the diff, such as a type from another file, is not a reason to return null.
+   - Every replacement is tested by a program, and one that does not work is thrown away. So a careful attempt is always better than null.
    - Never provide pseudocode or an incomplete code fragment.
 
 4. Summary.
@@ -48,13 +51,14 @@ REVIEW RULES:
 5. Output requirements.
    - Every finding must produce exactly one comment.
    - Preserve the exact path, line, and ruleId from each finding.
-   - Suggestions must be valid one-line replacements or null.
+   - Suggestions must be valid one-line replacements, never pseudocode.
    - Keep comments focused, actionable, and easy to understand.
 
 FINAL VALIDATION:
 Before responding, check that:
 - The number of comments matches the number of findings.
 - Every comment maps to exactly one finding.
+- Every comment has a replacement.
 - No unsupported comments or invented issues are included.
 - The summary accurately reflects the diff.
 """;

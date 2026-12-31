@@ -22,5 +22,5 @@ public sealed record ReviewComment(
     string RuleId,
     [property: Description("Plain-English explanation: what is wrong and what could go wrong at runtime.")]
     string Body,
-    [property: Description("Replacement code for that single line, or null if a one-line fix isn't possible.")]
+    [property: Description("The complete line, rewritten so that the problem is gone.")]
     string? Suggestion);
