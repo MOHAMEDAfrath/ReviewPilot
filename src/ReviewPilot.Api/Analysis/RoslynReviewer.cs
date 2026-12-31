@@ -74,26 +74,17 @@ public sealed class RoslynReviewer(
             logger,
             DefaultRuleIds);
 
-    /// <summary>
-    /// The texts of all compiler errors in these files. There are nearly always some, because types from
-    /// the rest of the project are missing. So one list says little: compare it with another one.
-    /// </summary>
-    public static IReadOnlySet<string> ErrorMessages(IReadOnlyList<SourceFile> files) =>
-        CreateCompilation(files, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary))
-            .GetDiagnostics()
-            .Where(d => d.Severity == DiagnosticSeverity.Error)
-            .Select(d => $"{d.Id}: {d.GetMessage(CultureInfo.InvariantCulture)}")
-            .ToHashSet();
-
     /// <summary>Roslyn only reads the text here. Nothing from the PR is built or run.</summary>
-    private static CSharpCompilation CreateCompilation(
+    internal static CSharpCompilation CreateCompilation(
         IReadOnlyList<SourceFile> files, CSharpCompilationOptions options, CancellationToken cancellationToken = default) =>
         CSharpCompilation.Create(
             "ReviewPilotAnalysis",
-            files.Select(f => CSharpSyntaxTree.ParseText(f.Text, ParseOptions, f.Path, cancellationToken: cancellationToken))
-                .Append(ImplicitUsings),
+            files.Select(f => Parse(f, cancellationToken)).Append(ImplicitUsings),
             References.Value,
             options);
+
+    internal static SyntaxTree Parse(SourceFile file, CancellationToken cancellationToken = default) =>
+        CSharpSyntaxTree.ParseText(file.Text, ParseOptions, file.Path, cancellationToken: cancellationToken);
 
     public async Task<IReadOnlyList<Finding>> AnalyzeAsync(
         IReadOnlyList<SourceFile> files, CancellationToken cancellationToken = default)
