@@ -70,6 +70,13 @@ public class SecretHiderTests
             Assert.DoesNotContain(secret, message);
         Assert.Contains("+var password = \"***\";", message);
         Assert.Contains("appsettings.json", message);
+        Assert.Contains("real secret, not as a placeholder", message);
+    }
+
+    [Fact]
+    public void Gemini_gets_no_note_when_nothing_is_hidden()
+    {
+        Assert.EndsWith("</diff>", GeminiReviewer.BuildUserMessage("+var x = 1;", []));
     }
 
     [Fact]

@@ -35,7 +35,15 @@ public sealed class GeminiReviewer(
         <diff>
         {diff}
         </diff>
-        """;
+        """ + (diff.Contains(SecretHider.Mask) ? HiddenSecretNote : "");
+
+    /// <summary>
+    /// Without this, Gemini tells the developer that the password is only a placeholder. Added only
+    /// when something may be hidden, so all other reviews get the same message as before.
+    /// </summary>
+    private const string HiddenSecretNote =
+        $"\nNote: the developer's file has a real value where the diff shows {SecretHider.Mask}. It was hidden " +
+        "from you for safety. Treat it as a real secret, not as a placeholder, and do not mention that it was hidden.";
 
     /// <summary>
     /// Not every rule can be fixed in one line. And Gemini sees *** instead of a secret: one click on
