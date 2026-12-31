@@ -37,6 +37,13 @@ public sealed class GeminiReviewer(
         </diff>
         """;
 
+    /// <summary>
+    /// Not every rule can be fixed in one line. And Gemini sees *** instead of a secret: one click on
+    /// a fix with *** in it would put that into the developer's code.
+    /// </summary>
+    private static bool MayBePosted(ReviewComment comment) =>
+        RuleFixes.HasOneLineFix(comment.RuleId) && comment.Suggestion?.Contains(SecretHider.Mask) != true;
+
     public async Task<ReviewRun> ReviewAsync(string diff, IReadOnlyList<Finding> findings)
     {
         List<ChatMessage> messages =
@@ -80,7 +87,7 @@ public sealed class GeminiReviewer(
             Comments = [.. kept.Comments.Select(c => c with
             {
                 Body = GeminiRetry.DefuseMentions(c.Body),
-                Suggestion = RuleFixes.HasOneLineFix(c.RuleId) ? c.Suggestion : null,
+                Suggestion = MayBePosted(c) ? c.Suggestion : null,
             })]
         };
 

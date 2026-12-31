@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.Extensions.Options;
+using ReviewPilot.Api.Analysis;
 using ReviewPilot.Api.Reviews;
 
 namespace ReviewPilot.Api.GitHub;
@@ -35,12 +36,24 @@ public static class DiffText
         var text = new StringBuilder();
         foreach (var file in files)
         {
-            // GitHub sends no patch for binary or very large files.
-            text.Append($"File: {file.Name} ({file.Status})\n{file.Patch ?? "(no text diff)"}\n\n");
+            text.Append($"File: {file.Name} ({file.Status})\n{Content(file)}\n\n");
         }
 
         return text.Length <= maxChars
             ? text.ToString()
             : text.ToString(0, maxChars) + CutNotice;
+    }
+
+    /// <summary>
+    /// What Gemini may see of a file. Only C# is reviewed, so other files, such as settings files
+    /// with passwords in them, are named but not sent.
+    /// </summary>
+    private static string Content(ChangedFile file)
+    {
+        if (!file.Name.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+            return "(not a C# file, so its content is not shown)";
+
+        // GitHub sends no patch for binary or very large files.
+        return file.Patch is null ? "(no text diff)" : SecretHider.Hide(file.Patch);
     }
 }

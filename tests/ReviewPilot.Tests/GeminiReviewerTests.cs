@@ -109,6 +109,16 @@ public class GeminiReviewerTests
         Assert.Null(Assert.Single(review.Comments).Suggestion); // the explanation stays
     }
 
+    [Fact]
+    public async Task Drops_a_fix_that_contains_a_hidden_secret()
+    {
+        _replies.Enqueue(() => Reply(ValidReply.Replace("\"throw;\"", "\"Connect(\\\"***\\\"); throw;\"")));
+
+        var review = (await _reviewer.ReviewAsync("the diff", [Rethrow])).Result;
+
+        Assert.Null(Assert.Single(review.Comments).Suggestion);
+    }
+
     [Theory]
     [InlineData("Sure! Here is my review: looks good.")] // not JSON
     [InlineData("""{ "comments": [] }""")]                // no summary
