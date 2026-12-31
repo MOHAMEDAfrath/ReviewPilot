@@ -31,6 +31,7 @@ public sealed class PullRequestHandler(
     /// Reviews a pull request when it is opened, and after each push only the lines that are new
     /// since the last review. Roslyn finds the issues on those lines,
     /// one Gemini call explains them, Roslyn checks the suggested fixes, the result is posted as a GitHub review and then stored.
+    /// If Gemini fails, the review has Roslyn's own messages instead.
     /// Does nothing for other actions, or when today's limit is reached.
     /// </summary>
     public async Task HandleAsync(PullRequestJob job)
@@ -91,7 +92,7 @@ public sealed class PullRequestHandler(
         }
 
         var diff = await diffs.GetAsync(job);
-        var run = await reviewer.ReviewAsync(diff, findings);
+        var run = await ReviewOrFallbackAsync(job, diff, findings);
 
         // One click on GitHub puts a fix into the code, so only post fixes that work.
         var checkedReview = await SuggestionChecker.RemoveBrokenAsync(run.Result, files, roslyn);
@@ -103,6 +104,25 @@ public sealed class PullRequestHandler(
         // Saved after posting: if saving fails, the review is still on GitHub and the worker
         // logs the error. No retry, so a pull request is never reviewed twice.
         await store.SaveAsync(job, findings, run);
+    }
+
+    /// <summary>
+    /// Gemini's review, or Roslyn's own messages if Gemini fails after its retries. This is here and
+    /// not in <see cref="GeminiReviewer"/>, because the eval must still see when Gemini fails.
+    /// </summary>
+    private async Task<ReviewRun> ReviewOrFallbackAsync(PullRequestJob job, string diff, IReadOnlyList<Finding> findings)
+    {
+        try
+        {
+            return await reviewer.ReviewAsync(diff, findings);
+        }
+        // Any error: whatever went wrong with Gemini, the findings are still good.
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Gemini failed for {Owner}/{Repo}#{Number}; using Roslyn's own messages",
+                job.Owner, job.Repo, job.Number);
+            return new ReviewRun(FallbackReview.From(findings), FallbackReview.Model, 0, 0, TimeSpan.Zero);
+        }
     }
 
     /// <summary>

@@ -176,20 +176,38 @@ public class PullRequestHandlerTests
     }
 
     [Fact]
-    public async Task Posts_nothing_when_Gemini_fails()
+    public async Task Posts_and_stores_roslyns_messages_when_Gemini_fails()
     {
         var job = Job("opened");
-        _sourceFiles.Setup(s => s.GetAsync(job)).ReturnsAsync([File]);
-        _roslyn.Setup(r => r.AnalyzeAsync(It.IsAny<IReadOnlyList<SourceFile>>(), default)).ReturnsAsync([Finding]);
-        _diffs.Setup(d => d.GetAsync(job)).ReturnsAsync("the diff");
+        SetUpAnOpenedPullRequest(job);
+        SetUpGeminiIsDown();
+        var expected = new ReviewComment("src/Order.cs", 1, "CA2200", "Re-throwing", null);
+
+        await _handler.HandleAsync(job);
+
+        _reviews.Verify(r => r.PostAsync(job, It.Is<ReviewResult>(x =>
+            x.Summary == FallbackReview.Summary && x.Comments.Single() == expected), false, null), Times.Once);
+        _store.Verify(s => s.SaveAsync(job, new[] { Finding }, It.Is<ReviewRun>(x =>
+            x.Model == FallbackReview.Model && x.InputTokens == 0 && x.OutputTokens == 0)), Times.Once);
+    }
+
+    [Fact]
+    public async Task A_push_gets_roslyns_messages_too_when_Gemini_fails()
+    {
+        SetUpAPush();
+        SetUpChangesSince("old", Lines("src/Order.cs", 1));
+        SetUpReportedRules("RP0001");
+        SetUpGeminiIsDown();
+
+        await _handler.HandleAsync(PushJob);
+
+        _reviews.Verify(r => r.PostAsync(PushJob,
+            It.Is<ReviewResult>(x => x.Summary == FallbackReview.Summary), true, new FixProgress(1, 2)), Times.Once);
+    }
+
+    private void SetUpGeminiIsDown() =>
         _reviewer.Setup(r => r.ReviewAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Finding>>()))
             .ThrowsAsync(new InvalidOperationException("Gemini is down"));
-
-        // The worker catches and logs this, so the handler should let it through.
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _handler.HandleAsync(job));
-
-        _reviews.VerifyNoOtherCalls();
-    }
 
     [Theory]
     [InlineData("closed")]
