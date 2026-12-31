@@ -63,14 +63,21 @@ runner sends each one through Roslyn and Gemini, and code (not another model) do
 
 | Check on the prompt in use | Score |
 |---|---|
-| Planted bugs found by Roslyn | 21/21 |
-| Every finding explained, with the exact file, line and rule | 21/21 |
-| Suggested fix makes the finding go away when Roslyn runs again | 14/15 |
-| Comment is short and in its own words | 21/21 |
+| Planted bugs found by Roslyn | 22/22 |
+| Every finding explained, with the exact file, line and rule | 22/22 |
+| A fix is suggested wherever one line is enough | 17/17 |
+| Suggested fix makes the finding go away and still compiles | 17/17 |
+| Comment is short and in its own words | 22/22 |
 
-**The app runs the same check on every fix before posting it.** In the one failing case Gemini wrote
-a correct line for the wrong place, which would have broken the code. The app posts that comment
-without the fix.
+These are small cases, and I improved the prompt with them, so expect less on real code.
+
+**The app runs the same check on every fix before posting it.** If a fix fails, the comment is posted
+without it. Rules that need several lines, or a decision by the developer, never get a suggested fix:
+a fixed list in C# decides that, not the AI.
+
+**Why the list exists:** a real pull request got no fix for `FirstOrDefault().Customer`. Telling Gemini
+when it may skip a fix made it skip easy ones. Telling it to always try made it guess, and three wrong
+fixes passed the check. Now Gemini always tries, and code decides what is posted.
 
 **One feature I built, measured and left out:** letting Gemini add design suggestions of its own.
 In the last two test runs it caught one of two planted design problems, most of its extra

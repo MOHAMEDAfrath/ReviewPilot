@@ -1046,3 +1046,23 @@ I wrote `FallbackReview.From`. Claude wrote the handler and the tests.
   broken. Tests that share a database must run one after the other.
 
 I had the idea and wrote `FixLabel`. Claude wrote the database, handler, API and the rest of the dashboard.
+
+## 2026-12-31 - Week 4: more fixes, and safer ones
+
+### Concepts
+- **A score only shows what it counts:** the eval said 14 of 15 fixes worked, but it never counted the
+  fixes that were missing. I noticed those on a real pull request.
+- **Make the test fail first:** the new "offered" check gave 14 of 18 before I changed the prompt.
+- **An exception in a prompt is a way out:** "return null if ..." made Gemini give up on easy fixes. "Null for
+  a hardcoded secret" also removed the fix for a logged password (0 of 5). Without the exception: 5 of 5.
+- **The JSON schema is part of the prompt:** Gemini reads the `[Description]` of each field too.
+- **Let the model write and let code decide:** a fixed list in C# is always the same, a prompt isn't.
+- **Read the answers, not only the scores:** three wrong fixes passed every check, such as
+  `Format("Order {0} for {1}", orderId, orderId)`.
+- **Compare errors before and after:** unknown types are errors in both, so only new errors count.
+
+### Result (gemini-3.5-flash-lite, 68 calls)
+- Fix offered where one line is enough: from 14 of 17 to 17 of 17. All of them work.
+- One run on small cases that were also used to improve the prompt, so real code will score lower.
+
+I found the problem and added `Offered` with Claude's answer. Claude wrote the prompt, the list and the checks.

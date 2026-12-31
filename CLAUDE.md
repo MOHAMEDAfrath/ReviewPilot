@@ -138,3 +138,6 @@ Later weeks: Week 4 polish, README, demo video, and:
 - [x] Dashboard shows what is fixed (`FixLabel`): the numbers of the whole PR are saved on each of its reviews
       (`SaveProgressAsync`), and cleared when they can't be counted. The app doesn't run migrations: apply
       them to Neon by hand BEFORE pushing code that needs them
+- [x] More and safer fixes: the prompt tells Gemini to always write a fix, and C# decides what is posted.
+      `RuleFixes` lists the 54 rules that never get one (a new rule may belong there), and `SuggestionChecker`
+      also drops fixes that add a compile error. Eval: `exampleFix` in a case means a fix is expected (`Offered`)

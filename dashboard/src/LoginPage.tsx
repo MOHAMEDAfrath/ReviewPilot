@@ -39,8 +39,8 @@ export function LoginPage() {
         {/* From the eval scorecard, eval/results/baseline.json. Update both together. */}
         <div className="proof">
           <p><b>Tested on code with planted bugs</b> Each suggested fix is checked by running Roslyn again. One that fails is never posted.</p>
-          <p><strong>21 of 21</strong> bugs found</p>
-          <p><strong>14 of 15</strong> fixes that worked</p>
+          <p><strong>22 of 22</strong> bugs found</p>
+          <p><strong>17 of 17</strong> fixes that worked</p>
         </div>
       </section>
     </>
