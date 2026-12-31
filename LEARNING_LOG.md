@@ -1066,3 +1066,23 @@ I had the idea and wrote `FixLabel`. Claude wrote the database, handler, API and
 - One run on small cases that were also used to improve the prompt, so real code will score lower.
 
 I found the problem and added `Offered` with Claude's answer. Claude wrote the prompt, the list and the checks.
+
+## 2026-12-31 - Week 4: hide secrets from Gemini
+
+### Concepts
+- **Send only what is needed:** Gemini got the changes of every file, also settings files with passwords.
+  Now it gets only C# code, and just the names of the other files.
+- **Hide first, then cut:** if a long diff is cut first, half a password can be left without its closing
+  quote, and then it isn't recognised.
+- **`Regex.Replace` with a function:** for each match, code decides what to put there.
+- **Hiding data changes what the model believes:** Gemini saw `***` and called the real password a
+  "placeholder" (3 of 3). One sentence that explains `***` fixed it (3 of 3).
+- **Add a note only when it's needed:** all other reviews send the same text as before, so their
+  eval results still count.
+- **Hidden text must not come back:** a suggested fix with `***` in it would overwrite the real code.
+
+### Limits
+- A secret is recognised by its name or in a connection string. A key in a variable called `x` is still sent.
+- The code still passes through Render, so this alone doesn't make the app ready for private company code.
+
+I asked how a company could use the app without leaking code, and wrote `ShouldHide`. Claude wrote the rest.

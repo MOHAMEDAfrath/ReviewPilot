@@ -141,3 +141,5 @@ Later weeks: Week 4 polish, README, demo video, and:
 - [x] More and safer fixes: the prompt tells Gemini to always write a fix, and C# decides what is posted.
       `RuleFixes` lists the 54 rules that never get one (a new rule may belong there), and `SuggestionChecker`
       also drops fixes that add a compile error. Eval: `exampleFix` in a case means a fix is expected (`Offered`)
+- [x] Less data to Gemini: only the content of C# files (other files by name), with secrets replaced by `***`
+      (`SecretHider`, called in `DiffText.Build` before a long diff is cut). A fix with `***` in it is never posted

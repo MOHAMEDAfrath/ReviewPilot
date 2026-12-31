@@ -89,6 +89,7 @@ branch, and the results are in [LEARNING_LOG.md](LEARNING_LOG.md).
 
 - **Pull request code is never built or run.** It is untrusted, so Roslyn only analyses the text of the changed files.
 - **Private repositories are skipped.** Google may use free-tier prompts, so only public code is sent to Gemini.
+- **Gemini sees as little as possible.** Only the changes in C# files are sent, and passwords and keys in them are replaced with `***` first. Secrets are recognised by name or in a connection string, so this lowers the risk but can miss some.
 - **Text from a pull request is data, not instructions.** The prompt says so, and the validator limits what a trick could achieve.
 - **It only comments.** It never approves or blocks a pull request.
 - **You only see your own reviews.** The API checks this for every request, and answers 404 for anyone else's review.
