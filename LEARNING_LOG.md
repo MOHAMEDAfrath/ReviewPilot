@@ -1086,3 +1086,18 @@ I found the problem and added `Offered` with Claude's answer. Claude wrote the p
 - The code still passes through Render, so this alone doesn't make the app ready for private company code.
 
 I asked how a company could use the app without leaking code, and wrote `ShouldHide`. Claude wrote the rest.
+
+## 2026-12-31 - Week 4: "Learn more" links
+
+### Concepts
+- **RAG:** find the right text first, then give it to the AI. We don't need it to find problems: Roslyn does
+  that with fixed rules, and 79 of the 92 come from Microsoft.
+- **Links come from code, not from the AI:** a model can invent a link that looks real.
+- **Check links by opening them:** CS8509 has no page of its own, and the guessed page for CS0251 was about
+  something else.
+- **`value && (...)` in React:** show this only if there is a value, like `@if` in Angular.
+- **`aria-label`:** what a screen reader says. "Learn more about CA2200" is clearer than only "Learn more".
+- **Show the running version (`/health`):** two live tests were done by the old version, because a deploy
+  takes some minutes after CI.
+
+I asked where the rules come from, and wrote the link in `CommentCard`. Claude wrote the rest.

@@ -144,3 +144,5 @@ Later weeks: Week 4 polish, README, demo video, and:
 - [x] Less data to Gemini: only the content of C# files (other files by name), with secrets replaced by `***`
       (`SecretHider`, called in `DiffText.Build` before a long diff is cut). A fix with `***` in it is never posted
 - [x] `/health` shows the running commit (`version`). Check it before a live test: a deploy takes minutes after CI
+- [x] "Learn more" link on each comment, on GitHub and in the dashboard (`RuleDocs`, never from Gemini).
+      A new CA rule gets its page by itself; for a CS or RP rule, add the page and check that it exists

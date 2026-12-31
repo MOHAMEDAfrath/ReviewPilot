@@ -96,6 +96,7 @@ branch, and the results are in [LEARNING_LOG.md](LEARNING_LOG.md).
 - **The GitHub token is thrown away after sign-in.** It is used once, to ask who you are. After that, an `HttpOnly` cookie does the job.
 - **At most one Gemini call per review,** repeated only if Gemini is busy or doesn't answer, to stay within the free quota.
 - **A review doesn't depend on the AI.** If Gemini fails after the retries, Roslyn's own messages are posted, without suggested fixes.
+- **You can check the source.** Every comment links to an official page about the problem, from Microsoft or OWASP. The links are fixed in the code, so the AI can't invent one.
 
 ## Good to know before you install it
 
