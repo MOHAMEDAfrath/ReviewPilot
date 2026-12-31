@@ -528,6 +528,16 @@ a.finding:hover {
   margin-top: 1rem;
 }
 
+/* The link to the official page about the rule. */
+.learn-more {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.learn-more:hover {
+  color: var(--ink);
+}
+
 /* The comment someone jumped to from the findings list. */
 .comment:target {
   border-color: var(--accent);

@@ -41,7 +41,10 @@ function review(
 ): ReviewDetail {
   const id = nextId++
   const comments: CommentDto[] = places.map(([ruleId, path, line]) => (
-    { path, line, ruleId, severity: rules[ruleId].severity, body: rules[ruleId].body, suggestion: rules[ruleId].suggestion }))
+    { path, line, ruleId, severity: rules[ruleId].severity, body: rules[ruleId].body, suggestion: rules[ruleId].suggestion,
+      docsUrl: ruleId.startsWith('CA')
+        ? `https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/${ruleId.toLowerCase()}`
+        : 'https://learn.microsoft.com/dotnet/standard/exceptions/best-practices-for-exceptions' }))
   return {
     id, owner: 'octo', repo, pullRequestNumber,
     pullRequestUrl: `https://github.com/octo/${repo}/pull/${pullRequestNumber}`,

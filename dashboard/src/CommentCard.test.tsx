@@ -24,6 +24,19 @@ test('shows the rule, place, explanation and suggested fix', () => {
   expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument()
 })
 
+test('links to the official page of the rule', () => {
+  const docsUrl = 'https://learn.microsoft.com/ca2200'
+  render(<CommentCard comment={{ ...comment, docsUrl }} />)
+
+  expect(screen.getByRole('link', { name: 'Learn more about CA2200' })).toHaveAttribute('href', docsUrl)
+})
+
+test.each([undefined, null])('shows no link when the page is %s', docsUrl => {
+  render(<CommentCard comment={{ ...comment, docsUrl }} />)
+
+  expect(screen.queryByRole('link')).not.toBeInTheDocument()
+})
+
 test('shows no code block when there is no suggestion', () => {
   const { container } = render(<CommentCard comment={{ ...comment, suggestion: null }} />)
 

@@ -12,6 +12,11 @@ export function CommentCard({ comment }: { comment: CommentDto }) {
         <SeverityLabel severity={comment.severity} />
       </header>
       <p>{comment.body}</p>
+      {comment.docsUrl && (
+        <a className="learn-more" href={comment.docsUrl} aria-label={`Learn more about ${comment.ruleId}`}>
+          Learn more
+        </a>
+      )}
       {comment.suggestion && (
         <div className="fix">
           <div className="fix-bar">

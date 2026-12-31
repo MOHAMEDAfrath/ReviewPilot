@@ -62,6 +62,8 @@ export type CommentDto = {
   severity: Severity
   body: string
   suggestion: string | null
+  /** The official page about the rule. Missing or null if there is none. */
+  docsUrl?: string | null
 }
 
 /** One review with everything in it. */
