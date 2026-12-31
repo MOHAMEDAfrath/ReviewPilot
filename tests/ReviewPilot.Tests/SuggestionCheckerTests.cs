@@ -52,6 +52,32 @@ public class SuggestionCheckerTests
         Assert.Equal([null], await SuggestionsAfterCheckAsync(Comment(6, suggestion)));
     }
 
+    [Theory]
+    [InlineData("Prices[id] = price;", "ConcurrentDictionary[id] = price;", false)] // from a real answer of Gemini
+    [InlineData("return Find(id).Total;", "return Find(id)?.Total;", false)]        // decimal? isn't decimal
+    [InlineData("return orders.First().Total;", "return orders.Last().Total;", true)] // Order is in another file
+    public async Task Drops_a_fix_that_adds_a_compiler_error(string line, string suggestion, bool kept)
+    {
+        var file = new SourceFile("Shop.cs", $$"""
+            class Shop
+            {
+                static readonly Dictionary<int, decimal> Prices = new();
+                record Item(decimal Total);
+                Item Find(int id) => new(id);
+                decimal M(int id, decimal price, List<Order> orders)
+                {
+                    {{line}}
+                    return 0;
+                }
+            }
+            """.ReplaceLineEndings("\n"), new HashSet<int> { 8 });
+        var comment = new ReviewComment("Shop.cs", 8, "RP0006", "Explanation", suggestion);
+
+        var problems = await SuggestionChecker.FindProblemsAsync([comment], [file], Roslyn);
+
+        Assert.Equal(kept ? [] : ["doesn't compile"], problems.Values);
+    }
+
     [Fact]
     public async Task Judges_each_fix_on_its_own()
     {

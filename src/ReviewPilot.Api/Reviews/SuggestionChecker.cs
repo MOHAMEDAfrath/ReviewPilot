@@ -25,8 +25,8 @@ public static class SuggestionChecker
     }
 
     /// <summary>
-    /// What is wrong with each fix that fails. A fix passes if its finding is gone and it adds no
-    /// syntax errors (otherwise replacing the line with rubbish would also remove the finding).
+    /// What is wrong with each fix that fails. A fix passes if its finding is gone and it adds no new
+    /// compiler errors (otherwise replacing the line with rubbish would also remove the finding).
     /// </summary>
     public static async Task<IReadOnlyDictionary<ReviewComment, string>> FindProblemsAsync(
         IReadOnlyList<ReviewComment> comments, IReadOnlyList<SourceFile> files, IRoslynReviewer roslyn)
@@ -34,6 +34,8 @@ public static class SuggestionChecker
         var problems = new Dictionary<ReviewComment, string>();
         var fileByPath = files.ToDictionary(f => f.Path);
         var toAnalyse = new List<ReviewComment>();
+        // Only worked out if there is a fix to compare with.
+        var errorsBefore = new Lazy<IReadOnlySet<string>>(() => RoslynReviewer.ErrorMessages(files));
 
         foreach (var comment in comments.Where(c => !string.IsNullOrWhiteSpace(c.Suggestion)).Distinct())
         {
@@ -41,6 +43,8 @@ public static class SuggestionChecker
                 problems[comment] = "is for a file we don't have";
             else if (SyntaxErrors(Apply(file, [comment]).Text) > SyntaxErrors(file.Text))
                 problems[comment] = "breaks the syntax";
+            else if (AddsAnError(comment, file))
+                problems[comment] = "doesn't compile";
             else
                 toAnalyse.Add(comment);
         }
@@ -67,6 +71,12 @@ public static class SuggestionChecker
         }
 
         return problems;
+
+        // Each fix is compiled on its own, so an error can't be blamed on the wrong one. Only errors with
+        // a new text count: a type from a file we don't have was already an error before the fix.
+        bool AddsAnError(ReviewComment comment, SourceFile file) =>
+            !RoslynReviewer.ErrorMessages([.. files.Select(f => f == file ? Apply(f, [comment]) : f)])
+                .IsSubsetOf(errorsBefore.Value);
     }
 
     /// <summary>The file with these fixes in it. Only the new lines count as changed.</summary>

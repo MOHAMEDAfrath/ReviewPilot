@@ -77,7 +77,11 @@ public sealed class GeminiReviewer(
             Summary = GeminiRetry.DefuseMentions(kept.Summary),
             // Suggestions stay as they are: they're code (an "@" could be a verbatim string),
             // and GitHub doesn't notify for mentions inside code blocks.
-            Comments = [.. kept.Comments.Select(c => c with { Body = GeminiRetry.DefuseMentions(c.Body) })]
+            Comments = [.. kept.Comments.Select(c => c with
+            {
+                Body = GeminiRetry.DefuseMentions(c.Body),
+                Suggestion = RuleFixes.HasOneLineFix(c.RuleId) ? c.Suggestion : null,
+            })]
         };
 
         return new ReviewRun(

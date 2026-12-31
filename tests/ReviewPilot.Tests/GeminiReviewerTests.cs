@@ -99,6 +99,16 @@ public class GeminiReviewerTests
         Assert.Empty(review.Comments);
     }
 
+    [Fact]
+    public async Task Drops_a_fix_for_a_rule_that_has_no_one_line_fix()
+    {
+        _replies.Enqueue(() => Reply(ValidReply.Replace("CA2200", "CA2100")));
+
+        var review = (await _reviewer.ReviewAsync("the diff", [Rethrow with { RuleId = "CA2100" }])).Result;
+
+        Assert.Null(Assert.Single(review.Comments).Suggestion); // the explanation stays
+    }
+
     [Theory]
     [InlineData("Sure! Here is my review: looks good.")] // not JSON
     [InlineData("""{ "comments": [] }""")]                // no summary
