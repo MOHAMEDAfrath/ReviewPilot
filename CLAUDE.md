@@ -133,3 +133,5 @@ Later weeks: Week 4 polish, README, demo video, and:
       (`FixNotice`). No Gemini call, not saved as a review
 - [x] Paging on the review list: a "Show more" button (`addPage` leaves out repeated reviews). The numbers
       at the top come from the API and count all reviews; the chart shows the newest 20
+- [x] Gemini fails after its retries: `FallbackReview` posts Roslyn's own messages, saved with the model "Roslyn only".
+      The handler does this, not `GeminiReviewer`, so the eval still sees Gemini's failures

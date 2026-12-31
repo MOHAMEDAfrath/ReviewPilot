@@ -1010,3 +1010,20 @@ Claude wrote this change.
 - "Fixed" means "no longer found". Deleting the code counts too.
 
 Claude showed me `Compare` and filled in `FixedSentence`. Claude also wrote the handler and the GitHub part.
+
+## 2026-12-31 - Week 4: a review without Gemini
+
+### Concepts
+- **Fallback:** a plan B. If Gemini fails after its retries, the pull request gets Roslyn's own messages
+  instead of nothing. It's like returning cached data in a `catch`.
+- **Retry first, then fall back:** Polly handles short problems (busy, slow). The fallback is for when
+  that didn't help.
+- **Where to catch:** in the handler, not in `GeminiReviewer`. The eval uses `GeminiReviewer` too, and
+  it must see the failures, or the scores would be wrong.
+- **`Select` for mapping:** one `Finding` in, one `ReviewComment` out, like entities to DTOs.
+
+### Mistakes
+- Claude: the `@octocat` test used the default text comparison, which ignores the invisible character
+  after the "@". It would have failed with correct code. It needs `StringComparison.Ordinal`.
+
+I wrote `FallbackReview.From`. Claude wrote the handler and the tests.

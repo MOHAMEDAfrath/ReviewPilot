@@ -87,6 +87,7 @@ branch, and the results are in [LEARNING_LOG.md](LEARNING_LOG.md).
 - **You only see your own reviews.** The API checks this for every request, and answers 404 for anyone else's review.
 - **The GitHub token is thrown away after sign-in.** It is used once, to ask who you are. After that, an `HttpOnly` cookie does the job.
 - **At most one Gemini call per review,** repeated only if Gemini is busy or doesn't answer, to stay within the free quota.
+- **A review doesn't depend on the AI.** If Gemini fails after the retries, Roslyn's own messages are posted, without suggested fixes.
 
 ## Good to know before you install it
 
