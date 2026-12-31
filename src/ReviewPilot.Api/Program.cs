@@ -89,7 +89,9 @@ var app = builder.Build();
 
 app.UseGitHubSignIn();
 
-app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+// The version is the short commit number, to see when a deploy is live. Render sets the variable.
+var version = app.Configuration["RENDER_GIT_COMMIT"] is { Length: >= 7 } commit ? commit[..7] : "local";
+app.MapGet("/health", () => Results.Ok(new { status = "ok", version }));
 app.MapGitHubWebhook();
 app.MapReviewApi();
 app.MapSignIn();

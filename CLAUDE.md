@@ -143,3 +143,4 @@ Later weeks: Week 4 polish, README, demo video, and:
       also drops fixes that add a compile error. Eval: `exampleFix` in a case means a fix is expected (`Offered`)
 - [x] Less data to Gemini: only the content of C# files (other files by name), with secrets replaced by `***`
       (`SecretHider`, called in `DiffText.Build` before a long diff is cut). A fix with `***` in it is never posted
+- [x] `/health` shows the running commit (`version`). Check it before a live test: a deploy takes minutes after CI
