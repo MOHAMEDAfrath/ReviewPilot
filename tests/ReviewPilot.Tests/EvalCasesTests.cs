@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using ReviewPilot.Api.Analysis;
+using ReviewPilot.Api.Reviews;
 using ReviewPilot.Eval;
 
 namespace ReviewPilot.Tests;
@@ -25,6 +26,21 @@ public class EvalCasesTests
         Assert.Equal(
             evalCase.Expected.OrderBy(e => e.Line).ThenBy(e => e.RuleId),
             findings.Select(f => new ExpectedFinding(f.RuleId, f.Line)).OrderBy(e => e.Line).ThenBy(e => e.RuleId));
+    }
+
+    public static TheoryData<string> CasesWithAFix() =>
+        [.. EvalCase.LoadAll().Where(c => c.ExampleFix is not null).Select(c => c.Name)];
+
+    [Theory]
+    [MemberData(nameof(CasesWithAFix))]
+    public async Task The_example_fix_works_so_expecting_one_is_fair(string name)
+    {
+        var evalCase = EvalCase.LoadAll().Single(c => c.Name == name);
+        var finding = Assert.Single(evalCase.Expected);
+        var comment = new ReviewComment(evalCase.Path, finding.Line, finding.RuleId, "Explanation", evalCase.ExampleFix);
+
+        Assert.DoesNotContain('\n', evalCase.ExampleFix!);
+        Assert.Empty(await SuggestionChecker.FindProblemsAsync([comment], [evalCase.ToSourceFile()], Roslyn));
     }
 
     [Theory]

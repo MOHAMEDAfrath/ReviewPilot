@@ -54,7 +54,7 @@ public static class EvalRunner
         // Which prompt produced these numbers.
         var promptVersion = ReviewPrompt.Version;
         Console.WriteLine($"Model {gemini.Model} · prompt {promptVersion} · {cases.Count} cases\n");
-        Console.WriteLine($"{"case",-28} {"found",6} {"covered",8} {"fixes",6} {"concise",8} {"tokens",8} {"s",5}");
+        Console.WriteLine($"{"case",-28} {"found",6} {"covered",8} {"fixes",6} {"offered",8} {"concise",8} {"tokens",8} {"s",5}");
 
         var rows = new List<object>();
         var problems = new List<string>();
@@ -83,17 +83,20 @@ public static class EvalRunner
 
             var covered = EvalScorer.Covered(findings, review);
             var fixes = await EvalScorer.FixesAsync(file, review, roslyn);
+            var offered = evalCase.ExampleFix is null
+                ? new CheckResult(0, 0, [])
+                : EvalScorer.Offered(evalCase.Expected, await SuggestionChecker.RemoveBrokenAsync(review, [file], roslyn));
             var concise = EvalScorer.Concise(review, findings);
             var tokens = counting.InputTokens + counting.OutputTokens;
 
             Console.WriteLine(
-                $"{evalCase.Name,-28} {found,6} {covered,8} {fixes,6} {concise,8} {tokens,8} {counting.Seconds,5:F1}");
-            problems.AddRange(new[] { found, covered, fixes, concise }
+                $"{evalCase.Name,-28} {found,6} {covered,8} {fixes,6} {offered,8} {concise,8} {tokens,8} {counting.Seconds,5:F1}");
+            problems.AddRange(new[] { found, covered, fixes, offered, concise }
                 .SelectMany(check => check.Problems)
                 .Select(p => $"{evalCase.Name}: {p}"));
             rows.Add(new
             {
-                evalCase.Name, Found = found, Covered = covered, Fixes = fixes, Concise = concise,
+                evalCase.Name, Found = found, Covered = covered, Fixes = fixes, Offered = offered, Concise = concise,
                 counting.InputTokens, counting.OutputTokens, counting.Seconds, Review = review,
             });
         }

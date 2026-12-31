@@ -53,6 +53,28 @@ public static class EvalScorer
     }
 
     /// <summary>
+    /// Does every expected finding have a fix? Only for cases where a one-line fix is possible.
+    /// <see cref="FixesAsync"/> can't see a missing fix: it only looks at the ones Gemini wrote.
+    /// A finding passes if a comment with its rule id and line has a suggestion that isn't blank.
+    /// Each finding that doesn't pass adds the problem "no working fix for {rule id} on line {line}".
+    /// </summary>
+    /// <param name="review">After SuggestionChecker, so a suggestion that is still there works.</param>
+    public static CheckResult Offered(IReadOnlyList<ExpectedFinding> expected, ReviewResult review)
+    {
+        var missing = expected
+    .Where(e => !review.Comments.Any(c =>
+        c.RuleId == e.RuleId &&
+        c.Line == e.Line &&
+        !string.IsNullOrWhiteSpace(c.Suggestion)))
+    .ToList();
+
+        return new CheckResult(
+            expected.Count - missing.Count,
+            expected.Count,
+            [.. missing.Select(e => $"no working fix for {e.RuleId} on line {e.Line}")]);
+    }
+
+    /// <summary>
     /// Is every comment body short and in its own words? A body passes if it has at most
     /// 3 sentences (count the non-blank pieces when the text is split on '.', '!' and '?')
     /// and does not contain its finding's Roslyn message (ignoring case).

@@ -61,8 +61,9 @@ Before responding, check that:
 
     /// <summary>
     /// A short fingerprint of <see cref="Text"/>: stored with every review and printed by
-    /// the eval, so results can be compared per prompt version.
+    /// the eval, so results can be compared per prompt version. Windows and Linux check the file out
+    /// with different line endings, so those must not change it.
     /// </summary>
     public static string Version { get; } = Convert.ToHexStringLower(
-        System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Text)))[..8];
+        System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(Text.ReplaceLineEndings("\n"))))[..8];
 }

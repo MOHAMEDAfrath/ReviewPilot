@@ -21,6 +21,12 @@ public sealed record EvalCase(string Name, string Description, string Text, IRea
     /// <summary>Empty for most cases: then every AI suggestion is an extra one.</summary>
     public IReadOnlyList<ExpectedSuggestion> ExpectedSuggestions { get; init; } = [];
 
+    /// <summary>
+    /// A one-line fix that works, so Gemini should offer one too (not necessarily the same one).
+    /// Null if a missing fix is fine: it needs several lines, or a decision by the developer.
+    /// </summary>
+    public string? ExampleFix { get; init; }
+
     /// <summary>The path the file pretends to have in the PR.</summary>
     public string Path => $"src/{Name}/Input.cs";
 
@@ -42,7 +48,8 @@ public sealed record EvalCase(string Name, string Description, string Text, IRea
     public string Diff => DiffText.Build([new ChangedFile(Path, "added", Patch)], int.MaxValue);
 
     private sealed record CaseFile(
-        string Description, List<ExpectedFinding> Expected, List<ExpectedSuggestion>? ExpectedSuggestions);
+        string Description, List<ExpectedFinding> Expected, List<ExpectedSuggestion>? ExpectedSuggestions,
+        string? ExampleFix);
 
     public static EvalCase Load(string folder)
     {
@@ -58,6 +65,7 @@ public sealed record EvalCase(string Name, string Description, string Text, IRea
         return new EvalCase(new DirectoryInfo(folder).Name, caseFile.Description, text, caseFile.Expected)
         {
             ExpectedSuggestions = caseFile.ExpectedSuggestions ?? [],
+            ExampleFix = caseFile.ExampleFix,
         };
     }
 

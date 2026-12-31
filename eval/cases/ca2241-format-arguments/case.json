@@ -1,4 +1,5 @@
 {
   "description": "A format string with a missing value.",
-  "expected": [ { "ruleId": "CA2241", "line": 7 } ]
+  "expected": [ { "ruleId": "CA2241", "line": 7 } ],
+  "exampleFix": "        return string.Format(\"Order {0}\", orderId);"
 }

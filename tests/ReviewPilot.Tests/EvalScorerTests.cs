@@ -97,6 +97,49 @@ public class EvalScorerTests
         Assert.Equal("-", result.ToString());
     }
 
+    // ---- Offered (Mohamed) ----
+
+    private static readonly ExpectedFinding Expected = new("CA2200", 16);
+
+    [Fact]
+    public void Offered_passes_when_the_finding_has_a_fix()
+    {
+        var result = EvalScorer.Offered([Expected], Review(Comment(suggestion: "throw;")));
+
+        Assert.Equal((1, 1), (result.Passed, result.Total));
+        Assert.Empty(result.Problems);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("  ")]
+    public void Offered_reports_a_missing_fix(string? suggestion)
+    {
+        var result = EvalScorer.Offered([Expected], Review(Comment(suggestion: suggestion)));
+
+        Assert.Equal((0, 1), (result.Passed, result.Total));
+        Assert.Equal(["no working fix for CA2200 on line 16"], result.Problems);
+    }
+
+    [Fact]
+    public void Offered_needs_the_fix_on_the_right_line_and_rule()
+    {
+        var otherRule = Comment(suggestion: "throw;") with { RuleId = "RP0001" };
+
+        var result = EvalScorer.Offered([Expected], Review(Comment(suggestion: "throw;", line: 17), otherRule));
+
+        Assert.Equal((0, 1), (result.Passed, result.Total));
+    }
+
+    [Fact]
+    public void Offered_counts_each_finding()
+    {
+        var result = EvalScorer.Offered([Expected, new("CA2200", 20)], Review(Comment(suggestion: "throw;")));
+
+        Assert.Equal((1, 2), (result.Passed, result.Total));
+        Assert.Equal(["no working fix for CA2200 on line 20"], result.Problems);
+    }
+
     // ---- Concise (Mohamed) ----
 
     [Fact]
